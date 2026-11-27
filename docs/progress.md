@@ -25,7 +25,7 @@
 
 - JDK 25 (LTS) pour le backend.
 - Spring Boot : dernière version stable vérifiée sur start.spring.io à l'initialisation.
-- Stockage S3 de développement : MinIO communautaire archivé (avril 2026) → SeaweedFS (sous réserve de vérification de l'image).
+- Stockage S3 de développement : MinIO communautaire archivé (avril 2026) → SeaweedFS 4.55 (`weed mini`, image maintenue, bucket créé au démarrage, accès anonyme refusé).
 
 ## Problèmes connus
 
