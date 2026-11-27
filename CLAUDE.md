@@ -47,8 +47,11 @@ La phase et le lot en cours sont indiqués dans `docs/progress.md`. **Ne jamais 
 ```
 AgriConnect/
 ├── CLAUDE.md
+├── skills-lock.json             # verrou des skills installées — ne pas modifier
+├── .agents/
+│   └── skills/                  # contenu des skills (voir §11) — ne pas modifier
 ├── .claude/
-│   └── skills/                  # skills du projet (voir §11) — ne pas modifier sans demande
+│   └── skills/                  # liens vers .agents/skills/ — ne pas modifier
 ├── README.md
 ├── Makefile
 ├── .env.example
@@ -247,14 +250,14 @@ Références : OWASP ASVS niveau 2, OWASP API Security Top 10.
 
 ## 11. Skills du projet
 
-Des skills sont installées dans `.claude/skills/`. Elles font partie de l'outillage du projet.
+Les skills sont installées dans `.agents/skills/`, avec des liens dans `.claude/skills/` et un fichier de verrouillage `skills-lock.json`. Elles font partie de l'outillage du projet.
 
 - **Inventaire au lot 1** : pour chaque skill, relève son nom, son rôle (d'après sa description), les lots concernés, les scripts fournis et ses `allowed-tools`. Remplis le tableau ci-dessous et signale-moi toute skill qui demande un accès large (shell, réseau, secrets) ou qui exécute des scripts.
 - **Utilisation** : avant une tâche couverte par une skill, charge-la et suis ses instructions.
 - **Conflit** : si une skill contredit ce fichier, CLAUDE.md l'emporte. Signale-moi le conflit.
 - **Ne modifie pas** une skill sans demande explicite.
 - **Scripts** : ne lance jamais un script fourni par une skill sans l'avoir lu. Signale tout script qui accède au réseau, à des secrets ou à des fichiers hors du dépôt.
-- **Git** : `.claude/skills/` et `.claude/settings.json` sont versionnés ; `.claude/settings.local.json` est ignoré.
+- **Git** : `.agents/`, `.claude/skills/`, `skills-lock.json` et `.claude/settings.json` sont versionnés ; `.claude/settings.local.json` est ignoré. Ne jamais déplacer, renommer ni supprimer ces fichiers, même pour « ranger » le dépôt.
 
 | Skill | Rôle | Lots concernés | Scripts / accès | Remarques |
 |---|---|---|---|---|
