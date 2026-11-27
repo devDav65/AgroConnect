@@ -261,4 +261,40 @@ Les skills sont installées dans `.agents/skills/`, avec des liens dans `.claude
 
 | Skill | Rôle | Lots concernés | Scripts / accès | Remarques |
 |---|---|---|---|---|
-| *(à remplir au lot 1)* | | | | |
+| springboot-best-practices | Patterns Spring Boot 4 / Java 25 | 1–11 | exemples .java seulement |  |
+| clean-architecture | Couches, ports/adaptateurs | 1–3 | aucun | frontières des modules |
+| api-design-principles | Conception REST | 1–3 | `assets/rest-api-template.py` (gabarit, non exécuté) | |
+| postgres-best-practices | Schéma, index, migrations | 1–3+ | aucun | |
+| database-design | Conception BD | 2–3 | `scripts/schema_validator.py` (local) | |
+| database-optimization | Tuning des requêtes | 6+ | aucun | |
+| docker-best-practices | Dockerfile / Compose | 1, 11 | aucun | utilisée pour docker-compose |
+| devops | Cloudflare, GCP, K8s, Docker | 11 | **`cloudflare_deploy.py` (réseau + jetons API Cloudflare via .env)**, `docker_optimize.py` | ⚠️ accès réseau + secrets ; K8s interdit (§2) : usage limité à Docker |
+| ci-cd | CI/CD **.NET** | — | aucun | ⚠️ hors stack ; seuls les principes GitHub Actions s'appliquent |
+| secrets-management | Secrets en CI | 1, 11 | aucun | gitleaks, .env |
+| dependency-audit | Audit des dépendances | 1, 11 | aucun | |
+| owasp-security | Codage sécurisé OWASP | 1–11 | aucun | en-têtes, Security |
+| owasp-security-audit | Audit ASVS/MASVS | 11 | **`scripts/quick_scan.py`** (scan local ; `references/owasp-urls.json` contient des URL) | lire le script avant tout usage |
+| cybersecurity | Pentest, SAST OSS | 11 | références seulement | ⚠️ **anomalie** : vrai dossier dans `.claude/skills/` (pas un lien) et absent de `.agents/skills/`, alors qu'il figure dans skills-lock.json |
+| api-security-testing | Pentest API avec Strix | 11 | **outil externe Strix (agents autonomes, exploitation réelle, réseau, clé LLM)** | ⚠️ accès large : uniquement sur un environnement de test, avec accord explicite |
+| threat-modeling | Modèle de menaces / DFD | 1–2, 11 | aucun | |
+| caching-strategies | Cache multi-niveaux | 5 | aucun ; `allowed-tools: Read,Write,Edit,Grep,Glob` | |
+| query-caching-strategies | Cache de requêtes | 5 | `scripts/validate-schema.sh` | à lire avant usage |
+| performance-optimization | Performance | 4, 11 | aucun | |
+| vercel-react-best-practices | React/Next performance | 1, 3–4 | aucun | utilisée pour web et admin |
+| frontend-design | Direction visuelle | 4 | aucun | |
+| ui-ux-pro-max | UI/UX + données design | 4 | **scripts Python (search, design_system…)**, données locales | à lire avant usage |
+| web-design-guidelines | Revue UI | 3–4 | aucun | |
+| accessibility | WCAG 2.2 | 3–4 | aucun | |
+| core-web-vitals | LCP / INP / CLS | 11 | aucun | |
+| webapp-testing | Playwright | 3, 11 | **`with_server.py` (lance des serveurs via subprocess)** | à lire avant usage |
+| unit-testing | Jest / Vitest | 1+ | aucun | tests de packages/shared |
+| test-driven-development | TDD | 2+ | aucun | |
+| systematic-debugging | Débogage méthodique | tous | `find-polluter.sh` (local) | |
+| verification-before-completion | Preuves avant « terminé » | tous | aucun | avant chaque commit |
+| writing-plans | Rédaction de plans | tous | aucun |  |
+| brainstorming | Exploration créative | 4 | **serveur HTTP local Node** (`server.cjs`, 127.0.0.1 par défaut) | ⚠️ ouvre un port local |
+| code-review | Revue Standards + Spec | tous | `agents/openai.yaml` | |
+| django-best-practices | Django | — | `allowed-tools: Bash(python:*) Bash(pip:*)` | ⚠️ hors stack ; shell large |
+| fastapi | FastAPI | 6 | aucun | seulement à la phase 6 |
+
+**Points signalés (inventaire du 2026-11-27)** : `cybersecurity` est un dossier réel dans `.claude/skills/` (pas un lien vers `.agents/skills/`) bien que listée dans `skills-lock.json` ; `ci-cd` (.NET) et `django-best-practices` sont hors stack ; `devops`, `api-security-testing`, `brainstorming`, `django-best-practices` demandent un accès large (réseau, secrets, shell ou serveur local).
