@@ -1,0 +1,23 @@
+{
+  "name": "agriconnect",
+  "private": true,
+  "description": "AgriConnect Togo — monorepo (backend Spring Boot, web, admin, mobile)",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "gen:api": "pnpm --filter @agriconnect/api-client gen:api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "turbo": "2.11.13"
+  }
+}

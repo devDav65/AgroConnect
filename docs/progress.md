@@ -8,18 +8,18 @@
 
 ## Lot 1 — avancement
 
-| Étape | Contenu | État |
-|---|---|---|
-| 0 | Inventaire des skills (CLAUDE.md §11), journal | ✅ |
-| 1 | Racine du monorepo (pnpm, Turborepo, outillage) | ⏳ |
-| 2 | Infrastructure Docker (PostGIS, Redis, S3, Mailpit) | ⏳ |
-| 3 | Backend Spring Boot (squelette, sécurité, Modulith) | ⏳ |
-| 4 | apps/web et apps/admin (Next.js) | ⏳ |
-| 5 | apps/mobile (Expo) | ⏳ |
-| 6 | packages/shared et packages/api-client | ⏳ |
-| 7 | Makefile | ⏳ |
-| 8 | CI GitHub Actions | ⏳ |
-| 9 | Documentation et ADR | ⏳ |
+| Étape | Contenu                                             | État |
+| ----- | --------------------------------------------------- | ---- |
+| 0     | Inventaire des skills (CLAUDE.md §11), journal      | ✅   |
+| 1     | Racine du monorepo (pnpm, Turborepo, outillage)     | ⏳   |
+| 2     | Infrastructure Docker (PostGIS, Redis, S3, Mailpit) | ⏳   |
+| 3     | Backend Spring Boot (squelette, sécurité, Modulith) | ⏳   |
+| 4     | apps/web et apps/admin (Next.js)                    | ⏳   |
+| 5     | apps/mobile (Expo)                                  | ⏳   |
+| 6     | packages/shared et packages/api-client              | ⏳   |
+| 7     | Makefile                                            | ⏳   |
+| 8     | CI GitHub Actions                                   | ⏳   |
+| 9     | Documentation et ADR                                | ⏳   |
 
 ## Décisions du lot
 
