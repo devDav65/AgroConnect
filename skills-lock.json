@@ -1,0 +1,250 @@
+{
+  "version": 2,
+  "skills": {
+    "accessibility": {
+      "source": "addyosmani/web-quality-skills",
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "sourceType": "github",
+      "skillPath": "skills/accessibility/SKILL.md",
+      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5"
+    },
+    "api-design-principles": {
+      "source": "wshobson/agents",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "sourceType": "github",
+      "skillPath": "plugins/backend-development/skills/api-design-principles/SKILL.md",
+      "computedHash": "cd8889e86d651fbc7ec5f1cdf1920cdc0fa6bd2ca6ca01b8d93e9d2f6b54c7a6"
+    },
+    "api-security-testing": {
+      "source": "usestrix/strix",
+      "commit": "aa66dc203809235d11a3d117a9f8d524a1d741ee",
+      "sourceType": "github",
+      "skillPath": "skills/api-security-testing/SKILL.md",
+      "computedHash": "32f365479f3446fff784b2ccc48b5115cd06e27be980de90824638779d78c48b"
+    },
+    "brainstorming": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef"
+    },
+    "caching-strategies": {
+      "source": "curiositech/some_claude_skills",
+      "commit": "f3688811a5be25896a1522bb3161532728d2db30",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/caching-strategies/SKILL.md",
+      "computedHash": "36cdfe68ac6507cef863aaa07c6a5133f2c23f40762f41f04d705b3827e66e06"
+    },
+    "ci-cd": {
+      "source": "codewithmukesh/dotnet-claude-kit",
+      "commit": "6de62a5a64c1d4e2c8b14f9c0b8cf8bb4690814d",
+      "sourceType": "github",
+      "skillPath": "skills/ci-cd/SKILL.md",
+      "computedHash": "e019e56bdad188933b60ae0e44811cbbe06792d2ec9249b847c949796f9002e9"
+    },
+    "clean-architecture": {
+      "source": "wondelai/skills",
+      "commit": "c37678106e63ef1c5472d848fb3d8b8c5b33fafe",
+      "sourceType": "github",
+      "skillPath": "clean-architecture/SKILL.md",
+      "computedHash": "16c740b7d76c50c96cd007c76109c9a43ab22af7132bd434b8931c3235e45a97"
+    },
+    "code-review": {
+      "source": "mattpocock/skills",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc"
+    },
+    "core-web-vitals": {
+      "source": "addyosmani/web-quality-skills",
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "sourceType": "github",
+      "skillPath": "skills/core-web-vitals/SKILL.md",
+      "computedHash": "de50c203aa9dafa8dee9dd8c06782e3fc610704b83c1c408e4c5ee2337c4cd2a"
+    },
+    "cybersecurity": {
+      "source": "secondsky/claude-skills",
+      "commit": "14966c3024f48eea0386eb970b230ea0f4bebd33",
+      "sourceType": "github",
+      "skillPath": "plugins/cybersecurity/skills/cybersecurity/SKILL.md",
+      "computedHash": "689ab379ccfa33680682ee3c87245e2d3969693a65f4c831b0c15112c3d0aff1"
+    },
+    "database-design": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "560a2b034d8ce3eb90445841ab6a53df7132926a",
+      "sourceType": "github",
+      "skillPath": "skills/database-design/SKILL.md",
+      "computedHash": "0646450007a3f78615549b9ebbe84fd44aedb5599d68e1cbee72841519e0937a"
+    },
+    "database-optimization": {
+      "source": "rohitg00/awesome-claude-code-toolkit",
+      "commit": "ebdf1d596d2cde5c5cceb32177e8d1cf4829e7d9",
+      "sourceType": "github",
+      "skillPath": "skills/database-optimization/SKILL.md",
+      "computedHash": "cc3abef25923273f8c253c874f2b3c160dea6025a12f87f799b25dede30c69c2"
+    },
+    "dependency-audit": {
+      "source": "wu529778790/shenzjd-skills",
+      "commit": "91d81223806690723b86b0cc06dc65a29568c1ad",
+      "sourceType": "github",
+      "skillPath": "dependency-audit/SKILL.md",
+      "computedHash": "53757b9bbbc09e117731c10c984785074165c301dcff92d9a26db9aca57bd9d4"
+    },
+    "devops": {
+      "source": "mrgoonie/claudekit-skills",
+      "commit": "80113d86bc4407f105af40a2c4ea58194f7c370a",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/devops/SKILL.md",
+      "computedHash": "76954846e192fb632cc6f637e0af8a2991739e59111d983e13a1ee7c162cf412"
+    },
+    "django-best-practices": {
+      "source": "ahmetcdincer/django-skills",
+      "commit": "8a14710b1e3d0362e207309c939e8632befcfc47",
+      "sourceType": "github",
+      "skillPath": "skills/django-best-practices/SKILL.md",
+      "computedHash": "a74e375350e2fec24bdf680c38e0cdc06f02ed87dc6399f0f9860d845a0e55eb"
+    },
+    "docker-best-practices": {
+      "source": "JosiahSiegel/claude-plugin-marketplace",
+      "commit": "5a1b1123b9e50aa9a66a61005ca6fe012cc7442d",
+      "sourceType": "github",
+      "skillPath": "plugins/docker-master/skills/docker-best-practices/SKILL.md",
+      "computedHash": "d7e922281f34eb6ee4b9aa286b5adb1458a7e905b7da5f83b8550feb5b9c6e7c"
+    },
+    "fastapi": {
+      "source": "fastapi/fastapi",
+      "commit": "05e6df7e906c3decba377c37548019973f40bf15",
+      "sourceType": "github",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "computedHash": "141f0146e357365d518029ccc74e5b0a256f9a352573c65856780995d1bea52c"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
+    "owasp-security": {
+      "source": "hoodini/ai-agents-skills",
+      "commit": "a52f5f4a54fb3536e922ecc0ec39b9a700bf87c5",
+      "sourceType": "github",
+      "skillPath": "skills/owasp-security/SKILL.md",
+      "computedHash": "a6dfb0be74ec70623c6296bda1633da4dd62be6b294200d832420b307f6b2d85"
+    },
+    "owasp-security-audit": {
+      "source": "mfkocalar/OWASP-Security-Skills",
+      "commit": "d688e08055402c33ebfa51f27c8b093dfe4f43ef",
+      "sourceType": "github",
+      "skillPath": "skills/owasp-security-audit/SKILL.md",
+      "computedHash": "cd021deae5fcd67bd6302cb302f6c1db9a4b620aab5a6f9f4d249e1037c5423f"
+    },
+    "performance-optimization": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "computedHash": "5408f84feeed8c4e5abf5ee6b557e6d4e22a838c95e9d98bf64f49f4d1d16c7e"
+    },
+    "postgres-best-practices": {
+      "source": "neondatabase/postgres-skills",
+      "commit": "02cbe6d880f35ad2fbbbff3cec42fa12057e011c",
+      "sourceType": "github",
+      "skillPath": "skills/postgres-best-practices/SKILL.md",
+      "computedHash": "831a3fa1d77af721028e9decf8ecf2ea0f841430d584e1d8b372580e94e64662"
+    },
+    "query-caching-strategies": {
+      "source": "aj-geddes/useful-ai-prompts",
+      "commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+      "sourceType": "github",
+      "skillPath": "skills/query-caching-strategies/SKILL.md",
+      "computedHash": "915976bd9a5a1b221abb6cd25f3cfb8ce511e5ee90830fe515fe2a318ea662a5"
+    },
+    "secrets-management": {
+      "source": "wshobson/agents",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "sourceType": "github",
+      "skillPath": "plugins/cicd-automation/skills/secrets-management/SKILL.md",
+      "computedHash": "29151cb60e6494d6528526fc32ccef4d21758c220283c87dbcde41b406a68599"
+    },
+    "springboot-best-practices": {
+      "source": "baekenough/oh-my-customcode",
+      "commit": "6bbd1bee43ce6e4a1f56e0de0b148bb6a8659173",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/springboot-best-practices/SKILL.md",
+      "computedHash": "758534352baa32e6ef4e04f9f1a21de6fb34f089faca9a4cb965c0961d7ee9f0"
+    },
+    "systematic-debugging": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "computedHash": "79ff0583175346e39431b0dc713b223edd1bd7a7ea2b6c8b78b2fb9a3fed6782"
+    },
+    "test-driven-development": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04"
+    },
+    "threat-modeling": {
+      "source": "bitwarden/ai-plugins",
+      "commit": "80e35c6c6be2bbc11b7e59aa9bc76d3dd285819c",
+      "sourceType": "github",
+      "skillPath": "plugins/bitwarden-security-engineer/skills/threat-modeling/SKILL.md",
+      "computedHash": "770649891759a06adb4aa052e15f87e3a1200e0c1378dd0cdf20f68122063ad0"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "e960cc1c18fed7c3a88e4c2129157e35939e5e039b44b1e8d6b333fafa7653bb"
+    },
+    "unit-testing": {
+      "source": "petrkindlmann/qa-skills",
+      "commit": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b",
+      "sourceType": "github",
+      "skillPath": "skills/unit-testing/SKILL.md",
+      "computedHash": "5e20433f5aa1018d9283a761c6ffefa63dc771d9aa9d6fb16f01dcdfcee4c067"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
+    },
+    "writing-plans": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "computedHash": "ef082ddb5354d736059397133b3682e8a0c85c57906affe47c9da354cbb7c91e"
+    }
+  }
+}
