@@ -1,0 +1,20 @@
+{
+  "home": {
+    "title": "Accueil",
+    "heading": "AgriConnect Togo",
+    "tagline": "L'agriculture togolaise, connectée et intelligente.",
+    "statusButton": "État de connexion au serveur"
+  },
+  "status": {
+    "title": "Connexion au serveur",
+    "checking": "Vérification en cours…",
+    "up": "Le serveur fonctionne normalement.",
+    "down": "Le serveur répond mais signale un problème.",
+    "unreachable": "Impossible de joindre le serveur.",
+    "unreachableHint": "Vérifiez que le téléphone et l'ordinateur sont sur le même réseau Wi-Fi.",
+    "offline": "Vous êtes hors ligne.",
+    "offlineHint": "Reconnectez-vous à Internet ou au Wi-Fi, puis réessayez.",
+    "serverAddress": "Adresse du serveur : {{url}}",
+    "retry": "Réessayer"
+  }
+}
