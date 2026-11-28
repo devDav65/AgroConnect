@@ -1,0 +1,21 @@
+{
+  "Metadata": {
+    "title": "AgriConnect Togo",
+    "description": "La plateforme qui connecte les acteurs de l'agriculture togolaise."
+  },
+  "Home": {
+    "title": "AgriConnect Togo",
+    "tagline": "L'agriculture togolaise, connectée et intelligente.",
+    "statusLink": "Voir l'état de connexion au serveur"
+  },
+  "Status": {
+    "title": "État de connexion au serveur",
+    "checking": "Vérification en cours…",
+    "up": "Le serveur fonctionne normalement.",
+    "down": "Le serveur répond mais signale un problème.",
+    "unreachable": "Impossible de joindre le serveur. Vérifiez qu'il est démarré.",
+    "checkedAt": "Vérifié le {date}",
+    "retry": "Vérifier à nouveau",
+    "back": "Retour à l'accueil"
+  }
+}
