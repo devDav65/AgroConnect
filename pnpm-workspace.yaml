@@ -6,5 +6,5 @@ packages:
 allowBuilds:
   sharp: true
   unrs-resolver: true
-  "@parcel/watcher": false
-  "@swc/core": false
+  '@parcel/watcher': false
+  '@swc/core': false

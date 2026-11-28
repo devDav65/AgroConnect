@@ -1,0 +1,7 @@
+# Configuration gitleaks : règles par défaut + exclusions justifiées.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Skills tierces (.agents/) : exemples de code volontairement vulnérables, pas de vrais secrets"
+paths = ['''^\.agents/''']
