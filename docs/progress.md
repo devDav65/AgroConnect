@@ -4,7 +4,7 @@
 
 - **Phase** : 2 — Fondations
 - **Lot en cours** : 1 — Monorepo, infrastructure, squelettes → **terminé côté code, en attente de ta validation** (test sur téléphone réel, puis CI après push)
-- **Branche** : `phase2/lot1-foundations` (non poussée)
+- **Branche** : `phase2/lot1-foundations`, poussée sur `origin` (`git@github.com:devDav65/AgroConnect.git`, dépôt privé) le 2026-11-28 ; `main` poussée aussi
 - **Prochain lot** : 2 — Identité (inscription, OTP, connexion, rôles et permissions)
 
 ## Lot 1 — fait
@@ -61,5 +61,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : créer le dépôt GitHub privé et me donner son URL (push en attente), tester `make mobile` sur un téléphone Android réel.
+1. Toi : ouvrir la pull request `phase2/lot1-foundations` → `main` pour déclencher la CI (elle tourne sur les PR et sur `main`), vérifier qu'elle est verte, tester `make mobile` sur un téléphone Android réel.
 2. Lot 2 : module `identity` (`/clear` puis le prompt du lot 2).
