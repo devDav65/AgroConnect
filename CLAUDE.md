@@ -127,6 +127,10 @@ AgriConnect/
 - JSON en camelCase. Dates en ISO 8601 UTC ; affichage côté client en heure de Lomé (`Africa/Lome`, UTC+0).
 - **Erreurs** : RFC 9457 (Problem Details), avec un champ `code` métier stable (ex. `OTP_EXPIRED`, `LISTING_NOT_FOUND`) et les erreurs de validation champ par champ.
 - **Pagination** : `?page=&size=&sort=` → `{ items, page, size, totalElements, totalPages }`, `size` max 100.
+- **Montants** : FCFA en nombre entier JSON (`"priceXof": 150000`), jamais une chaîne ni un décimal.
+- **Quantités** : chaîne décimale, 3 décimales max, avec l'unité (`"quantity": "12.500", "unitCode": "KG"`).
+- **Points GPS** : `{ "latitude": 6.1319, "longitude": 1.2228 }` (WGS 84).
+- **404 ou 403** : ressource que l'appelant n'a pas le droit de voir → `404` (comme si elle n'existait pas) ; ressource visible mais action interdite (ex. modifier l'annonce publique d'un autre) → `403`.
 - **Idempotence** : en-tête `Idempotency-Key` accepté sur les POST sensibles (annonce, offre, commande, message). C'est indispensable pour la synchronisation hors ligne.
 - **Contrat** : OpenAPI généré par springdoc, puis client TypeScript généré dans `packages/api-client` (openapi-typescript + openapi-fetch). **Ne jamais écrire à la main un type qui duplique l'API**. Régénérer le client après chaque changement d'API.
 
@@ -244,7 +248,21 @@ Références : OWASP ASVS niveau 2, OWASP API Security Top 10.
 
 ## 10. Commandes utiles
 
-*(À compléter par toi au lot 1, puis à tenir à jour.)*
+Prérequis : Docker, JDK 25 (le Makefile utilise `JAVA_HOME` s'il est défini, sinon `/usr/lib/jvm/java-25-openjdk` ou `~/.local/share/jdks/jdk-25*`), Node 26 (`.nvmrc`), pnpm (version fixée dans `package.json`). Première fois : `cp .env.example .env && pnpm install`.
+
+| Commande | Effet |
+|---|---|
+| `make help` | Liste des cibles |
+| `make up` / `make down` / `make logs` | Infra de dev (PostGIS, Redis, SeaweedFS S3, Mailpit) ; `up` attend les healthchecks |
+| `make backend` | Backend en profil `dev` : http://localhost:8080, Swagger http://localhost:8080/swagger-ui.html |
+| `make web` / `make admin` | http://localhost:3000 / http://localhost:3001 (page `/status`) |
+| `make mobile` | Expo (QR code pour Expo Go, même Wi-Fi ; URL de l'API déduite de l'hôte Metro ou `EXPO_PUBLIC_API_URL`) |
+| `make test` | `./mvnw verify` (Testcontainers, Docker requis) + `pnpm test` |
+| `make lint` | Spotless check + ESLint + typecheck + Prettier |
+| `make format` | Spotless apply + Prettier |
+| `make gen-api` | Exporte l'OpenAPI (`OpenApiExportTest`) puis régénère `packages/api-client` — à lancer après tout changement d'API et à committer |
+| `pnpm --filter @agriconnect/<app> <script>` | Script d'un seul paquet JS |
+| Mailpit | http://localhost:8025 |
 
 ---
 
@@ -261,4 +279,40 @@ Les skills sont installées dans `.agents/skills/`, avec des liens dans `.claude
 
 | Skill | Rôle | Lots concernés | Scripts / accès | Remarques |
 |---|---|---|---|---|
-| *(à remplir au lot 1)* | | | | |
+| springboot-best-practices | Patterns Spring Boot 4 / Java 25 | 1–11 | exemples .java seulement |  |
+| clean-architecture | Couches, ports/adaptateurs | 1–3 | aucun | frontières des modules |
+| api-design-principles | Conception REST | 1–3 | `assets/rest-api-template.py` (gabarit, non exécuté) | |
+| postgres-best-practices | Schéma, index, migrations | 1–3+ | aucun | |
+| database-design | Conception BD | 2–3 | `scripts/schema_validator.py` (local) | |
+| database-optimization | Tuning des requêtes | 6+ | aucun | |
+| docker-best-practices | Dockerfile / Compose | 1, 11 | aucun | utilisée pour docker-compose |
+| devops | Cloudflare, GCP, K8s, Docker | 11 | **`cloudflare_deploy.py` (réseau + jetons API Cloudflare via .env)**, `docker_optimize.py` | ⚠️ accès réseau + secrets ; K8s interdit (§2) : usage limité à Docker |
+| ci-cd | CI/CD **.NET** | — | aucun | ⚠️ hors stack ; seuls les principes GitHub Actions s'appliquent |
+| secrets-management | Secrets en CI | 1, 11 | aucun | gitleaks, .env |
+| dependency-audit | Audit des dépendances | 1, 11 | aucun | |
+| owasp-security | Codage sécurisé OWASP | 1–11 | aucun | en-têtes, Security |
+| owasp-security-audit | Audit ASVS/MASVS | 11 | **`scripts/quick_scan.py`** (scan local ; `references/owasp-urls.json` contient des URL) | lire le script avant tout usage |
+| cybersecurity | Pentest, SAST OSS | 11 | références seulement | Dossier réel versionné dans `.claude/skills/cybersecurity/` (pas de lien vers `.agents/skills/`, absente de `.agents/skills/` mais listée dans skills-lock.json) : **conservé tel quel par décision du propriétaire**, ne pas transformer en lien |
+| api-security-testing | Pentest API avec Strix | 11 | **outil externe Strix (agents autonomes, exploitation réelle, réseau, clé LLM)** | ⚠️ accès large : uniquement sur un environnement de test, avec accord explicite |
+| threat-modeling | Modèle de menaces / DFD | 1–2, 11 | aucun | |
+| caching-strategies | Cache multi-niveaux | 5 | aucun ; `allowed-tools: Read,Write,Edit,Grep,Glob` | |
+| query-caching-strategies | Cache de requêtes | 5 | `scripts/validate-schema.sh` | à lire avant usage |
+| performance-optimization | Performance | 4, 11 | aucun | |
+| vercel-react-best-practices | React/Next performance | 1, 3–4 | aucun | utilisée pour web et admin |
+| frontend-design | Direction visuelle | 4 | aucun | |
+| ui-ux-pro-max | UI/UX + données design | 4 | **scripts Python (search, design_system…)**, données locales | à lire avant usage |
+| web-design-guidelines | Revue UI | 3–4 | aucun | |
+| accessibility | WCAG 2.2 | 3–4 | aucun | |
+| core-web-vitals | LCP / INP / CLS | 11 | aucun | |
+| webapp-testing | Playwright | 3, 11 | **`with_server.py` (lance des serveurs via subprocess)** | à lire avant usage |
+| unit-testing | Jest / Vitest | 1+ | aucun | tests de packages/shared |
+| test-driven-development | TDD | 2+ | aucun | |
+| systematic-debugging | Débogage méthodique | tous | `find-polluter.sh` (local) | |
+| verification-before-completion | Preuves avant « terminé » | tous | aucun | avant chaque commit |
+| writing-plans | Rédaction de plans | tous | aucun |  |
+| brainstorming | Exploration créative | 4 | **serveur HTTP local Node** (`server.cjs`, 127.0.0.1 par défaut) | ⚠️ ouvre un port local |
+| code-review | Revue Standards + Spec | tous | `agents/openai.yaml` | |
+| django-best-practices | Django | — | `allowed-tools: Bash(python:*) Bash(pip:*)` | ⚠️ hors stack ; shell large |
+| fastapi | FastAPI | 6 | aucun | seulement à la phase 6 |
+
+**Points signalés (inventaire du 2026-11-27)** : `cybersecurity` reste un dossier réel dans `.claude/skills/` (décision du 2026-11-28) ; `ci-cd` (.NET) et `django-best-practices` sont hors stack ; `devops`, `api-security-testing`, `brainstorming`, `django-best-practices` demandent un accès large (réseau, secrets, shell ou serveur local).

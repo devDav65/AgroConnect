@@ -1,0 +1,14 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "API REST d'AgriConnect Togo. Erreurs au format RFC 9457 avec un champ `code` métier.",
+    "title" : "AgriConnect Togo API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "description" : "Generated server url",
+    "url" : "http://localhost"
+  } ],
+  "paths" : { },
+  "components" : { }
+}

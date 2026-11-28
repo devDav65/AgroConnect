@@ -1,0 +1,77 @@
+# Modèle de données — AgriConnect Togo
+
+> Schéma géré **uniquement** par Flyway : `backend/src/main/resources/db/migration/V{n}__description.sql`. Une migration commitée n'est jamais modifiée : on en crée une nouvelle. Règles complètes : [`CLAUDE.md`](../CLAUDE.md) §4.2.
+
+## Conventions
+
+| Sujet             | Règle                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nommage           | Tables et colonnes en `snake_case` anglais, tables au pluriel (`users`, `listings`)                                                        |
+| Clé primaire      | `id uuid`, UUID v7 généré par l'application (`UuidV7`) ou fourni par le client mobile                                                      |
+| Colonnes communes | `created_at timestamptz`, `updated_at timestamptz` (UTC), `created_by uuid`, `version bigint` (verrouillage optimiste) — voir `BaseEntity` |
+| Suppression       | Logique (`deleted_at timestamptz`) pour les contenus utilisateur (annonces, messages)                                                      |
+| Argent            | FCFA en entier `BIGINT`, colonne suffixée `_xof` (`price_xof`)                                                                             |
+| Quantités         | `NUMERIC(14,3)` + `unit_code`, et `quantity_base` (kg) quand la conversion est fiable                                                      |
+| Géolocalisation   | `geography(Point, 4326)` + index GIST, plus une référence vers la région et la localité                                                    |
+| Téléphones        | E.164 (`+228XXXXXXXX`), uniques                                                                                                            |
+| Index             | Sur toutes les clés étrangères et les colonnes de filtre ou de tri                                                                         |
+| Historique        | `*_status_history` ou `audit_logs` pour toute table métier importante                                                                      |
+| Référentiels      | Régions, catégories, produits, unités, rôles et permissions insérés par migrations versionnées                                             |
+
+## Migrations
+
+| Version | Description         | Lot |
+| ------- | ------------------- | --- |
+| V1      | Extension `postgis` | 1   |
+
+## Diagramme
+
+_(À compléter à partir du lot 2.)_
+
+```mermaid
+erDiagram
+    %% Lot 2 : users, user_credentials, roles, permissions, role_permissions,
+    %% user_roles, refresh_tokens, consents, audit_logs
+```
+
+## Tables par module
+
+### common
+
+_(Lot 2 : `audit_logs`.)_
+
+### identity
+
+_(Lot 2.)_
+
+### organization
+
+_(Lots 2–3.)_
+
+### storage
+
+_(Lot 6.)_
+
+### catalog
+
+_(Lot 5.)_
+
+### marketplace
+
+_(Lots 6–7.)_
+
+### trade
+
+_(Lots 7–8.)_
+
+### messaging
+
+_(Lot 9.)_
+
+### notification
+
+_(Lot 9.)_
+
+### moderation
+
+_(Lot 10.)_

@@ -1,0 +1,15 @@
+node_modules
+.next
+.expo
+.turbo
+dist
+coverage
+backend
+pnpm-lock.yaml
+packages/api-client/openapi.json
+packages/api-client/src/schema.d.ts
+.agents
+.claude
+skills-lock.json
+docs/synthese-projet.md
+CLAUDE.md
