@@ -1,0 +1,26 @@
+{
+  "name": "@agriconnect/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client TypeScript généré depuis le contrat OpenAPI du backend. Ne pas écrire de types d'API à la main.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen:api": "openapi-typescript openapi.json --output src/schema.d.ts && prettier --write src/schema.d.ts",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

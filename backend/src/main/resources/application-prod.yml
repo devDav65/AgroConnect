@@ -1,0 +1,9 @@
+# Profil de production. Aucune valeur par défaut pour les secrets : tout vient de l'environnement.
+server:
+  # Derrière le reverse proxy TLS (lot 11) : respecter X-Forwarded-*.
+  forward-headers-strategy: framework
+
+logging:
+  structured:
+    format:
+      console: ecs
