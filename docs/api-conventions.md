@@ -13,15 +13,15 @@ Ces règles s'appliquent à tous les endpoints REST du backend. En cas de confli
 
 ## Types de données
 
-| Donnée             | Format JSON                                   | Exemple                                  |
-| ------------------ | --------------------------------------------- | ---------------------------------------- |
-| Date et heure      | ISO 8601 UTC                                  | `"2026-11-27T14:05:00Z"`                 |
-| Date seule         | ISO 8601                                      | `"2026-12-15"`                           |
-| Montant            | entier en FCFA (XOF), suffixe `Xof`           | `"priceXof": 150000`                     |
-| Quantité           | chaîne décimale (3 décimales max) + unité     | `"quantity": "12.500", "unitCode": "KG"` |
-| Téléphone          | E.164                                         | `"+22890123456"`                         |
-| Point géographique | `{ "latitude": 6.1319, "longitude": 1.2228 }` | WGS 84                                   |
-| Énumération        | MAJUSCULES                                    | `"status": "PUBLISHED"`                  |
+| Donnée             | Format JSON                                                            | Exemple                                  |
+| ------------------ | ---------------------------------------------------------------------- | ---------------------------------------- |
+| Date et heure      | ISO 8601 UTC                                                           | `"2026-11-27T14:05:00Z"`                 |
+| Date seule         | ISO 8601                                                               | `"2026-12-15"`                           |
+| Montant            | **nombre entier** JSON en FCFA (XOF), jamais une chaîne, suffixe `Xof` | `"priceXof": 150000`                     |
+| Quantité           | chaîne décimale (3 décimales max) + unité                              | `"quantity": "12.500", "unitCode": "KG"` |
+| Téléphone          | E.164                                                                  | `"+22890123456"`                         |
+| Point géographique | `{ "latitude": 6.1319, "longitude": 1.2228 }`                          | WGS 84                                   |
+| Énumération        | MAJUSCULES                                                             | `"status": "PUBLISHED"`                  |
 
 L'affichage côté client se fait à l'heure de Lomé (`Africa/Lome`, UTC+0) avec `@agriconnect/shared`.
 
@@ -60,7 +60,9 @@ Toute erreur renvoie `Content-Type: application/problem+json` :
 | `INTERNAL_ERROR`         | 500    |
 
 - Codes de module : chaque module définit un enum qui implémente `ErrorCode` (par exemple `OTP_EXPIRED` ou `LISTING_NOT_FOUND`) et lève une `BusinessException`.
-- Pour une ressource d'un autre utilisateur à laquelle l'appelant n'a pas droit, répondre `404 NOT_FOUND` plutôt que `403` quand l'existence même de la ressource est sensible (anti-énumération).
+- **404 ou 403** :
+  - ressource que l'appelant n'a pas le droit de **voir** (ex. commande, brouillon ou conversation d'un autre utilisateur) → `404 NOT_FOUND`, exactement comme si elle n'existait pas (anti-énumération) ;
+  - ressource **visible** par l'appelant (ex. annonce publiée) mais **action interdite** (ex. la modifier sans en être le propriétaire) → `403 ACCESS_DENIED`.
 
 ## Pagination, tri, filtres
 

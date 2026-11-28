@@ -127,6 +127,10 @@ AgriConnect/
 - JSON en camelCase. Dates en ISO 8601 UTC ; affichage côté client en heure de Lomé (`Africa/Lome`, UTC+0).
 - **Erreurs** : RFC 9457 (Problem Details), avec un champ `code` métier stable (ex. `OTP_EXPIRED`, `LISTING_NOT_FOUND`) et les erreurs de validation champ par champ.
 - **Pagination** : `?page=&size=&sort=` → `{ items, page, size, totalElements, totalPages }`, `size` max 100.
+- **Montants** : FCFA en nombre entier JSON (`"priceXof": 150000`), jamais une chaîne ni un décimal.
+- **Quantités** : chaîne décimale, 3 décimales max, avec l'unité (`"quantity": "12.500", "unitCode": "KG"`).
+- **Points GPS** : `{ "latitude": 6.1319, "longitude": 1.2228 }` (WGS 84).
+- **404 ou 403** : ressource que l'appelant n'a pas le droit de voir → `404` (comme si elle n'existait pas) ; ressource visible mais action interdite (ex. modifier l'annonce publique d'un autre) → `403`.
 - **Idempotence** : en-tête `Idempotency-Key` accepté sur les POST sensibles (annonce, offre, commande, message). C'est indispensable pour la synchronisation hors ligne.
 - **Contrat** : OpenAPI généré par springdoc, puis client TypeScript généré dans `packages/api-client` (openapi-typescript + openapi-fetch). **Ne jamais écrire à la main un type qui duplique l'API**. Régénérer le client après chaque changement d'API.
 
@@ -244,7 +248,7 @@ Références : OWASP ASVS niveau 2, OWASP API Security Top 10.
 
 ## 10. Commandes utiles
 
-Prérequis : Docker, JDK 25 (détecté automatiquement par le Makefile : `/usr/lib/jvm/java-25-openjdk` ou `~/.local/share/jdks/jdk-25*`), Node 26 (`.nvmrc`), pnpm (version fixée dans `package.json`). Première fois : `cp .env.example .env && pnpm install`.
+Prérequis : Docker, JDK 25 (le Makefile utilise `JAVA_HOME` s'il est défini, sinon `/usr/lib/jvm/java-25-openjdk` ou `~/.local/share/jdks/jdk-25*`), Node 26 (`.nvmrc`), pnpm (version fixée dans `package.json`). Première fois : `cp .env.example .env && pnpm install`.
 
 | Commande | Effet |
 |---|---|
@@ -288,7 +292,7 @@ Les skills sont installées dans `.agents/skills/`, avec des liens dans `.claude
 | dependency-audit | Audit des dépendances | 1, 11 | aucun | |
 | owasp-security | Codage sécurisé OWASP | 1–11 | aucun | en-têtes, Security |
 | owasp-security-audit | Audit ASVS/MASVS | 11 | **`scripts/quick_scan.py`** (scan local ; `references/owasp-urls.json` contient des URL) | lire le script avant tout usage |
-| cybersecurity | Pentest, SAST OSS | 11 | références seulement | ⚠️ **anomalie** : vrai dossier dans `.claude/skills/` (pas un lien) et absent de `.agents/skills/`, alors qu'il figure dans skills-lock.json |
+| cybersecurity | Pentest, SAST OSS | 11 | références seulement | Dossier réel versionné dans `.claude/skills/cybersecurity/` (pas de lien vers `.agents/skills/`, absente de `.agents/skills/` mais listée dans skills-lock.json) : **conservé tel quel par décision du propriétaire**, ne pas transformer en lien |
 | api-security-testing | Pentest API avec Strix | 11 | **outil externe Strix (agents autonomes, exploitation réelle, réseau, clé LLM)** | ⚠️ accès large : uniquement sur un environnement de test, avec accord explicite |
 | threat-modeling | Modèle de menaces / DFD | 1–2, 11 | aucun | |
 | caching-strategies | Cache multi-niveaux | 5 | aucun ; `allowed-tools: Read,Write,Edit,Grep,Glob` | |
@@ -311,4 +315,4 @@ Les skills sont installées dans `.agents/skills/`, avec des liens dans `.claude
 | django-best-practices | Django | — | `allowed-tools: Bash(python:*) Bash(pip:*)` | ⚠️ hors stack ; shell large |
 | fastapi | FastAPI | 6 | aucun | seulement à la phase 6 |
 
-**Points signalés (inventaire du 2026-11-27)** : `cybersecurity` est un dossier réel dans `.claude/skills/` (pas un lien vers `.agents/skills/`) bien que listée dans `skills-lock.json` ; `ci-cd` (.NET) et `django-best-practices` sont hors stack ; `devops`, `api-security-testing`, `brainstorming`, `django-best-practices` demandent un accès large (réseau, secrets, shell ou serveur local).
+**Points signalés (inventaire du 2026-11-27)** : `cybersecurity` reste un dossier réel dans `.claude/skills/` (décision du 2026-11-28) ; `ci-cd` (.NET) et `django-best-practices` sont hors stack ; `devops`, `api-security-testing`, `brainstorming`, `django-best-practices` demandent un accès large (réseau, secrets, shell ou serveur local).

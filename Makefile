@@ -5,11 +5,14 @@ SHELL := /bin/bash
 COMPOSE := docker compose --env-file .env -f infra/docker-compose.yml
 MVNW := cd backend && ./mvnw -B
 
-# JDK 25 : détecté automatiquement (paquet Arch, puis archive Temurin dans ~/.local/share/jdks),
-# sinon JAVA_HOME (ou le java du PATH) est utilisé tel quel.
+# JDK : JAVA_HOME est utilisé en priorité s'il est défini. Sinon, repli sur un JDK 25 trouvé
+# à un emplacement courant (paquet Arch, puis archive Temurin dans ~/.local/share/jdks),
+# et en dernier recours le java du PATH.
+ifeq ($(strip $(JAVA_HOME)),)
 JDK25 := $(firstword $(wildcard /usr/lib/jvm/java-25-openjdk) $(wildcard $(HOME)/.local/share/jdks/jdk-25*))
 ifneq ($(JDK25),)
 export JAVA_HOME := $(JDK25)
+endif
 endif
 
 .PHONY: help env up down logs backend web admin mobile test test-backend test-js lint lint-backend lint-js format gen-api
