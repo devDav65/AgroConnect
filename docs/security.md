@@ -1,0 +1,93 @@
+# Sécurité — AgriConnect Togo
+
+Références : **OWASP ASVS niveau 2** et **OWASP API Security Top 10 (2023)**. Ce document détaille [`CLAUDE.md`](../CLAUDE.md) §5, qui fait foi en cas de conflit. Chaque exigence indique le lot qui la met en œuvre et son état.
+
+Légende : ✅ en place · ⏳ prévu (lot indiqué)
+
+## 1. Authentification
+
+| Exigence            | Détail                                                                                                                                                                                       | Lot | État |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
+| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ⏳   |
+| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ⏳   |
+| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ⏳   |
+| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ⏳   |
+| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ⏳   |
+| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ⏳   |
+| Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription                                                | 3   | ⏳   |
+| Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ⏳   |
+
+## 2. Autorisation
+
+- RBAC : rôles → permissions `ressource:action`, vérifiées côté serveur sur chaque endpoint (`@PreAuthorize`). La matrice rôles × permissions arrive au lot 2. ⏳
+- **Contrôle de propriété** sur chaque ressource (anti-IDOR/BOLA, API1:2023). Testé pour chaque endpoint : accès refusé à un autre utilisateur et à un rôle non autorisé. ⏳
+- Pas d'affectation en masse (API3:2023) : les DTO d'entrée ne contiennent que les champs modifiables par l'appelant.
+- Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
+- Refus par défaut : toute route non déclarée exige une authentification. ✅ (lot 1, `SecurityConfig`)
+
+### Matrice rôles × permissions
+
+_(Lot 2.)_
+
+## 3. Entrées et données
+
+| Exigence                                                                                | État                                                   |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Validation systématique : Bean Validation côté serveur, zod côté client                 | ✅ socle (`GlobalExceptionHandler`, `packages/shared`) |
+| Requêtes paramétrées uniquement (JPA/Criteria), jamais de concaténation SQL             | règle de code                                          |
+| Argent en entier FCFA (`BIGINT`), jamais de `float`/`double`                            | règle de code                                          |
+| Erreurs en Problem Details sans détail interne (pas de trace ni de message d'exception) | ✅ lot 1                                               |
+| Verrouillage optimiste (`version`) → `409 CONFLICT`                                     | ✅ socle (`BaseEntity`)                                |
+
+## 4. Fichiers
+
+Upload par URL pré-signée. Type MIME réel (détection du contenu) et taille vérifiés côté serveur. Noms de fichiers générés, bucket privé, lecture par URL signée de courte durée. Les documents de vérification d'identité vont dans un **bucket séparé** à accès restreint et audité, avec une durée de conservation définie. Côté mobile, les métadonnées EXIF (dont le GPS) sont supprimées avant l'envoi. Lots 6 et 10. ⏳
+
+Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalides sont refusés (403). ✅
+
+## 5. Protection de l'API
+
+| Mesure                | Détail                                                                                                                                                                                                  | État            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Rate limiting         | Bucket4j + Redis sur l'authentification, l'OTP, la création de contenu et la messagerie (API4:2023)                                                                                                     | ⏳ lots 2, 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1        |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1        |
+| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel      |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1        |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1        |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4   |
+
+## 6. Audit et journalisation
+
+- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Lots 2 et 3. ⏳
+- Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
+- En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
+
+## 7. Secrets
+
+- Uniquement par variables d'environnement. `.env.example` est versionné (valeurs de dev non sensibles) ; `.env` est ignoré par Git. ✅
+- Aucun secret dans le code ni dans l'historique : **gitleaks** en CI sur tout l'historique. ✅
+- `.gitleaks.toml` exclut seulement `.agents/` : les skills tierces contiennent des exemples volontairement vulnérables, sans vrais secrets.
+- Le profil `prod` n'a aucune valeur par défaut pour les secrets.
+
+## 8. Chaîne d'approvisionnement
+
+- Versions figées (`pnpm-lock.yaml`, `save-exact`, versions Maven explicites) et vérifiées avant ajout.
+- pnpm bloque les scripts d'installation par défaut. Seuls ceux listés dans `allowBuilds` (`pnpm-workspace.yaml`) s'exécutent.
+- Actions GitHub épinglées par SHA de commit.
+- CI : Trivy (mode fs : vulnérabilités, secrets, mauvaises configurations, HIGH/CRITICAL), `pnpm audit --audit-level high`. ✅
+- Scan OWASP ZAP baseline sur la préproduction : lot 11. ⏳
+
+## 9. Données personnelles
+
+Collecte minimale. Consentement explicite et traçable (table `consents`) pour tout partage, par exemple avec un partenaire financier. Export (`GET /api/v1/me/export`) et suppression du compte possibles. Les données transmises aux partenaires sont uniquement agrégées et anonymisées. Lot 2 et suivants. ⏳
+
+## 10. Mobile
+
+- Jetons dans `expo-secure-store`, jamais dans AsyncStorage. ⏳ lot 4
+- Aucun secret embarqué dans l'application : seules des variables `EXPO_PUBLIC_*` non sensibles.
+- HTTP en clair autorisé **uniquement** en développement (Expo Go, réseau local). Les builds de test et de production utilisent HTTPS (lot 11).
+
+## 11. Revue
+
+La revue ASVS niveau 2 complète (exigence, état, preuve, action) sera produite au lot 11 dans `docs/security-review.md`.

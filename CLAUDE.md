@@ -244,7 +244,21 @@ Références : OWASP ASVS niveau 2, OWASP API Security Top 10.
 
 ## 10. Commandes utiles
 
-*(À compléter par toi au lot 1, puis à tenir à jour.)*
+Prérequis : Docker, JDK 25 (détecté automatiquement par le Makefile : `/usr/lib/jvm/java-25-openjdk` ou `~/.local/share/jdks/jdk-25*`), Node 26 (`.nvmrc`), pnpm (version fixée dans `package.json`). Première fois : `cp .env.example .env && pnpm install`.
+
+| Commande | Effet |
+|---|---|
+| `make help` | Liste des cibles |
+| `make up` / `make down` / `make logs` | Infra de dev (PostGIS, Redis, SeaweedFS S3, Mailpit) ; `up` attend les healthchecks |
+| `make backend` | Backend en profil `dev` : http://localhost:8080, Swagger http://localhost:8080/swagger-ui.html |
+| `make web` / `make admin` | http://localhost:3000 / http://localhost:3001 (page `/status`) |
+| `make mobile` | Expo (QR code pour Expo Go, même Wi-Fi ; URL de l'API déduite de l'hôte Metro ou `EXPO_PUBLIC_API_URL`) |
+| `make test` | `./mvnw verify` (Testcontainers, Docker requis) + `pnpm test` |
+| `make lint` | Spotless check + ESLint + typecheck + Prettier |
+| `make format` | Spotless apply + Prettier |
+| `make gen-api` | Exporte l'OpenAPI (`OpenApiExportTest`) puis régénère `packages/api-client` — à lancer après tout changement d'API et à committer |
+| `pnpm --filter @agriconnect/<app> <script>` | Script d'un seul paquet JS |
+| Mailpit | http://localhost:8025 |
 
 ---
 
