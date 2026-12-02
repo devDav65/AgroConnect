@@ -35,7 +35,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex) {
         ProblemDetail problem = ProblemDetails.of(ex.getErrorCode(), ex.getMessage());
         ex.getProperties().forEach(problem::setProperty);
-        return ResponseEntity.status(problem.getStatus()).body(problem);
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(problem.getStatus());
+        // Délai d'attente (ex. rate limiting, renvoi d'OTP) : aussi en en-tête standard Retry-After.
+        if (ex.getProperties().get(ProblemDetails.RETRY_AFTER_SECONDS) instanceof Number seconds) {
+            response.header(HttpHeaders.RETRY_AFTER, Long.toString(seconds.longValue()));
+        }
+        return response.body(problem);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

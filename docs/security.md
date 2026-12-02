@@ -47,19 +47,19 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                  | État            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Rate limiting         | Bucket4j + Redis sur l'authentification, l'OTP, la création de contenu et la messagerie (API4:2023)                                                                                                     | ⏳ lots 2, 6, 9 |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1        |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1        |
-| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel      |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1        |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1        |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4   |
+| Mesure                | Détail                                                                                                                                                                                                  | État                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Rate limiting         | Bucket4j + Redis sur l'authentification, l'OTP, la création de contenu et la messagerie (API4:2023). Socle `RateLimiter` (clés Redis hachées, `429` + `Retry-After`) : lot 2 étape 2                    | ⏳ socle ✅, endpoints lots 2, 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1                            |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1                            |
+| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel                          |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1                            |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1                            |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4                       |
 
 ## 6. Audit et journalisation
 
-- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Lots 2 et 3. ⏳
+- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions journalisées au fil des lots 2 et 3. ⏳
 - Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
 - En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
 

@@ -3,7 +3,7 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 1/9
+- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 2/9
 - **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2)
 - **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → **terminé**, validé sur appareil réel et fusionné dans `main` (PR #1 et #2)
 
@@ -14,7 +14,7 @@ Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'
 | Étape | Contenu                                                                                          | État |
 | ----- | ------------------------------------------------------------------------------------------------ | ---- |
 | 1     | ADR 0003, journal, variables d'environnement (`JWT_SECRET`, `OTP_PEPPER`, `SMS_PROVIDER`, admin) | ✅   |
-| 2     | `common` : `audit_logs` (V2), service d'audit, `AuditorAware`, socle de rate limiting            | ⏳   |
+| 2     | `common` : `audit_logs` (V2), service d'audit, `AuditorAware`, socle de rate limiting            | ✅   |
 | 3     | `identity` : schéma (V3), référentiel rôles/permissions (V4), entités, repositories              | ⏳   |
 | 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ⏳   |
 | 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ⏳   |
@@ -26,6 +26,8 @@ Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'
 Décisions de l'étape 1 :
 
 - Clés de dev (`JWT_SECRET`, `OTP_PEPPER`) dans `.env.example` : Base64 d'un texte `dev-only-…`. `.gitleaks.toml` n'exclut que ce préfixe (`ZGV2LW9ubHkt`) ; une vraie clé (`openssl rand -base64 32`) reste détectée (vérifié).
+- Étape 2 : **Bucket4j 8.23.0** (`bucket4j_jdk17-core` + `-lettuce`, vérifiée sur Maven Central le 2026-12-02), branché sur le client Lettuce de Spring Data Redis (même hôte et mot de passe). Remplissage par intervalle ; clés Redis `rate-limit:<politique>:<sha256 du sujet>` qui expirent une fois le seau plein. `AuditLogger` écrit en JDBC (`JdbcClient`, requêtes paramétrées) dans une transaction `REQUIRES_NEW`. `Retry-After` envoyé pour toute `BusinessException` portant `retryAfterSeconds`.
+- Tests : le Redis des tests exige désormais un mot de passe (comme en dev/prod) ; contre-essai fait (sans mot de passe → `NOAUTH`). Annotation `@IntegrationTest` partagée (un seul contexte Spring, donc un seul jeu de conteneurs).
 - `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` sont vides par défaut : aucun numéro inventé ; super-admin non créé tant qu'ils ne sont pas renseignés.
 
 Hors lot : écrans (lot 4), connexion et MFA du back-office et gestion des utilisateurs par un admin (lot 3), e-mail, organisations, export et suppression du compte.
@@ -85,4 +87,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-Lot 2, étape 2 : `audit_logs` et socle `common`.
+Lot 2, étape 3 : schéma `identity` (V3), référentiel rôles/permissions (V4), entités et repositories.

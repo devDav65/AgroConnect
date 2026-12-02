@@ -52,6 +52,12 @@ class GlobalExceptionHandlerTest {
                     TestErrorCode.LISTING_NOT_FOUND, "Listing not found", Map.of("listingId", "42"));
         }
 
+        @GetMapping("/throttled")
+        void throttled() {
+            throw new BusinessException(
+                    CommonErrorCode.TOO_MANY_REQUESTS, "Too many", Map.of(ProblemDetails.RETRY_AFTER_SECONDS, 42L));
+        }
+
         @GetMapping("/denied")
         void denied() {
             throw new AccessDeniedException("nope");
@@ -139,5 +145,17 @@ class GlobalExceptionHandlerTest {
         ProblemDetail problem = ProblemDetails.of(CommonErrorCode.NOT_FOUND, "x");
         assertThat(problem.getStatus()).isEqualTo(404);
         assertThat(problem.getProperties()).containsEntry("code", "NOT_FOUND");
+    }
+
+    @Test
+    void retryAfterIsExposedAsHeaderAndProperty() {
+        assertThat(mvc.get().uri("/throttled"))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+                .hasHeader("Retry-After", "42")
+                .bodyJson()
+                .satisfies(json -> {
+                    assertThat(json).extractingPath("$.code").isEqualTo("TOO_MANY_REQUESTS");
+                    assertThat(json).extractingPath("$.retryAfterSeconds").isEqualTo(42);
+                });
     }
 }

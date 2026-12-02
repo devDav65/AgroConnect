@@ -23,6 +23,7 @@
 | Version | Description         | Lot |
 | ------- | ------------------- | --- |
 | V1      | Extension `postgis` | 1   |
+| V2      | Table `audit_logs`  | 2   |
 
 ## Diagramme
 
@@ -38,7 +39,22 @@ erDiagram
 
 ### common
 
-_(Lot 2 : `audit_logs`.)_
+**`audit_logs`** — journal d'audit, en ajout seul (aucune ligne modifiée ni supprimée par l'application). Écrit par `AuditLogger` (module `common`), dans sa propre transaction : une action refusée reste journalisée même si la transaction de l'appelant est annulée.
+
+| Colonne        | Type           | Remarque                                                                               |
+| -------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `id`           | `uuid`         | UUID v7                                                                                |
+| `occurred_at`  | `timestamptz`  | UTC                                                                                    |
+| `actor_id`     | `uuid`         | auteur ; `NULL` si anonyme. Pas de clé étrangère (survit à la suppression d'un compte) |
+| `action`       | `varchar(64)`  | code stable (`AuditAction`), ex. `LOGIN_FAILED`                                        |
+| `target_type`  | `varchar(64)`  | type de la ressource visée, avec `target_id` (les deux ou aucun)                       |
+| `target_id`    | `uuid`         |                                                                                        |
+| `ip_address`   | `inet`         | IP du client (`X-Forwarded-For` derrière le proxy en prod)                             |
+| `user_agent`   | `varchar(512)` | tronqué                                                                                |
+| `before_state` | `jsonb`        | état avant (jamais de secret)                                                          |
+| `after_state`  | `jsonb`        | état après ou détails (jamais de secret ni de numéro complet)                          |
+
+Exception assumée aux colonnes communes : ni `updated_at`, ni `created_by`, ni `version` (ligne jamais modifiée ; `occurred_at` et `actor_id` en tiennent lieu). Index : date, auteur, cible, action.
 
 ### identity
 

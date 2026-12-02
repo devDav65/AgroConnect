@@ -10,6 +10,9 @@ public final class ProblemDetails {
     public static final String CODE = "code";
     public static final String ERRORS = "errors";
 
+    /** Délai d'attente en secondes (rate limiting, renvoi d'OTP), recopié dans {@code Retry-After}. */
+    public static final String RETRY_AFTER_SECONDS = "retryAfterSeconds";
+
     private ProblemDetails() {}
 
     public static ProblemDetail of(ErrorCode errorCode, String detail) {
