@@ -27,7 +27,18 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 
 ### Matrice rôles × permissions
 
-_(Lot 2.)_
+Source : migration V4 (table `role_permissions`), vérifiée par `RolePermissionRepositoryIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+
+| Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
+| ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
+| `profile:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+
+Ces permissions portent uniquement sur **ses propres** profil et sessions (contrôle de propriété en plus).
+
+Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification (lot 3). Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office (lot 3, MFA).
 
 ## 3. Entrées et données
 
