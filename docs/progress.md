@@ -3,9 +3,32 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 1 — Monorepo, infrastructure, squelettes → **terminé et validé sur appareil réel** (2026-12-02) ; reste à confirmer la CI GitHub sur la pull request
-- **Branche** : `phase2/lot1-foundations`, poussée sur `origin` (`git@github.com:devDav65/AgroConnect.git`, dépôt privé) le 2026-11-28 ; `main` poussée aussi
-- **Prochain lot** : 2 — Identité (inscription, OTP, connexion, rôles et permissions)
+- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 1/9
+- **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2)
+- **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → **terminé**, validé sur appareil réel et fusionné dans `main` (PR #1 et #2)
+
+## Lot 2 — plan validé (2026-12-02)
+
+Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'inscription et la réinitialisation), téléphone seul (pas d'e-mail), rôles libres à l'inscription `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER` (les autres sont attribués par un admin au lot 3), **backend seul** (écrans au lot 4). Jetons et secrets : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md).
+
+| Étape | Contenu                                                                                          | État |
+| ----- | ------------------------------------------------------------------------------------------------ | ---- |
+| 1     | ADR 0003, journal, variables d'environnement (`JWT_SECRET`, `OTP_PEPPER`, `SMS_PROVIDER`, admin) | ✅   |
+| 2     | `common` : `audit_logs` (V2), service d'audit, `AuditorAware`, socle de rate limiting            | ⏳   |
+| 3     | `identity` : schéma (V3), référentiel rôles/permissions (V4), entités, repositories              | ⏳   |
+| 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ⏳   |
+| 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ⏳   |
+| 6     | Mot de passe oublié, changement de mot de passe, `/me`, sessions                                 | ⏳   |
+| 7     | Création idempotente du super-admin au démarrage                                                 | ⏳   |
+| 8     | Rate limiting sur `/auth/**`                                                                     | ⏳   |
+| 9     | `make gen-api`, docs (security, data-model, api-conventions), journal                            | ⏳   |
+
+Décisions de l'étape 1 :
+
+- Clés de dev (`JWT_SECRET`, `OTP_PEPPER`) dans `.env.example` : Base64 d'un texte `dev-only-…`. `.gitleaks.toml` n'exclut que ce préfixe (`ZGV2LW9ubHkt`) ; une vraie clé (`openssl rand -base64 32`) reste détectée (vérifié).
+- `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` sont vides par défaut : aucun numéro inventé ; super-admin non créé tant qu'ils ne sont pas renseignés.
+
+Hors lot : écrans (lot 4), connexion et MFA du back-office et gestion des utilisateurs par un admin (lot 3), e-mail, organisations, export et suppression du compte.
 
 ## Lot 1 — fait
 
@@ -62,5 +85,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : ouvrir la pull request `phase2/lot1-foundations` → `main`, vérifier que la CI est verte, puis fusionner. Le test sur appareil réel est fait : web et iPhone (Expo Go) affichent « Le serveur fonctionne normalement » le 2026-12-02 ; un test sur Android reste souhaitable (cible prioritaire).
-2. Lot 2 : module `identity` (`/clear` puis le prompt du lot 2).
+Lot 2, étape 2 : `audit_logs` et socle `common`.

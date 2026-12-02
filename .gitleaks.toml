@@ -3,5 +3,9 @@
 useDefault = true
 
 [allowlist]
-description = "Skills tierces (.agents/) : exemples de code volontairement vulnérables, pas de vrais secrets"
+description = """Exclusions (une correspondance suffit) :
+- skills tierces (.agents/) : exemples de code volontairement vulnérables, pas de vrais secrets ;
+- clés de dev de .env.example : Base64 d'un texte commençant par « dev-only- » (ZGV2LW9ubHkt).
+  Une vraie clé (openssl rand -base64 32) ne commence jamais ainsi."""
 paths = ['''^\.agents/''']
+regexes = ['''^ZGV2LW9ubHkt[A-Za-z0-9+/=]*$''']
