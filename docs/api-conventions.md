@@ -252,6 +252,33 @@ Visibilité : annonce supprimée, en pause, clôturée, expirée (sauf pour le v
 | `LISTING_PHOTO_IN_USE`         | 409    | Photo déjà attachée à une autre annonce                              |
 | `CONFLICT`                     | 409    | `version` périmée : recharger puis recommencer                       |
 
+### Demandes d'achat (module marketplace, lot 7, [ADR 0009](adr/0009-demandes-d-achat.md))
+
+| Méthode et chemin                                   | Accès                                                        | Effet                                                                                                                                        |
+| --------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/purchase-requests`                    | `purchase-request:create`                                    | `{ id?, request: {…} }` → `201` ; `listingId` : demande ciblée (`PENDING`), sinon besoin (`OPEN`) ; `Idempotency-Key` accepté ; 30 par heure |
+| `GET /api/v1/purchase-requests`                     | `purchase-request:respond`                                   | Besoins ouverts actifs (filtres `categoryCode`, `productCode`, `regionCode`), plus récents d'abord                                           |
+| `GET /api/v1/purchase-requests/{id}`                | acheteur, vendeur ciblé, ou producteur pour un besoin ouvert | Demande ; `viewerRole` : `BUYER`, `SELLER` ou `PRODUCER`                                                                                     |
+| `POST /api/v1/purchase-requests/{id}/accept`        | `purchase-request:respond` + vendeur ciblé                   | `PENDING` → `ACCEPTED` (aucun autre effet : offre et commande au lot 8)                                                                      |
+| `POST /api/v1/purchase-requests/{id}/decline`       | `purchase-request:respond` + vendeur ciblé                   | `PENDING` → `DECLINED`                                                                                                                       |
+| `POST /api/v1/purchase-requests/{id}/cancel`        | `purchase-request:create` + acheteur                         | `PENDING` → `CANCELLED`, ou `OPEN` → `CLOSED`                                                                                                |
+| `GET /api/v1/me/purchase-requests?status=`          | `purchase-request:create`                                    | Mes demandes et besoins (tri `createdAt`, `updatedAt`)                                                                                       |
+| `GET /api/v1/me/purchase-requests/received?status=` | `purchase-request:respond`                                   | Demandes ciblées reçues                                                                                                                      |
+
+Contenu (`request`) : `listingId?`, `productCode` (besoin ; ignoré pour une demande ciblée), `quantity` (chaîne, 3 décimales au plus), `unitCode`, `proposedPriceXof?` (prix **proposé** par unité, entier), `neededBy?` (aujourd'hui à un an ; absente : 30 jours), `regionCode` (obligatoire pour un besoin), `message?` (500). Réponse : acheteur et vendeur `{ id, displayName, verified }` (**jamais le téléphone**), `quantity`, `quantityBaseKg`, `status`, `expiresAt`, `version`, `viewerRole`.
+
+Visibilité : demande d'un tiers, besoin clos, expiré ou d'un compte suspendu → `404`. Annonce indisponible (en pause, clôturée, expirée) → `404 LISTING_NOT_FOUND`.
+
+| Code                               | Statut | Signification pour le client                                        |
+| ---------------------------------- | ------ | ------------------------------------------------------------------- |
+| `PURCHASE_REQUEST_NOT_FOUND`       | 404    | Demande inexistante ou non visible                                  |
+| `PURCHASE_REQUEST_NOT_ALLOWED`     | 403    | Action réservée à l'autre partie (ex. l'acheteur qui veut accepter) |
+| `PURCHASE_REQUEST_ALREADY_EXISTS`  | 409    | `id` fourni par le client déjà utilisé                              |
+| `PURCHASE_REQUEST_STATUS_CONFLICT` | 409    | Statut changé entre-temps (déjà acceptée, expirée…)                 |
+| `PURCHASE_REQUEST_ALREADY_PENDING` | 409    | Une demande est déjà en attente sur cette annonce                   |
+| `PURCHASE_REQUEST_OWN_LISTING`     | 422    | Demande sur sa propre annonce                                       |
+| `PURCHASE_REQUEST_INVALID`         | 400    | Produit, unité, région ou date souhaitée invalide                   |
+
 ### Limitation de débit
 
 Dépassement → `429 TOO_MANY_REQUESTS` avec la propriété `retryAfterSeconds` et l'en-tête standard `Retry-After` (secondes). Valeurs : [`security.md`](security.md#limites-de-débit-de-lauthentification-lot-2).
