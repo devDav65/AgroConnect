@@ -13,7 +13,7 @@ export class ProblemError extends Error {
   }
 }
 
-async function unwrap<T>(request: Parameters<typeof call<T>>[0]): Promise<T> {
+export async function unwrap<T>(request: Parameters<typeof call<T>>[0]): Promise<T> {
   const result = await call<T>(request);
   if (!result.ok) throw new ProblemError(result.problem);
   return result.data;

@@ -213,5 +213,10 @@
     "IDEMPOTENCY_KEY_REUSED": "Cet envoi entre en conflit avec un envoi précédent. Recommencez l'annonce.",
     "IDEMPOTENCY_REQUEST_IN_PROGRESS": "L'envoi est déjà en cours. Patientez un instant.",
     "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez."
+  },
+  "tabs": {
+    "buy": "Acheter",
+    "sell": "Vendre",
+    "account": "Compte"
   }
 }

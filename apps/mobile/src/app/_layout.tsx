@@ -1,5 +1,5 @@
 import '@/i18n';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -10,20 +10,17 @@ import { restoreSession } from '@/auth/auth-api';
 import { useAuthStore } from '@/auth/auth-store';
 import { NetworkBanner } from '@/components/network-banner';
 import { usePrefsStore } from '@/lib/prefs-store';
+import {
+  QUERY_CACHE_BUSTER,
+  QUERY_CACHE_MAX_AGE,
+  clearQueryCache,
+  queryClient,
+  queryPersister,
+  shouldPersist,
+} from '@/lib/query-client';
 import { colors, typography } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      // Réseau lent et cher : pas de rechargement à chaque retour sur l'écran.
-      staleTime: 60_000,
-      networkMode: 'offlineFirst',
-    },
-  },
-});
 
 export default function RootLayout() {
   const { t } = useTranslation();
@@ -39,9 +36,9 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  // Déconnexion : on oublie les données du compte précédent.
+  // Déconnexion : on oublie les données du compte précédent (mémoire et cache persisté).
   useEffect(() => {
-    if (status === 'signedOut') queryClient.clear();
+    if (status === 'signedOut') void clearQueryCache();
   }, [status]);
 
   if (!ready) return null;
@@ -49,7 +46,15 @@ export default function RootLayout() {
   const signedIn = status === 'signedIn';
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{
+          persister: queryPersister,
+          maxAge: QUERY_CACHE_MAX_AGE,
+          buster: QUERY_CACHE_BUSTER,
+          dehydrateOptions: { shouldDehydrateQuery: shouldPersist },
+        }}
+      >
         <StatusBar style="dark" />
         <View style={{ flex: 1, backgroundColor: colors.background }}>
           <NetworkBanner />
@@ -88,7 +93,7 @@ export default function RootLayout() {
             </Stack.Protected>
 
             <Stack.Protected guard={language !== null && signedIn}>
-              <Stack.Screen name="(app)/index" options={{ title: t('profile.title') }} />
+              <Stack.Screen name="(app)/(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="(app)/edit-name" options={{ title: t('editName.title') }} />
               <Stack.Screen
                 name="(app)/change-password"
@@ -100,7 +105,7 @@ export default function RootLayout() {
             <Stack.Screen name="status" options={{ title: t('status.title') }} />
           </Stack>
         </View>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </SafeAreaProvider>
   );
 }
