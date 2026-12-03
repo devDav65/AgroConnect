@@ -34,13 +34,14 @@ class RolePermissionRepositoryIntegrationTest {
     }
 
     @Test
-    void everyUserRoleManagesOwnProfileAndSessionsAndInternalRolesHaveNothingYet() {
+    void everyUserRoleManagesOwnProfileAndSessionsAndInternalRolesOnlyHaveBackOfficePermissions() {
         Map<RoleCode, Set<String>> matrix = rolePermissions.findAll();
 
         assertThat(matrix).containsOnlyKeys(RoleCode.values());
         matrix.forEach((role, permissions) -> {
             if (role.isInternal()) {
-                assertThat(permissions).as(role.name()).isEmpty();
+                // Matrice détaillée : BackOfficePersistenceIntegrationTest.
+                assertThat(permissions).as(role.name()).isNotEmpty().doesNotContainAnyElementsOf(USER_PERMISSIONS);
             } else {
                 assertThat(permissions).as(role.name()).containsExactlyInAnyOrderElementsOf(USER_PERMISSIONS);
             }

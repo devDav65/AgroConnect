@@ -51,6 +51,12 @@ final class AuthDtos {
             @Schema(description = "Acceptation des CGU (obligatoire)") @AssertTrue
             boolean acceptTerms,
 
+            @Schema(
+                    description = "Identifiant de l'appareil (UUID généré à l'installation). "
+                            + "Facultatif ; l'application mobile l'envoie toujours (ADR 0004).",
+                    example = "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05")
+            UUID deviceId,
+
             @Schema(example = "Tecno Spark 10") @Size(max = Limits.DEVICE_NAME_MAX)
             String deviceName) {
 
@@ -66,6 +72,12 @@ final class AuthDtos {
             String phone,
 
             @NotNull @Size(max = PasswordPolicy.MAX_LENGTH) String password,
+
+            @Schema(
+                    description = "Identifiant de l'appareil (UUID généré à l'installation). "
+                            + "Facultatif ; l'application mobile l'envoie toujours (ADR 0004).",
+                    example = "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05")
+            UUID deviceId,
 
             @Schema(example = "Tecno Spark 10") @Size(max = Limits.DEVICE_NAME_MAX)
             String deviceName) {
@@ -96,7 +108,14 @@ final class AuthDtos {
     }
 
     @Schema(description = "Échange d'un refresh token contre de nouveaux jetons (rotation)")
-    record RefreshRequest(@NotBlank @Size(max = 128) String refreshToken) {
+    record RefreshRequest(
+            @NotBlank @Size(max = 128) String refreshToken,
+
+            @Schema(
+                    description = "Identifiant de l'appareil envoyé à la connexion. Sans lui, aucun rejeu "
+                            + "n'est toléré (ADR 0004).",
+                    example = "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05")
+            UUID deviceId) {
 
         @Override
         public String toString() {

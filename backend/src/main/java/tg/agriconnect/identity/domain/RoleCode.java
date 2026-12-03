@@ -1,9 +1,12 @@
 package tg.agriconnect.identity.domain;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * Rôles (CLAUDE.md §6), alignés sur le référentiel {@code roles} (migration V4). Un utilisateur
  * peut en avoir plusieurs.
  */
+@NamedInterface("codes")
 public enum RoleCode {
     PRODUCER(Kind.SELF_ASSIGNABLE),
     BUYER(Kind.SELF_ASSIGNABLE),
@@ -34,6 +37,11 @@ public enum RoleCode {
     /** Peut être choisi par l'utilisateur lui-même à l'inscription. */
     public boolean isSelfAssignable() {
         return kind == Kind.SELF_ASSIGNABLE;
+    }
+
+    /** Attribué par un admin depuis le back-office (vérification préalable hors plateforme). */
+    public boolean isAdminGranted() {
+        return kind == Kind.ADMIN_GRANTED;
     }
 
     /** Rôle des équipes AgriConnect (connexion par le back-office seulement). */

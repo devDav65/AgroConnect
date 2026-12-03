@@ -4,6 +4,428 @@
  */
 
 export interface paths {
+  '/api/v1/admin/admins': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lister les comptes internes
+     * @description Numéros partiellement masqués.
+     */
+    get: operations['search'];
+    put?: never;
+    /**
+     * Créer un compte interne
+     * @description Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.
+     */
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fiche d'un compte interne */
+    get: operations['get_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/deactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Désactiver un compte interne
+     * @description Motif obligatoire ; sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.
+     */
+    post: operations['deactivate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/mfa-reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réinitialiser la MFA
+     * @description Application d'authentification perdue : secret et codes de secours supprimés, sessions révoquées. Nouvel enrôlement à la prochaine connexion.
+     */
+    post: operations['resetMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/reactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réactiver un compte interne
+     * @description Motif obligatoire.
+     */
+    post: operations['reactivate_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/role': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Changer le rôle interne
+     * @description Sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.
+     */
+    put: operations['changeRole'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit-logs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Consulter le journal d'audit
+     * @description Filtres facultatifs ; période [from, to[ en ISO 8601 UTC.
+     */
+    get: operations['search_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connexion admin : numéro et mot de passe
+     * @description Renvoie l'étape suivante (CHANGE_PASSWORD, ENROLL_MFA ou VERIFY_MFA) et un défi valable 5 min. Aucun jeton de session avant la MFA.
+     */
+    post: operations['login_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Se déconnecter du back-office
+     * @description Révoque la session admin courante.
+     */
+    post: operations['logout_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/enrollment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Commencer l'enrôlement MFA
+     * @description Génère un secret TOTP (QR code et saisie manuelle). Un nouvel appel le remplace.
+     */
+    post: operations['startEnrollment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/enrollment/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmer l'enrôlement MFA avec un premier code
+     * @description Ouvre la session et renvoie 10 codes de secours, affichés une seule fois.
+     */
+    post: operations['confirmEnrollment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Vérifier la MFA
+     * @description Code à 6 chiffres de l'application d'authentification, ou code de secours (usage unique).
+     */
+    post: operations['verifyMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Remplacer le mot de passe temporaire (première connexion) */
+    post: operations['replaceTemporaryPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Renouveler les jetons admin
+     * @description Rotation à chaque usage ; session de 8 h au plus et 30 min d'inactivité au plus.
+     */
+    post: operations['refresh_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/dashboard/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Statistiques des comptes
+     * @description Un compte à plusieurs rôles compte dans chacun ; comptes internes exclus.
+     */
+    get: operations['stats'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Admin connecté
+     * @description Accessible à tout jeton admin.
+     */
+    get: operations['me_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Rechercher des utilisateurs
+     * @description Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.
+     */
+    get: operations['search_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fiche d'un utilisateur
+     * @description Numéro complet, rôles, historique des statuts.
+     */
+    get: operations['get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/reactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réactiver un compte suspendu
+     * @description Motif obligatoire.
+     */
+    post: operations['reactivate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/roles/{role}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Ajouter un rôle
+     * @description Rôles utilisateurs seulement (libres ou attribués par un admin). Sans effet s'il est présent.
+     */
+    put: operations['grantRole'];
+    post?: never;
+    /**
+     * Retirer un rôle
+     * @description Le dernier rôle d'un compte ne se retire pas.
+     */
+    delete: operations['revokeRole'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/suspension': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspendre un compte
+     * @description Motif obligatoire ; toutes ses sessions sont révoquées.
+     */
+    post: operations['suspend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -92,7 +514,7 @@ export interface paths {
     put?: never;
     /**
      * Renouveler les jetons
-     * @description Le refresh token présenté est consommé. Le réutiliser révoque toute la session.
+     * @description Le refresh token présenté est consommé. Le réutiliser révoque toute la session, sauf rejeu par le même appareil (deviceId) dans les 60 s, tant que son successeur n'a pas servi : le successeur est alors révoqué et une nouvelle paire est émise (ADR 0004).
      */
     post: operations['refresh'];
     delete?: never;
@@ -200,14 +622,133 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @description Défi de connexion admin */
+    AdminChallengeRequest: {
+      challengeToken: string;
+    };
+    /** @description Connexion admin : numéro et mot de passe */
+    AdminLoginRequest: {
+      password: string;
+      /** @example +22890123456 */
+      phone: string;
+    };
+    /** @description Étape suivante de la connexion admin et défi à présenter */
+    AdminLoginStepResponse: {
+      /** Format: date-time */
+      challengeExpiresAt?: string;
+      challengeToken?: string;
+      /** @enum {string} */
+      nextStep?: 'CHANGE_PASSWORD' | 'ENROLL_MFA' | 'VERIFY_MFA';
+    };
+    /** @description Admin connecté, ses rôles internes et ses permissions (ressource:action) */
+    AdminMe: {
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      permissions?: string[];
+      roles?: string[];
+    };
+    /** @description Remplacement du mot de passe temporaire */
+    AdminPasswordRequest: {
+      challengeToken: string;
+      /** @description 8 à 128 caractères, pas un mot de passe courant */
+      newPassword: string;
+    };
+    /** @description Rotation du refresh token d'une session admin */
+    AdminRefreshRequest: {
+      refreshToken: string;
+    };
+    /** @description Nouveau rôle interne */
+    AdminRoleRequest: {
+      /**
+       * @description SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT
+       * @enum {string}
+       */
+      role:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
+    /** @description Entrée du journal d'audit ; actorName est le nom affiché actuel de l'acteur */
+    AuditLogEntry: {
+      action?: string;
+      /** Format: uuid */
+      actorId?: string;
+      actorName?: string;
+      after?: {
+        [key: string]: unknown;
+      };
+      before?: {
+        [key: string]: unknown;
+      };
+      /** Format: uuid */
+      id?: string;
+      ipAddress?: string;
+      /** Format: date-time */
+      occurredAt?: string;
+      /** Format: uuid */
+      targetId?: string;
+      targetType?: string;
+      userAgent?: string;
+    };
     /** @description Changement de mot de passe (les autres sessions sont révoquées) */
     ChangePasswordRequest: {
       currentPassword: string;
       /** @description 8 à 128 caractères, pas un mot de passe courant */
       newPassword: string;
     };
+    /** @description Nouveau compte interne : un mot de passe temporaire est généré par le serveur */
+    CreateAdminRequest: {
+      /** @example Afi Mensah */
+      displayName: string;
+      /** @example +22890123456 */
+      phone: string;
+      /**
+       * @description SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT
+       * @enum {string}
+       */
+      role:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
+    CreatedAdmin: {
+      admin?: components['schemas']['UserDetail'];
+      temporaryPassword?: string;
+    };
+    /** @description Comptes non internes par rôle et par statut */
+    DashboardStats: {
+      byRole?: components['schemas']['RoleCount'][];
+      byStatus?: components['schemas']['StatusCount'][];
+      /** @description Toujours false pour l'instant : la région des comptes arrive avec le référentiel */
+      regionAvailable?: boolean;
+      /** Format: int64 */
+      totalUsers?: number;
+    };
     /** @description Connexion par numéro et mot de passe */
     LoginRequest: {
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       /** @example Tecno Spark 10 */
       deviceName?: string;
       password: string;
@@ -244,12 +785,52 @@ export interface components {
       /** @enum {string} */
       verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
     };
+    /** @description Code de l'application d'authentification (6 chiffres) ou code de secours */
+    MfaCodeRequest: {
+      challengeToken: string;
+      /** @example 123456 */
+      code: string;
+    };
+    /** @description Session admin ouverte après l'enrôlement, avec les codes de secours (affichés une fois) */
+    MfaEnrolledResponse: {
+      backupCodes?: string[];
+      tokens?: components['schemas']['TokenResponse'];
+    };
+    /** @description Secret TOTP à enregistrer dans l'application d'authentification */
+    MfaEnrollmentResponse: {
+      /** @description URI otpauth:// à afficher en QR code */
+      otpauthUri?: string;
+      /** @description Secret en Base32, pour une saisie manuelle */
+      secret?: string;
+    };
     /** @description Demande d'un code OTP par SMS */
     OtpRequest: {
       /** @example +22890123456 */
       phone: string;
       /** @enum {string} */
       purpose: 'SIGNUP' | 'PASSWORD_RESET';
+    };
+    PageResponseAuditLogEntry: {
+      items?: components['schemas']['AuditLogEntry'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseUserSummary: {
+      items?: components['schemas']['UserSummary'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
     };
     /** @description Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET */
     PasswordResetRequest: {
@@ -260,14 +841,31 @@ export interface components {
       /** @example +22890123456 */
       phone: string;
     };
+    /** @description Motif obligatoire d'une suspension, réactivation ou désactivation (consigné) */
+    ReasonRequest: {
+      /** @example Annonces frauduleuses signalées par plusieurs acheteurs */
+      reason: string;
+    };
     /** @description Échange d'un refresh token contre de nouveaux jetons (rotation) */
     RefreshRequest: {
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil envoyé à la connexion. Sans lui, aucun rejeu n'est toléré (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       refreshToken: string;
     };
     /** @description Inscription après vérification du numéro par OTP */
     RegisterRequest: {
       /** @description Acceptation des CGU (obligatoire) */
       acceptTerms?: boolean;
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       /** @example Tecno Spark 10 */
       deviceName?: string;
       /** @example Kossi Mensah */
@@ -293,6 +891,42 @@ export interface components {
         | 'SUPPORT'
       )[];
     };
+    Role: {
+      /** Format: date-time */
+      grantedAt?: string;
+      /** Format: uuid */
+      grantedBy?: string;
+      /** @enum {string} */
+      role?:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
+    RoleCount: {
+      /** Format: int64 */
+      count?: number;
+      /** @enum {string} */
+      role?:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
     /** @description Session active sur un appareil */
     SessionResponse: {
       /** Format: date-time */
@@ -306,6 +940,24 @@ export interface components {
       /** Format: date-time */
       lastUsedAt?: string;
       userAgent?: string;
+    };
+    StatusChange: {
+      /** Format: date-time */
+      changedAt?: string;
+      /** Format: uuid */
+      changedBy?: string;
+      changedByName?: string;
+      /** @enum {string} */
+      fromStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      reason?: string;
+      /** @enum {string} */
+      toStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+    };
+    StatusCount: {
+      /** Format: int64 */
+      count?: number;
+      /** @enum {string} */
+      status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
     };
     /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
     TokenResponse: {
@@ -327,6 +979,54 @@ export interface components {
       /** @example Kossi Mensah */
       displayName?: string;
     };
+    UserDetail: {
+      /** @enum {string} */
+      accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      /** Format: int32 */
+      activeSessions?: number;
+      /** Format: date-time */
+      createdAt?: string;
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
+      mfaEnrolled?: boolean;
+      phone?: string;
+      /** Format: date-time */
+      phoneVerifiedAt?: string;
+      roles?: components['schemas']['Role'][];
+      statusHistory?: components['schemas']['StatusChange'][];
+      /** @enum {string} */
+      verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
+    UserSummary: {
+      /** @enum {string} */
+      accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      /** Format: date-time */
+      createdAt?: string;
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
+      maskedPhone?: string;
+      roles?: (
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT'
+      )[];
+      /** @enum {string} */
+      verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
   };
   responses: never;
   parameters: never;
@@ -336,6 +1036,623 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  search: {
+    parameters: {
+      query?: {
+        /** @description Nom (contient) ou chiffres du numéro */
+        q?: string;
+        role?:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+        status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseUserSummary'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAdminRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CreatedAdmin'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  deactivate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  resetMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  reactivate_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  changeRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminRoleRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  search_2: {
+    parameters: {
+      query?: {
+        actorId?: string;
+        action?: string;
+        targetType?: string;
+        targetId?: string;
+        from?: string;
+        to?: string;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseAuditLogEntry'];
+        };
+      };
+    };
+  };
+  login_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminLoginStepResponse'];
+        };
+      };
+    };
+  };
+  logout_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  startEnrollment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminChallengeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MfaEnrollmentResponse'];
+        };
+      };
+    };
+  };
+  confirmEnrollment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaCodeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MfaEnrolledResponse'];
+        };
+      };
+    };
+  };
+  verifyMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaCodeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  replaceTemporaryPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminPasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminLoginStepResponse'];
+        };
+      };
+    };
+  };
+  refresh_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminRefreshRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  stats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardStats'];
+        };
+      };
+    };
+  };
+  me_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminMe'];
+        };
+      };
+    };
+  };
+  search_1: {
+    parameters: {
+      query?: {
+        /** @description Nom (contient) ou chiffres du numéro */
+        q?: string;
+        role?:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+        status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+        verification?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseUserSummary'];
+        };
+      };
+    };
+  };
+  get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  reactivate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  grantRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+        role:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  revokeRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+        role:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  suspend: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
   login: {
     parameters: {
       query?: never;

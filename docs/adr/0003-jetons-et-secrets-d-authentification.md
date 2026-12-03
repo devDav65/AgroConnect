@@ -32,7 +32,7 @@ Choix fonctionnels validés pour le lot 2 : connexion par numéro + mot de passe
 
 - 256 bits aléatoires (`SecureRandom`), encodés en Base64 URL, renvoyés une seule fois au client.
 - Stocké sous forme de **SHA-256** : la valeur a assez d'entropie pour qu'un hachage lent soit inutile.
-- Rotation à chaque usage. Un jeton déjà utilisé qui revient → révocation de toute la session (famille) et entrée dans `audit_logs`.
+- Rotation à chaque usage. Un jeton déjà utilisé qui revient → révocation de toute la session (famille) et entrée dans `audit_logs`. **Modifié par l'[ADR 0004](0004-periode-de-grace-du-refresh-token.md)** : période de grâce de 60 s, même appareil, successeur inutilisé.
 
 ### OTP
 

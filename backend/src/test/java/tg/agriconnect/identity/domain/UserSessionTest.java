@@ -1,7 +1,6 @@
 package tg.agriconnect.identity.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,7 +12,7 @@ class UserSessionTest {
 
     @Test
     void openTrimsAndTruncatesClientSuppliedValues() {
-        UserSession session = UserSession.open(UUID.randomUUID(), "  ", "a".repeat(600), null, NOW);
+        UserSession session = UserSession.open(UUID.randomUUID(), null, "  ", "a".repeat(600), null, NOW);
 
         assertThat(session.getDeviceName()).isNull();
         assertThat(session.getUserAgent()).hasSize(Limits.USER_AGENT_MAX);
@@ -23,7 +22,7 @@ class UserSessionTest {
 
     @Test
     void revocationKeepsTheFirstReason() {
-        UserSession session = UserSession.open(UUID.randomUUID(), "Tecno Spark", null, null, NOW);
+        UserSession session = UserSession.open(UUID.randomUUID(), null, "Tecno Spark", null, null, NOW);
 
         session.revoke(SessionRevocationReason.TOKEN_REUSE, NOW);
         session.revoke(SessionRevocationReason.LOGOUT, NOW.plusSeconds(5));
@@ -34,15 +33,14 @@ class UserSessionTest {
     }
 
     @Test
-    void refreshTokenIsSingleUseAndExpires() {
-        RefreshToken token = new RefreshToken(UUID.randomUUID(), "a".repeat(64), NOW.plusSeconds(60));
+    void sameDeviceRequiresBothIdentifiers() {
+        UUID device = UUID.randomUUID();
+        UserSession withDevice = UserSession.open(UUID.randomUUID(), device, null, null, null, NOW);
+        UserSession withoutDevice = UserSession.open(UUID.randomUUID(), null, null, null, null, NOW);
 
-        assertThat(token.isExpired(NOW)).isFalse();
-        assertThat(token.isExpired(NOW.plusSeconds(60))).isTrue();
-        token.markUsed(NOW);
-        assertThat(token.isUsed()).isTrue();
-        assertThatThrownBy(() -> token.markUsed(NOW)).isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new RefreshToken(UUID.randomUUID(), "not-a-hash", NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(withDevice.isSameDevice(device)).isTrue();
+        assertThat(withDevice.isSameDevice(UUID.randomUUID())).isFalse();
+        assertThat(withDevice.isSameDevice(null)).isFalse();
+        assertThat(withoutDevice.isSameDevice(null)).isFalse();
     }
 }

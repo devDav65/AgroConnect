@@ -40,6 +40,12 @@ final class AuthRateLimits {
     static final RateLimitPolicy CHANGE_PASSWORD_PER_USER =
             new RateLimitPolicy("change-password-user", 10, Duration.ofMinutes(15));
 
+    // Back-office (ADR 0005) : connexion, puis étapes du défi (mot de passe, MFA)
+    static final RateLimitPolicy ADMIN_LOGIN_PER_PHONE =
+            new RateLimitPolicy("admin-login-phone", 10, Duration.ofMinutes(15));
+    static final RateLimitPolicy ADMIN_LOGIN_PER_IP = new RateLimitPolicy("admin-login-ip", 30, Duration.ofMinutes(10));
+    static final RateLimitPolicy ADMIN_STEP_PER_IP = new RateLimitPolicy("admin-step-ip", 60, Duration.ofMinutes(10));
+
     private AuthRateLimits() {}
 
     /** Limite par IP ; sans IP connue (hors requête HTTP), rien n'est compté. */

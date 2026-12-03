@@ -1,5 +1,6 @@
 package tg.agriconnect.identity.application;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
@@ -25,6 +26,7 @@ import tg.agriconnect.identity.domain.OtpPurpose;
 import tg.agriconnect.identity.domain.RefreshToken;
 import tg.agriconnect.identity.domain.RoleCode;
 import tg.agriconnect.identity.domain.SessionRevocationReason;
+import tg.agriconnect.identity.domain.SessionType;
 import tg.agriconnect.identity.domain.User;
 import tg.agriconnect.identity.domain.UserCredential;
 import tg.agriconnect.identity.domain.UserSession;
@@ -115,7 +117,7 @@ public class AuthService {
         consents.save(new Consent(
                 user.getId(), ConsentType.TERMS_OF_SERVICE, properties.termsVersion(), client.ipAddress(), now));
         user.recordLogin(now);
-        AuthTokens tokens = openSession(user, command.deviceName(), client, now);
+        AuthTokens tokens = openSession(user, command.deviceId(), command.deviceName(), client, now);
 
         auditLogger.record(AuditEntry.of(IdentityAuditAction.USER_REGISTERED)
                 .actor(user.getId())
@@ -137,7 +139,7 @@ public class AuthService {
      * erreur, au même coût. Un compte interne (back-office, lot 3) ne se connecte pas ici.
      */
     @Transactional
-    public AuthTokens login(String phoneE164, String password, String deviceName, ClientInfo client) {
+    public AuthTokens login(String phoneE164, String password, UUID deviceId, String deviceName, ClientInfo client) {
         AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.LOGIN_PER_IP, client.ipAddress());
         rateLimiter.consume(AuthRateLimits.LOGIN_PER_PHONE, phoneE164);
         Optional<User> found = users.findByPhoneE164(phoneE164);
@@ -168,7 +170,7 @@ public class AuthService {
         }
         Instant now = now();
         user.recordLogin(now);
-        AuthTokens tokens = openSession(user, deviceName, client, now);
+        AuthTokens tokens = openSession(user, deviceId, deviceName, client, now);
         auditLogger.record(AuditEntry.of(IdentityAuditAction.LOGIN_SUCCEEDED)
                 .actor(user.getId())
                 .target(TARGET_SESSION, tokens.sessionId()));
@@ -176,45 +178,111 @@ public class AuthService {
     }
 
     /**
-     * Rotation : le refresh token présenté est consommé et remplacé. S'il a déjà été consommé,
-     * c'est une réutilisation (vol probable) : toute la session est révoquée.
+     * Rotation : le refresh token présenté est consommé et remplacé (ADR 0003). S'il a déjà été
+     * consommé, c'est une réutilisation (vol probable) et toute la session est révoquée, sauf rejeu
+     * toléré pendant la période de grâce par le même appareil (ADR 0004).
      *
      * <p>{@code noRollbackFor} : les révocations faites avant de lever l'erreur doivent persister.
+     *
+     * @param deviceId identifiant d'appareil déclaré par le client, {@code null} = règle stricte
      */
     @Transactional(noRollbackFor = BusinessException.class)
-    public AuthTokens refresh(String rawRefreshToken, ClientInfo client) {
+    public AuthTokens refresh(String rawRefreshToken, UUID deviceId, ClientInfo client) {
+        return refresh(rawRefreshToken, deviceId, client, SessionType.USER);
+    }
+
+    /**
+     * Rotation pour un type de session donné : un refresh token d'une session utilisateur n'est
+     * jamais accepté par le back-office, ni l'inverse (ADR 0005). Une session admin expire aussi
+     * après sa durée absolue ou une inactivité trop longue.
+     */
+    @Transactional(noRollbackFor = BusinessException.class)
+    public AuthTokens refresh(String rawRefreshToken, UUID deviceId, ClientInfo client, SessionType expectedType) {
         AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.REFRESH_PER_IP, client.ipAddress());
         Instant now = now();
         RefreshToken token = refreshTokens
                 .findByTokenHash(Hashes.sha256Hex(rawRefreshToken))
                 .orElseThrow(AuthService::invalidRefreshToken);
         UserSession session = sessions.findById(token.getSessionId()).orElseThrow(AuthService::invalidRefreshToken);
-        if (!session.isActive()) {
+        if (!session.isActive() || session.getSessionType() != expectedType) {
             throw invalidRefreshToken();
         }
-        if (token.isUsed()) {
-            session.revoke(SessionRevocationReason.TOKEN_REUSE, now);
-            auditLogger.record(AuditEntry.of(IdentityAuditAction.REFRESH_TOKEN_REUSED)
+        if (session.isExpired(now, session.isAdmin() ? properties.adminSessionIdleTimeout() : null)) {
+            throw invalidRefreshToken();
+        }
+        if (token.isUsed() || token.isRevoked()) {
+            Optional<RefreshToken> toleratedSuccessor = graceReplaySuccessor(token, session, deviceId, now);
+            if (toleratedSuccessor.isEmpty()) {
+                throw tokenReused(token, session, now);
+            }
+            User user = activeUserOf(session, now);
+            toleratedSuccessor.get().revoke(now);
+            session.touch(client.ipAddress(), now);
+            IssuedTokens issued = issueTokens(user, session, now);
+            token.rechainTo(issued.refreshToken());
+            long delayMs = Duration.between(token.getUsedAt(), now).toMillis();
+            auditLogger.record(AuditEntry.of(IdentityAuditAction.REFRESH_TOKEN_GRACE_REPLAYED)
                     .actor(session.getUserId())
                     .target(TARGET_SESSION, session.getId())
-                    .after(Map.of("tokenUsedAt", token.getUsedAt().toString())));
-            log.warn("Réutilisation d'un refresh token : session {} révoquée", session.getId());
-            throw new BusinessException(IdentityErrorCode.REFRESH_TOKEN_REUSED, "Refresh token déjà utilisé");
+                    .after(Map.of("delayMs", delayMs)));
+            log.info("Rejeu toléré d'un refresh token ({} ms) : session {}", delayMs, session.getId());
+            return issued.tokens();
         }
         if (token.isExpired(now)) {
             throw invalidRefreshToken();
         }
+        User user = activeUserOf(session, now);
+        session.touch(client.ipAddress(), now);
+        IssuedTokens issued = issueTokens(user, session, now);
+        token.exchangeFor(issued.refreshToken(), now);
+        return issued.tokens();
+    }
+
+    /**
+     * Successeur à révoquer si le rejeu de {@code token} est toléré (ADR 0004) : jeton échangé
+     * (pas révoqué) depuis la période de grâce au plus, même appareil, successeur encore inutilisé.
+     */
+    private Optional<RefreshToken> graceReplaySuccessor(
+            RefreshToken token, UserSession session, UUID deviceId, Instant now) {
+        if (token.isRevoked()
+                || !token.isWithinGracePeriod(now, properties.refreshGracePeriod())
+                || !session.isSameDevice(deviceId)
+                || token.getReplacedById() == null) {
+            return Optional.empty();
+        }
+        return refreshTokens.findById(token.getReplacedById()).filter(successor -> successor.isUsable(now));
+    }
+
+    private BusinessException tokenReused(RefreshToken token, UserSession session, Instant now) {
+        session.revoke(SessionRevocationReason.TOKEN_REUSE, now);
+        Map<String, Object> details = new LinkedHashMap<>();
+        if (token.getUsedAt() != null) {
+            details.put("tokenUsedAt", token.getUsedAt().toString());
+        }
+        if (token.getRevokedAt() != null) {
+            details.put("tokenRevokedAt", token.getRevokedAt().toString());
+        }
+        auditLogger.record(AuditEntry.of(IdentityAuditAction.REFRESH_TOKEN_REUSED)
+                .actor(session.getUserId())
+                .target(TARGET_SESSION, session.getId())
+                .after(details));
+        log.warn("Réutilisation d'un refresh token : session {} révoquée", session.getId());
+        return new BusinessException(IdentityErrorCode.REFRESH_TOKEN_REUSED, "Refresh token déjà utilisé");
+    }
+
+    /**
+     * Titulaire de la session, s'il peut encore l'utiliser (actif, et interne si et seulement si la
+     * session est une session du back-office) ; sinon la session est révoquée.
+     */
+    private User activeUserOf(UserSession session, Instant now) {
         User user = users.findById(session.getUserId()).orElseThrow(AuthService::invalidRefreshToken);
-        if (!user.isActive() || user.isInternal()) {
+        if (!user.isActive() || user.isInternal() != session.isAdmin()) {
             session.revoke(SessionRevocationReason.ACCOUNT_SUSPENDED, now);
             throw user.getAccountStatus() == AccountStatus.SUSPENDED
                     ? new BusinessException(IdentityErrorCode.ACCOUNT_SUSPENDED, "Compte suspendu")
                     : invalidRefreshToken();
         }
-
-        token.markUsed(now);
-        session.touch(client.ipAddress(), now);
-        return issueTokens(user, session, now);
+        return user;
     }
 
     /**
@@ -259,23 +327,36 @@ public class AuthService {
                 });
     }
 
-    private AuthTokens openSession(User user, String deviceName, ClientInfo client, Instant now) {
-        UserSession session =
-                sessions.save(UserSession.open(user.getId(), deviceName, client.userAgent(), client.ipAddress(), now));
-        return issueTokens(user, session, now);
+    private AuthTokens openSession(User user, UUID deviceId, String deviceName, ClientInfo client, Instant now) {
+        UserSession session = sessions.save(
+                UserSession.open(user.getId(), deviceId, deviceName, client.userAgent(), client.ipAddress(), now));
+        return issueTokens(user, session, now).tokens();
     }
 
-    private AuthTokens issueTokens(User user, UserSession session, Instant now) {
+    /** Jetons renvoyés au client et refresh token enregistré (pour le chaînage de la rotation). */
+    private record IssuedTokens(AuthTokens tokens, RefreshToken refreshToken) {}
+
+    /** Ouvre une session du back-office (après MFA) et émet ses jetons (ADR 0005). */
+    AuthTokens openAdminSession(User user, ClientInfo client, Instant now) {
+        UserSession session = sessions.save(UserSession.openAdmin(
+                user.getId(), client.userAgent(), client.ipAddress(), properties.adminSessionAbsoluteTtl(), now));
+        return issueTokens(user, session, now).tokens();
+    }
+
+    private IssuedTokens issueTokens(User user, UserSession session, Instant now) {
         TokenService.NewRefreshToken refresh = tokenService.newRefreshToken(now);
-        refreshTokens.save(new RefreshToken(session.getId(), refresh.hash(), refresh.expiresAt()));
-        TokenService.IssuedToken access = tokenService.issueAccessToken(user, session.getId(), now);
-        return new AuthTokens(
-                user.getId(),
-                session.getId(),
-                access.value(),
-                access.expiresAt(),
-                refresh.value(),
-                refresh.expiresAt());
+        RefreshToken stored =
+                refreshTokens.save(new RefreshToken(session.getId(), refresh.hash(), refresh.expiresAt()));
+        TokenService.IssuedToken access = tokenService.issueAccessToken(user, session, now);
+        return new IssuedTokens(
+                new AuthTokens(
+                        user.getId(),
+                        session.getId(),
+                        access.value(),
+                        access.expiresAt(),
+                        refresh.value(),
+                        refresh.expiresAt()),
+                stored);
     }
 
     private void auditLoginProblem(IdentityAuditAction action, Optional<User> user, String phoneE164, String reason) {

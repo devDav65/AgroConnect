@@ -36,6 +36,8 @@ apps/mobile/ios/
 
 # Java / Maven
 backend/target/
+# Sorties de build égarées à la racine (ex. test lancé depuis la racine par un IDE)
+/build/
 *.class
 HELP.md
 

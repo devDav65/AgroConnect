@@ -74,7 +74,7 @@ Réponse :
 { "items": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0 }
 ```
 
-Les filtres sont des paramètres nommés explicitement (`?regionCode=MARITIME&minPriceXof=1000`). Seuls les champs de tri autorisés (liste blanche) sont acceptés.
+Les filtres sont des paramètres nommés explicitement (`?regionCode=MARITIME&minPriceXof=1000`). Seuls les champs de tri autorisés (liste blanche) sont acceptés : un autre champ → `400 VALIDATION_FAILED`. Côté backend : `PageQuery` (reçu avec `@Valid @ParameterObject`) et `PageResponse` (module `common`).
 
 ## Idempotence
 
@@ -89,7 +89,8 @@ Les entités portent une `version`. Une modification concurrente renvoie `409 CO
 Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`security.md`](security.md).
 
 - En-tête `Authorization: Bearer <access token>`. Le mobile garde ses jetons dans `expo-secure-store` ; le web et l'admin passeront par leur BFF (cookies `httpOnly`, lot 4).
-- **Access token** : JWT de 15 min. **Refresh token** : chaîne opaque de 30 jours, **à usage unique** : chaque `/auth/refresh` en renvoie un nouveau, à conserver à la place de l'ancien. Présenter de nouveau un refresh token déjà utilisé révoque toute la session.
+- **Access token** : JWT de 15 min. **Refresh token** : chaîne opaque de 30 jours, **à usage unique** : chaque `/auth/refresh` en renvoie un nouveau, à conserver à la place de l'ancien. Présenter de nouveau un refresh token déjà utilisé révoque toute la session, sauf rejeu par le même appareil dans les 60 s tant que le successeur n'a pas servi ([ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md)).
+- **`deviceId`** : UUID facultatif généré par l'appareil à l'installation, envoyé à `/auth/register`, `/auth/login` et `/auth/refresh`. Sans lui, aucun rejeu n'est toléré. Une valeur qui n'est pas un UUID → `400 MALFORMED_REQUEST`. Les clients ne lancent qu'un rafraîchissement à la fois et enregistrent le nouveau refresh token avant toute autre requête.
 - Toute route exige un jeton, sauf celles déclarées publiques par leur module. Un jeton invalide est refusé (`401`) même sur une route publique.
 - Permissions `ressource:action` vérifiées sur chaque endpoint (`@PreAuthorize`), plus un contrôle de propriété sur chaque ressource. L'utilisateur courant vient toujours du jeton, jamais de l'URL ni du corps.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
@@ -111,6 +112,29 @@ Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`se
 | `GET /api/v1/me/sessions`          | `session:read`   | Sessions actives, la courante signalée                                                       |
 | `DELETE /api/v1/me/sessions/{id}`  | `session:revoke` | Révoque une de ses sessions → `204` ; session d'un autre → `404`                             |
 
+### Back-office (`/api/v1/admin/**`, jeton admin obligatoire, ADR 0005)
+
+| Endpoint                                                             | Accès               | Rôle                                                                                                                           |
+| -------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/v1/admin/auth/login`                                      | public              | Numéro + mot de passe → `{ nextStep, challengeToken, challengeExpiresAt }`                                                     |
+| `POST /api/v1/admin/auth/password`                                   | public (défi)       | Remplace le mot de passe temporaire → étape suivante                                                                           |
+| `POST /api/v1/admin/auth/mfa/enrollment`                             | public (défi)       | Nouveau secret TOTP : `otpauthUri` + `secret`                                                                                  |
+| `POST /api/v1/admin/auth/mfa/enrollment/confirm`                     | public (défi)       | Premier code → jetons + 10 codes de secours                                                                                    |
+| `POST /api/v1/admin/auth/mfa/verify`                                 | public (défi)       | Code TOTP ou code de secours → jetons                                                                                          |
+| `POST /api/v1/admin/auth/refresh`                                    | public              | Rotation du refresh token d'une session admin                                                                                  |
+| `POST /api/v1/admin/auth/logout`                                     | jeton admin         | Révoque la session admin → `204`                                                                                               |
+| `GET /api/v1/admin/me`                                               | jeton admin         | Admin connecté, rôles, permissions                                                                                             |
+| `GET /api/v1/admin/users`                                            | `user:read`         | Recherche (`q`, `role`, `status`, `verification`, pagination ; tri `createdAt`, `displayName`, `lastLoginAt`), numéros masqués |
+| `GET /api/v1/admin/users/{id}`                                       | `user:read`         | Fiche (numéro complet, rôles, historique des statuts) ; compte interne → `404`                                                 |
+| `POST /api/v1/admin/users/{id}/suspension` · `/reactivation`         | `user:suspend`      | Motif obligatoire (3–500 caractères)                                                                                           |
+| `PUT` · `DELETE /api/v1/admin/users/{id}/roles/{role}`               | `user:manage-roles` | Rôles utilisateurs seulement ; idempotent ; dernier rôle non retirable                                                         |
+| `GET` · `POST /api/v1/admin/admins`, `GET /api/v1/admin/admins/{id}` | `admin-user:manage` | Comptes internes ; création → `201` + mot de passe temporaire (une fois)                                                       |
+| `POST /api/v1/admin/admins/{id}/deactivation` · `/reactivation`      | `admin-user:manage` | Motif obligatoire                                                                                                              |
+| `PUT /api/v1/admin/admins/{id}/role`                                 | `admin-user:manage` | Nouveau rôle interne ; sessions révoquées                                                                                      |
+| `POST /api/v1/admin/admins/{id}/mfa-reset`                           | `admin-user:manage` | Supprime secret et codes de secours ; sessions révoquées                                                                       |
+| `GET /api/v1/admin/audit-logs`                                       | `audit:read`        | Filtres `actorId`, `action`, `targetType`, `targetId`, `from`, `to` (période `[from, to[`)                                     |
+| `GET /api/v1/admin/dashboard/stats`                                  | `dashboard:read`    | Comptes non internes par rôle et par statut                                                                                    |
+
 ### Codes d'erreur du module identity
 
 | Code                       | Statut | Signification pour le client                                                        |
@@ -130,6 +154,15 @@ Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`se
 | `CURRENT_PASSWORD_INVALID` | 400    | Mot de passe actuel incorrect (le client reste connecté)                            |
 | `SESSION_NOT_FOUND`        | 404    | Session inconnue                                                                    |
 | `USER_NOT_FOUND`           | 404    | Compte introuvable                                                                  |
+| `ADMIN_CHALLENGE_INVALID`  | 401    | Connexion admin expirée ou étape incorrecte : recommencer                           |
+| `MFA_CODE_INVALID`         | 401    | Code TOTP ou de secours faux ; `remainingAttempts`                                  |
+| `PASSWORD_UNCHANGED`       | 400    | Nouveau mot de passe identique au mot de passe temporaire                           |
+| `ACCOUNT_STATUS_CONFLICT`  | 409    | Action impossible dans le statut actuel ; `accountStatus`                           |
+| `ROLE_NOT_ASSIGNABLE`      | 400    | Rôle interne côté utilisateurs, ou rôle utilisateur côté administrateurs            |
+| `LAST_ROLE`                | 409    | Un compte garde au moins un rôle                                                    |
+| `CANNOT_TARGET_SELF`       | 403    | Un admin n'agit pas ainsi sur son propre compte                                     |
+| `LAST_SUPER_ADMIN`         | 409    | Le back-office garde au moins un `SUPER_ADMIN` actif                                |
+| `PHONE_ALREADY_USED`       | 409    | Numéro déjà utilisé (création d'un compte interne)                                  |
 
 ### Limitation de débit
 

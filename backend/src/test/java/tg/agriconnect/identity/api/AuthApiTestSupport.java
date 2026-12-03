@@ -120,6 +120,14 @@ final class AuthApiTestSupport {
         return body(result);
     }
 
+    /** Connexion avec un identifiant d'appareil (ADR 0004). */
+    JsonNode loginOnDevice(String phone, String password, java.util.UUID deviceId) {
+        MvcTestResult result = post(
+                "/api/v1/auth/login", Map.of("phone", phone, "password", password, "deviceId", deviceId.toString()));
+        assertThat(result).hasStatusOk();
+        return body(result);
+    }
+
     JsonNode body(MvcTestResult result) {
         try {
             return json.readTree(result.getResponse().getContentAsString());

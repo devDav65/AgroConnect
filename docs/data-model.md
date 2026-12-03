@@ -20,12 +20,15 @@
 
 ## Migrations
 
-| Version | Description                                                                      | Lot |
-| ------- | -------------------------------------------------------------------------------- | --- |
-| V1      | Extension `postgis`                                                              | 1   |
-| V2      | Table `audit_logs`                                                               | 2   |
-| V3      | Schéma `identity` (utilisateurs, rôles, sessions, refresh tokens, consentements) | 2   |
-| V4      | Référentiel : 11 rôles, 4 permissions, matrice rôles × permissions               | 2   |
+| Version | Description                                                                                                                                                       | Lot |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| V1      | Extension `postgis`                                                                                                                                               | 1   |
+| V2      | Table `audit_logs`                                                                                                                                                | 2   |
+| V3      | Schéma `identity` (utilisateurs, rôles, sessions, refresh tokens, consentements)                                                                                  | 2   |
+| V4      | Référentiel : 11 rôles, 4 permissions, matrice rôles × permissions                                                                                                | 2   |
+| V5      | Période de grâce du refresh token : `device_id`, `replaced_by_id`, `revoked_at` (ADR 0004)                                                                        | 3   |
+| V6      | Back-office : sessions admin (`session_type`, `absolute_expires_at`), `must_change_password`, `admin_mfa`, `admin_backup_codes`, `user_status_history` (ADR 0005) | 3   |
+| V7      | Permissions du back-office et matrice des rôles internes                                                                                                          | 3   |
 
 ## Diagramme
 
@@ -66,17 +69,20 @@ Exception assumée aux colonnes communes : ni `updated_at`, ni `created_by`, ni 
 
 ### identity
 
-| Table              | Rôle                                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`            | Téléphone E.164 unique, nom affiché, statut de compte (`ACTIVE`, `SUSPENDED`, `DELETED`), statut de vérification, date de vérification du téléphone, dernière connexion |
-| `user_credentials` | Empreinte Argon2id du mot de passe (une par utilisateur), séparée de `users` pour ne jamais la charger avec le profil                                                   |
-| `roles`            | Référentiel (V4). **Clé primaire = code** (`PRODUCER`…), utilisé tel quel dans le code                                                                                  |
-| `permissions`      | Référentiel (V4). **Clé primaire = code** `ressource:action` (vérifié par contrainte), utilisé dans `@PreAuthorize`                                                     |
-| `role_permissions` | Matrice rôles × permissions (voir `docs/security.md`)                                                                                                                   |
-| `user_roles`       | Rôles d'un utilisateur (plusieurs possibles), avec date et auteur de l'attribution. Historique des changements dans `audit_logs`                                        |
-| `user_sessions`    | Une session par appareil : nom de l'appareil, user-agent, IP, dernière utilisation, révocation (date + motif, ensemble ou aucun)                                        |
-| `refresh_tokens`   | Empreinte SHA-256 hexadécimale (unique), expiration, date d'usage (rotation, détection de réutilisation — ADR 0003)                                                     |
-| `consents`         | Type, version du document, date, IP ; un seul consentement actif par utilisateur et par type (index unique partiel)                                                     |
+| Table                 | Rôle                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`               | Téléphone E.164 unique, nom affiché, statut de compte (`ACTIVE`, `SUSPENDED`, `DELETED`), statut de vérification, date de vérification du téléphone, dernière connexion                                                  |
+| `user_credentials`    | Empreinte Argon2id du mot de passe (une par utilisateur), séparée de `users` pour ne jamais la charger avec le profil                                                                                                    |
+| `roles`               | Référentiel (V4). **Clé primaire = code** (`PRODUCER`…), utilisé tel quel dans le code                                                                                                                                   |
+| `permissions`         | Référentiel (V4). **Clé primaire = code** `ressource:action` (vérifié par contrainte), utilisé dans `@PreAuthorize`                                                                                                      |
+| `role_permissions`    | Matrice rôles × permissions (voir `docs/security.md`)                                                                                                                                                                    |
+| `user_roles`          | Rôles d'un utilisateur (plusieurs possibles), avec date et auteur de l'attribution. Historique des changements dans `audit_logs`                                                                                         |
+| `user_sessions`       | Une session par appareil : identifiant d'appareil déclaré (`device_id`, UUID facultatif, ADR 0004), nom de l'appareil, user-agent, IP, dernière utilisation, révocation (date + motif, ensemble ou aucun)                |
+| `refresh_tokens`      | Empreinte SHA-256 hexadécimale (unique), expiration, date d'usage, successeur (`replaced_by_id`), révocation par rejeu toléré (`revoked_at`) — rotation, période de grâce et détection de réutilisation (ADR 0003, 0004) |
+| `admin_mfa`           | Secret TOTP chiffré (AES-256-GCM) d'un compte interne, date d'enrôlement, dernier pas accepté (anti-rejeu) ; un par compte                                                                                               |
+| `admin_backup_codes`  | Codes de secours (Argon2id), date d'usage                                                                                                                                                                                |
+| `user_status_history` | Suspensions et réactivations : statut avant/après, motif obligatoire (3–500 caractères), auteur, date                                                                                                                    |
+| `consents`            | Type, version du document, date, IP ; un seul consentement actif par utilisateur et par type (index unique partiel)                                                                                                      |
 
 Exception assumée : `roles` et `permissions` ont pour clé leur **code stable** plutôt qu'un UUID. Ce sont des référentiels insérés par migration, et le code est la valeur que le reste du système manipule (jetons, `@PreAuthorize`). Qui peut se donner quel rôle à l'inscription est une règle métier du code (`RoleCode`), pas une donnée.
 

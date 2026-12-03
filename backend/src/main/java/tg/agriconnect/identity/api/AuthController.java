@@ -63,6 +63,7 @@ class AuthController {
                         request.password(),
                         request.displayName(),
                         request.roles(),
+                        request.deviceId(),
                         request.deviceName()),
                 clientInfo(http));
         return ResponseEntity.created(URI.create("/api/v1/me")).body(TokenResponse.from(tokens));
@@ -71,16 +72,18 @@ class AuthController {
     @PostMapping("/login")
     @Operation(summary = "Se connecter par numéro et mot de passe")
     TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        return TokenResponse.from(
-                authService.login(request.phone(), request.password(), request.deviceName(), clientInfo(http)));
+        return TokenResponse.from(authService.login(
+                request.phone(), request.password(), request.deviceId(), request.deviceName(), clientInfo(http)));
     }
 
     @PostMapping("/refresh")
     @Operation(
             summary = "Renouveler les jetons",
-            description = "Le refresh token présenté est consommé. Le réutiliser révoque toute la session.")
+            description = "Le refresh token présenté est consommé. Le réutiliser révoque toute la session, sauf "
+                    + "rejeu par le même appareil (deviceId) dans les 60 s, tant que son successeur n'a pas "
+                    + "servi : le successeur est alors révoqué et une nouvelle paire est émise (ADR 0004).")
     TokenResponse refresh(@Valid @RequestBody RefreshRequest request, HttpServletRequest http) {
-        return TokenResponse.from(authService.refresh(request.refreshToken(), clientInfo(http)));
+        return TokenResponse.from(authService.refresh(request.refreshToken(), request.deviceId(), clientInfo(http)));
     }
 
     @PostMapping("/password-reset")
@@ -104,7 +107,7 @@ class AuthController {
         authService.logout(current.userId(), current.sessionId());
     }
 
-    private static ClientInfo clientInfo(HttpServletRequest http) {
+    static ClientInfo clientInfo(HttpServletRequest http) {
         InetAddress ip;
         try {
             ip = InetAddress.ofLiteral(http.getRemoteAddr()); // littéral IP uniquement, jamais de résolution DNS

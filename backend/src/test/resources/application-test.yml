@@ -10,6 +10,7 @@ REDIS_PASSWORD: ''
 # les tests d'intégration utilisent RecordingSmsSender.
 JWT_SECRET: ZGV2LW9ubHktdGVzdC1qd3Qtc2lnbmluZy1rZXktMDAwMDA=
 OTP_PEPPER: ZGV2LW9ubHktdGVzdC1vdHAtcGVwcGVyLWtleS0wMDAwMDA=
+MFA_ENCRYPTION_KEY: ZGV2LW9ubHktdGVzdC1tZmEtZW5jcnlwdC1rZXktMDA=
 
 app:
   cors:

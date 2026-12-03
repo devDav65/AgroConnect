@@ -1,0 +1,98 @@
+import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+import { Card, CardTitle } from '@/components/ui/card';
+import { RoleChart } from '@/components/role-chart';
+import { EmptyState, Forbidden, PageHeader, ServerUnavailable } from '@/components/states';
+import { adminApi, hasPermission, problemCode } from '@/lib/admin-session';
+import { PERMISSIONS } from '@/lib/permissions';
+
+async function Stats() {
+  if (!(await hasPermission(PERMISSIONS.dashboardRead))) return <Forbidden />;
+  const [t, tRoles, tStatus] = await Promise.all([
+    getTranslations('Dashboard'),
+    getTranslations('Roles'),
+    getTranslations('AccountStatus'),
+  ]);
+  const { data, error, response } = await (await adminApi()).GET('/api/v1/admin/dashboard/stats');
+  if (!data) {
+    problemCode(response, error);
+    return <ServerUnavailable />;
+  }
+  const byRole = (data.byRole ?? []).map((entry) => ({
+    label: entry.role ? tRoles(entry.role) : '',
+    count: entry.count ?? 0,
+  }));
+  const total = data.totalUsers ?? 0;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card>
+        <CardTitle>{t('total')}</CardTitle>
+        <p className="mt-2 text-4xl font-semibold tabular-nums">{total}</p>
+      </Card>
+      <Card className="lg:col-span-2">
+        <CardTitle>{t('byStatus')}</CardTitle>
+        <dl className="mt-3 grid grid-cols-3 gap-4">
+          {(data.byStatus ?? []).map((entry) => (
+            <div key={entry.status}>
+              <dt className="text-sm text-muted-foreground">
+                {entry.status ? tStatus(entry.status) : ''}
+              </dt>
+              <dd className="text-2xl font-semibold tabular-nums">{entry.count ?? 0}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+      <Card className="lg:col-span-2">
+        <CardTitle>{t('byRole')}</CardTitle>
+        <p className="mt-1 text-sm text-muted-foreground">{t('byRoleNote')}</p>
+        {total === 0 ? (
+          <div className="mt-4">
+            <EmptyState>{t('empty')}</EmptyState>
+          </div>
+        ) : (
+          <>
+            <RoleChart data={byRole} />
+            <table className="mt-4 w-full text-sm">
+              <caption className="sr-only">{t('byRole')}</caption>
+              <thead>
+                <tr className="border-b text-left">
+                  <th scope="col" className="py-2 font-medium">
+                    {t('role')}
+                  </th>
+                  <th scope="col" className="py-2 text-right font-medium">
+                    {t('count')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {byRole.map((entry) => (
+                  <tr key={entry.label} className="border-b last:border-0">
+                    <td className="py-2">{entry.label}</td>
+                    <td className="py-2 text-right tabular-nums">{entry.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </Card>
+      <Card aria-disabled="true" className="text-muted-foreground">
+        <CardTitle>{t('byRegion')}</CardTitle>
+        <p className="mt-2 text-sm">{t('regionUnavailable')}</p>
+      </Card>
+    </div>
+  );
+}
+
+export default async function DashboardPage() {
+  const t = await getTranslations('Dashboard');
+  return (
+    <>
+      <PageHeader title={t('title')} intro={t('intro')} />
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
+        <Stats />
+      </Suspense>
+    </>
+  );
+}
