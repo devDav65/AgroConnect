@@ -154,6 +154,18 @@ public class ListingService {
         return toView(listing, viewer.orElse(null), null);
     }
 
+    /** Annonce visible du public, à laquelle on peut adresser une demande d'achat ({@code 404} sinon). */
+    @Transactional(readOnly = true)
+    public RequestableListing requestable(UUID id) {
+        Listing listing = listings.findById(id)
+                .filter(found -> !found.isDeleted())
+                .filter(this::publiclyVisible)
+                .orElseThrow(ListingService::notFound);
+        return new RequestableListing(listing.getId(), listing.getSellerId(), listing.getProductId());
+    }
+
+    public record RequestableListing(UUID id, UUID sellerId, UUID productId) {}
+
     @Transactional(readOnly = true)
     public PageResponse<ListingView> mine(UUID sellerId, ListingStatus status, PageQuery query) {
         var pageable = query.toPageable(MY_SORTS, Sort.by(Sort.Direction.DESC, "createdAt"));

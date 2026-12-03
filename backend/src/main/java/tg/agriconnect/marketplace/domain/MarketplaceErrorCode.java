@@ -23,7 +23,21 @@ public enum MarketplaceErrorCode implements ErrorCode {
     /** Photo en double dans la liste. */
     LISTING_PHOTOS_INVALID(HttpStatus.BAD_REQUEST),
     /** Photo déjà attachée à une autre annonce. */
-    LISTING_PHOTO_IN_USE(HttpStatus.CONFLICT);
+    LISTING_PHOTO_IN_USE(HttpStatus.CONFLICT),
+    /** Demande inexistante ou que l'appelant n'a pas le droit de voir. */
+    PURCHASE_REQUEST_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Demande visible mais action réservée à l'autre partie (ex. l'acheteur qui veut accepter). */
+    PURCHASE_REQUEST_NOT_ALLOWED(HttpStatus.FORBIDDEN),
+    /** Identifiant fourni par le client déjà utilisé. */
+    PURCHASE_REQUEST_ALREADY_EXISTS(HttpStatus.CONFLICT),
+    /** Changement de statut impossible depuis le statut actuel. */
+    PURCHASE_REQUEST_STATUS_CONFLICT(HttpStatus.CONFLICT),
+    /** Une demande est déjà en attente sur cette annonce. */
+    PURCHASE_REQUEST_ALREADY_PENDING(HttpStatus.CONFLICT),
+    /** Demande sur sa propre annonce. */
+    PURCHASE_REQUEST_OWN_LISTING(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** Produit, unité, région ou date souhaitée invalide. */
+    PURCHASE_REQUEST_INVALID(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 

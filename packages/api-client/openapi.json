@@ -31,6 +31,9 @@
     "description" : "Connexion admin avec MFA TOTP, jetons et déconnexion",
     "name" : "Back-office — authentification"
   }, {
+    "description" : "Demandes ciblées et besoins ouverts des acheteurs",
+    "name" : "Demandes d'achat"
+  }, {
     "description" : "Envoi de photos par URL pré-signée",
     "name" : "Photos"
   }, {
@@ -133,7 +136,7 @@
       },
       "post" : {
         "description" : "Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -165,7 +168,7 @@
     },
     "/api/v1/admin/admins/{adminId}" : {
       "get" : {
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "adminId",
@@ -1291,7 +1294,7 @@
     "/api/v1/admin/users/{userId}" : {
       "get" : {
         "description" : "Numéro complet, rôles, historique des statuts.",
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -1822,7 +1825,7 @@
         "tags" : [ "Annonces" ]
       },
       "post" : {
-        "operationId" : "create",
+        "operationId" : "create_1",
         "parameters" : [ {
           "description" : "Clé unique par création (synchronisation hors ligne)",
           "in" : "header",
@@ -2186,6 +2189,144 @@
         "tags" : [ "Mon compte" ]
       }
     },
+    "/api/v1/me/purchase-requests" : {
+      "get" : {
+        "operationId" : "sent",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACCEPTED", "DECLINED", "CANCELLED", "OPEN", "CLOSED", "EXPIRED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes demandes envoyées et mes besoins (tri : createdAt, updatedAt)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/me/purchase-requests/received" : {
+      "get" : {
+        "operationId" : "received",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACCEPTED", "DECLINED", "CANCELLED", "OPEN", "CLOSED", "EXPIRED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Demandes reçues sur mes annonces (tri : createdAt, updatedAt)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
     "/api/v1/me/sessions" : {
       "get" : {
         "operationId" : "sessions",
@@ -2270,7 +2411,7 @@
     },
     "/api/v1/media/{id}" : {
       "get" : {
-        "operationId" : "get_1",
+        "operationId" : "get_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2328,6 +2469,250 @@
         } ],
         "summary" : "Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé)",
         "tags" : [ "Photos" ]
+      }
+    },
+    "/api/v1/purchase-requests" : {
+      "get" : {
+        "operationId" : "openNeeds",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "categoryCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "productCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "regionCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Besoins ouverts des acheteurs (producteurs), les plus récents d'abord",
+        "tags" : [ "Demandes d'achat" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "parameters" : [ {
+          "description" : "Clé unique par création",
+          "in" : "header",
+          "name" : "Idempotency-Key"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePurchaseRequestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Envoyer une demande ciblée ou publier un besoin (Idempotency-Key recommandé)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/purchase-requests/{id}" : {
+      "get" : {
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire une demande (acheteur, vendeur ciblé, ou producteur pour un besoin ouvert)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/purchase-requests/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Accepter une demande reçue (vendeur)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/purchase-requests/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Retirer ma demande (annulée) ou fermer mon besoin (clos)",
+        "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/purchase-requests/{id}/decline" : {
+      "post" : {
+        "operationId" : "decline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Refuser une demande reçue (vendeur)",
+        "tags" : [ "Demandes d'achat" ]
       }
     }
   },
@@ -2621,6 +3006,20 @@
           }
         },
         "required" : [ "listing" ]
+      },
+      "CreatePurchaseRequestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID généré par le client ; sinon attribué par le serveur"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/PurchaseRequestFields"
+          }
+        },
+        "required" : [ "request" ]
       },
       "CreatedAdmin" : {
         "type" : "object",
@@ -3161,6 +3560,33 @@
           }
         }
       },
+      "PageResponsePurchaseRequestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PurchaseRequestResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PageResponseUserSummary" : {
         "type" : "object",
         "properties" : {
@@ -3185,6 +3611,22 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "PartyDto" : {
+        "type" : "object",
+        "description" : "Partie d'une demande : nom affiché seulement, jamais le numéro",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "verified" : {
+            "type" : "boolean"
           }
         }
       },
@@ -3335,6 +3777,137 @@
             "items" : {
               "$ref" : "#/components/schemas/UnitItem"
             }
+          }
+        }
+      },
+      "PurchaseRequestFields" : {
+        "type" : "object",
+        "description" : "Demande d'achat. Avec listingId : demande ciblée au vendeur de l'annonce (productCode ignoré). Sans listingId : besoin ouvert (productCode et regionCode obligatoires).",
+        "properties" : {
+          "listingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "neededBy" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Date souhaitée (aujourd'hui à un an) ; absente : 30 jours"
+          },
+          "productCode" : {
+            "type" : "string",
+            "example" : "MAIZE",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          },
+          "proposedPriceXof" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Prix proposé par unité, FCFA (facultatif)",
+            "example" : 23000,
+            "maximum" : 1000000000000,
+            "minimum" : 1
+          },
+          "quantity" : {
+            "type" : "string",
+            "description" : "Quantité, 3 décimales au plus",
+            "example" : "20",
+            "pattern" : "^(?!0+(\\.0+)?$)\\d{1,11}(\\.\\d{1,3})?$"
+          },
+          "regionCode" : {
+            "type" : "string",
+            "description" : "Région de livraison",
+            "example" : "MARITIME",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          },
+          "unitCode" : {
+            "type" : "string",
+            "example" : "BAG_100KG",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        },
+        "required" : [ "quantity", "unitCode" ]
+      },
+      "PurchaseRequestResponse" : {
+        "type" : "object",
+        "description" : "Demande d'achat. viewerRole : place du lecteur (BUYER, SELLER ou PRODUCER).",
+        "properties" : {
+          "buyer" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "TARGETED", "OPEN" ]
+          },
+          "listingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "neededBy" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "proposedPriceXof" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Prix proposé par unité, FCFA"
+          },
+          "quantity" : {
+            "type" : "string",
+            "example" : "20.000"
+          },
+          "quantityBaseKg" : {
+            "type" : "string",
+            "description" : "Quantité en kg si l'unité a une conversion fiable"
+          },
+          "regionCode" : {
+            "type" : "string"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACCEPTED", "DECLINED", "CANCELLED", "OPEN", "CLOSED", "EXPIRED" ]
+          },
+          "unitCode" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewerRole" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER", "PRODUCER" ]
           }
         }
       },

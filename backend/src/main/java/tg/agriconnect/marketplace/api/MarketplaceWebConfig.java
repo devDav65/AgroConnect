@@ -18,4 +18,9 @@ class MarketplaceWebConfig {
     IdempotentEndpoint listingCreationIdempotency() {
         return IdempotentEndpoint.post(ListingController.LISTINGS);
     }
+
+    @Bean
+    IdempotentEndpoint purchaseRequestCreationIdempotency() {
+        return IdempotentEndpoint.post(PurchaseRequestController.REQUESTS);
+    }
 }
