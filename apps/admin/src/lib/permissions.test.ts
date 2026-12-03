@@ -16,7 +16,6 @@ describe('navigation', () => {
       'users',
     ]);
     expect(support.filter((e) => e.state === 'disabled').map((e) => e.key)).toEqual([
-      'catalog',
       'listings',
       'orders',
       'reports',
@@ -27,13 +26,17 @@ describe('navigation', () => {
       'user:read',
       'audit:read',
       'admin-user:manage',
+      'catalog:manage',
     ]);
     expect(superAdmin.filter((e) => e.state === 'enabled').map((e) => e.key)).toEqual([
       'dashboard',
       'users',
       'admins',
       'audit',
+      'catalog',
     ]);
+    // Sans catalog:manage (MODERATOR, SUPPORT), l'entrée Référentiels est masquée.
+    expect(support.some((e) => e.key === 'catalog')).toBe(false);
   });
 });
 
