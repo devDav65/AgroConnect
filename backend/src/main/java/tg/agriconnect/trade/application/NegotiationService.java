@@ -39,9 +39,11 @@ import tg.agriconnect.trade.domain.Negotiation;
 import tg.agriconnect.trade.domain.NegotiationStatus;
 import tg.agriconnect.trade.domain.Offer;
 import tg.agriconnect.trade.domain.OfferTerms;
+import tg.agriconnect.trade.domain.Order;
 import tg.agriconnect.trade.domain.TradeErrorCode;
 import tg.agriconnect.trade.infrastructure.NegotiationRepository;
 import tg.agriconnect.trade.infrastructure.OfferRepository;
+import tg.agriconnect.trade.infrastructure.OrderRepository;
 
 /**
  * Négociations (ADR 0010) : ouverture avec une première offre, contre-offres alternées, rupture,
@@ -64,6 +66,7 @@ public class NegotiationService {
     private final CatalogLookup catalog;
     private final PublicProfiles profiles;
     private final RateLimiter rateLimiter;
+    private final OrderRepository orders;
 
     NegotiationService(
             NegotiationRepository negotiations,
@@ -71,13 +74,15 @@ public class NegotiationService {
             TradeSupport marketplace,
             CatalogLookup catalog,
             PublicProfiles profiles,
-            RateLimiter rateLimiter) {
+            RateLimiter rateLimiter,
+            OrderRepository orders) {
         this.negotiations = negotiations;
         this.offers = offers;
         this.marketplace = marketplace;
         this.catalog = catalog;
         this.profiles = profiles;
         this.rateLimiter = rateLimiter;
+        this.orders = orders;
     }
 
     /**
@@ -249,7 +254,13 @@ public class NegotiationService {
                         .collect(Collectors.toSet()))
                 .stream()
                 .collect(Collectors.toMap(Offer::getId, Function.identity()));
-        Map<UUID, UUID> orders = Map.of();
+        Map<UUID, UUID> orderIds = orders
+                .findByNegotiationIdIn(page.stream()
+                        .filter(n -> n.getStatus() == NegotiationStatus.AGREED)
+                        .map(Negotiation::getId)
+                        .collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(Order::getNegotiationId, Order::getId));
         Instant now = Instant.now();
         return page.stream()
                 .map(n -> {
@@ -275,7 +286,7 @@ public class NegotiationService {
                             all,
                             last == null ? null : offerView(n, last),
                             n.isActive(now) && !viewer.equals(n.getLastOfferBy()),
-                            orders.get(n.getId()),
+                            orderIds.get(n.getId()),
                             n.getCreatedAt(),
                             n.getExpiresAt(),
                             n.getEndedAt(),
