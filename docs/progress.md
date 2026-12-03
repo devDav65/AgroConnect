@@ -3,11 +3,17 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 8b — Écrans de négociation et de commandes (mobile et web) → **terminé sur la branche, PR à ouvrir**. Ensuite : lot 9 (messagerie et notifications)
-- **Branche** : `phase3/lot8b-trade-screens`, créée depuis `main` à jour (après fusion de la PR #10)
-- **Lot précédent** : 8a — Négociation et commandes (backend) → **fusionné via la PR #10** le 2026-12-03 (commit de fusion `3603252`), CI verte. Branche supprimée
-- **Lots antérieurs** : 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 9a — Messagerie et notifications in-app (backend) → **plan validé le 2026-12-03** ([ADR 0011](adr/0011-messagerie-et-notifications.md))
+- **Branche** : `phase3/lot9a-messaging-backend`, créée depuis `main` à jour (après fusion de la PR #11)
+- **Lot précédent** : 8b — Écrans de négociation et de commandes → **fusionné via la PR #11** le 2026-12-03 (commit de fusion `0c92622`), CI verte. Branche supprimée
+- **Lots antérieurs** : 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 9a — plan (messagerie et notifications in-app, backend)
+
+1. Docs : ADR 0011, plan. 2. `feat(messaging)` : V16, conversations liées à une demande d'achat (acheteur et vendeur), messages texte (1 000 caractères, suppression logique par l'auteur), accusés de lecture, `Idempotency-Key`, 30 messages par minute, permission `message:write`. 3. `feat(notification)` : registre d'événements Spring Modulith, événements de `marketplace`, `trade` et `messaging`, notifications in-app (liste, compteur de non-lus, lecture), une seule non lue par conversation, purge à 90 jours. 4. Vérification, client TS régénéré, docs, PR.
+
+Hors lot : écrans (9b) ; push FCM (9c, projet Firebase requis) ; SMS et e-mail de notification ; photos dans les messages ; signalements (lot 10).
 
 ## Lot 8b — fait (écrans de négociation et de commandes)
 
