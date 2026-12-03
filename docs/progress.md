@@ -2,12 +2,16 @@
 
 ## État actuel
 
-- **Phase** : 2 — Fondations
-- **Lot en cours** : 4 — Écrans de l'identité (mobile et web) → **code terminé, tests verts** ; reste le **test sur Android** (émulateur ou téléphone, non fait : voir Problèmes connus), puis la PR vers `main`
-- **Branche** : `phase2/lot4-identity-screens`, créée depuis `main` à jour (après fusion de la PR #4)
-- **Lot précédent** : 3 — Back-office → terminé et **fusionné via la PR #4** le 2026-12-03 (commit de fusion `4e2c9c3`). CI de la PR **verte** : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47094809028](https://github.com/devDav65/AgroConnect/actions/runs/47094809028). Branche `phase2/lot3-backoffice` supprimée en local et sur `origin`
-- **Lots antérieurs** : 1 (PR #1 et #2) et 2 (PR #3) fusionnés ; branches supprimées
+- **Phase** : 3 — MVP commercial
+- **Lot en cours** : 5 — Référentiels (module `catalog`) → **plan validé le 2026-12-03** (options A, A et endpoint unique, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md)), en cours
+- **Branche** : `phase3/lot5-catalog`, créée depuis `main` à jour (après fusion de la PR #5)
+- **Lot précédent** : 4 — Écrans de l'identité → **fusionné via la PR #5** le 2026-12-03 (commit de fusion `0d8d9a9`). CI verte (Backend, JS, Security) — [run 47112896135](https://github.com/devDav65/AgroConnect/actions/runs/47112896135). **Test Android non fait** au moment de la fusion (voir Problèmes connus). Branche supprimée en local et sur `origin`
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3) et 3 (PR #4) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 5 — plan
+
+1. Docs : journal, ADR 0006. 2. Migrations V8 (tables), V9 (données de §9), V10 (`catalog:manage`). 3. Domaine et service (codes immuables, facteur d'unité immuable, désactivation au lieu de suppression, audit). 4. `GET /api/v1/catalog` public avec `ETag`. 5. API admin `/api/v1/admin/catalog/**`. 6. Client régénéré, codes d'erreur dans `shared`. 7. Écrans du back-office. 8. Vérification, docs, PR.
 
 ## Lot 4 — fait (sauf test Android)
 
