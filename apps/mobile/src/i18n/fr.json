@@ -168,7 +168,9 @@
     "availableUntilPast": "La fin de disponibilité est déjà passée.",
     "availabilityTooLong": "La disponibilité ne peut pas dépasser un an.",
     "photosRequired": "Ajoutez au moins une photo.",
-    "photosTooMany": "5 photos au plus."
+    "photosTooMany": "5 photos au plus.",
+    "neededByPast": "La date souhaitée est déjà passée.",
+    "neededByTooFar": "La date souhaitée doit être dans moins d'un an."
   },
   "errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -224,7 +226,14 @@
     "LISTING_PHOTO_IN_USE": "Une photo est déjà utilisée dans une autre annonce.",
     "IDEMPOTENCY_KEY_REUSED": "Cet envoi entre en conflit avec un envoi précédent. Recommencez l'annonce.",
     "IDEMPOTENCY_REQUEST_IN_PROGRESS": "L'envoi est déjà en cours. Patientez un instant.",
-    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez."
+    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez.",
+    "PURCHASE_REQUEST_NOT_FOUND": "Cette demande n'existe pas ou n'est plus visible.",
+    "PURCHASE_REQUEST_NOT_ALLOWED": "Cette action revient à l'autre partie.",
+    "PURCHASE_REQUEST_ALREADY_EXISTS": "Cette demande a déjà été envoyée.",
+    "PURCHASE_REQUEST_STATUS_CONFLICT": "Cette demande a changé entre-temps. Actualisez pour voir son état.",
+    "PURCHASE_REQUEST_ALREADY_PENDING": "Vous avez déjà une demande en attente pour cette annonce.",
+    "PURCHASE_REQUEST_OWN_LISTING": "Vous ne pouvez pas faire de demande sur votre propre annonce.",
+    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée."
   },
   "tabs": {
     "buy": "Acheter",

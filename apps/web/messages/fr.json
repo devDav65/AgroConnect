@@ -152,7 +152,12 @@
     "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
     "termsRequired": "Vous devez accepter les conditions d'utilisation pour créer un compte.",
     "rolesRequired": "Choisissez au moins une activité.",
-    "otpInvalid": "Le code contient 6 chiffres."
+    "otpInvalid": "Le code contient 6 chiffres.",
+    "neededByPast": "La date souhaitée est déjà passée.",
+    "neededByTooFar": "La date souhaitée doit être dans moins d'un an.",
+    "quantityInvalid": "Indiquez une quantité supérieure à 0 (3 décimales au plus).",
+    "priceInvalid": "Indiquez un prix en FCFA, sans décimales.",
+    "dateInvalid": "Date invalide."
   },
   "Errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -207,7 +212,14 @@
     "LISTING_PHOTO_IN_USE": "Une photo est déjà utilisée dans une autre annonce.",
     "IDEMPOTENCY_KEY_REUSED": "Cet envoi entre en conflit avec un envoi précédent. Recommencez l'annonce.",
     "IDEMPOTENCY_REQUEST_IN_PROGRESS": "L'envoi est déjà en cours. Patientez un instant.",
-    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez."
+    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez.",
+    "PURCHASE_REQUEST_NOT_FOUND": "Cette demande n'existe pas ou n'est plus visible.",
+    "PURCHASE_REQUEST_NOT_ALLOWED": "Cette action revient à l'autre partie.",
+    "PURCHASE_REQUEST_ALREADY_EXISTS": "Cette demande a déjà été envoyée.",
+    "PURCHASE_REQUEST_STATUS_CONFLICT": "Cette demande a changé entre-temps. Actualisez pour voir son état.",
+    "PURCHASE_REQUEST_ALREADY_PENDING": "Vous avez déjà une demande en attente pour cette annonce.",
+    "PURCHASE_REQUEST_OWN_LISTING": "Vous ne pouvez pas faire de demande sur votre propre annonce.",
+    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée."
   },
   "Listings": {
     "title": "Annonces",
