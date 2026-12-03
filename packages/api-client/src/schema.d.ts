@@ -946,6 +946,7 @@ export interface components {
       changedAt?: string;
       /** Format: uuid */
       changedBy?: string;
+      changedByName?: string;
       /** @enum {string} */
       fromStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
       reason?: string;

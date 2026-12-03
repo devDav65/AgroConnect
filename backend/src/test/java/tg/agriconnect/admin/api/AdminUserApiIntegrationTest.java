@@ -192,6 +192,8 @@ class AdminUserApiIntegrationTest {
         assertThat(body.get("statusHistory").get(0).get("reason").asString()).isEqualTo(REASON.get("reason"));
         assertThat(body.get("statusHistory").get(0).get("changedBy").asString())
                 .isEqualTo(moderator.getId().toString());
+        assertThat(body.get("statusHistory").get(0).get("changedByName").asString())
+                .isEqualTo(moderator.getDisplayName());
         assertThat(jdbc.queryForObject(
                         "SELECT count(*) FROM user_sessions WHERE user_id = ? AND revoke_reason = 'ACCOUNT_SUSPENDED'",
                         Integer.class,

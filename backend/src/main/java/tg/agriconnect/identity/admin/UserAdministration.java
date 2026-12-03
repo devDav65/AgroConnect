@@ -199,15 +199,23 @@ public class UserAdministration {
                 .sorted(Comparator.comparing(grant -> grant.getRole().name()))
                 .map(grant -> new UserDetail.Role(grant.getRole(), grant.getGrantedAt(), grant.getGrantedBy()))
                 .toList();
-        List<UserDetail.StatusChange> history =
-                statusChanges.findTop20ByUserIdOrderByChangedAtDesc(user.getId()).stream()
-                        .map(change -> new UserDetail.StatusChange(
-                                change.getFromStatus(),
-                                change.getToStatus(),
-                                change.getReason(),
-                                change.getChangedBy(),
-                                change.getChangedAt()))
-                        .toList();
+        List<UserStatusChange> changes = statusChanges.findTop20ByUserIdOrderByChangedAtDesc(user.getId());
+        Map<UUID, String> authors = new LinkedHashMap<>();
+        users.findAllById(changes.stream()
+                        .map(UserStatusChange::getChangedBy)
+                        .filter(java.util.Objects::nonNull)
+                        .distinct()
+                        .toList())
+                .forEach(author -> authors.put(author.getId(), author.getDisplayName()));
+        List<UserDetail.StatusChange> history = changes.stream()
+                .map(change -> new UserDetail.StatusChange(
+                        change.getFromStatus(),
+                        change.getToStatus(),
+                        change.getReason(),
+                        change.getChangedBy(),
+                        change.getChangedBy() == null ? null : authors.get(change.getChangedBy()),
+                        change.getChangedAt()))
+                .toList();
         return new UserDetail(
                 user.getId(),
                 user.getDisplayName(),

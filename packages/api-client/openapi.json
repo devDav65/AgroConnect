@@ -1875,6 +1875,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "changedByName" : {
+            "type" : "string"
+          },
           "fromStatus" : {
             "type" : "string",
             "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]

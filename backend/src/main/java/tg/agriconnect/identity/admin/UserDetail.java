@@ -25,6 +25,12 @@ public record UserDetail(
     /** Rôle attribué ; {@code grantedBy} {@code null} = choisi à l'inscription ou par le système. */
     public record Role(RoleCode role, Instant grantedAt, UUID grantedBy) {}
 
+    /** {@code changedByName} : nom affiché actuel de l'auteur du changement. */
     public record StatusChange(
-            AccountStatus fromStatus, AccountStatus toStatus, String reason, UUID changedBy, Instant changedAt) {}
+            AccountStatus fromStatus,
+            AccountStatus toStatus,
+            String reason,
+            UUID changedBy,
+            String changedByName,
+            Instant changedAt) {}
 }
