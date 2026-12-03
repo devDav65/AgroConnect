@@ -170,7 +170,9 @@
     "photosRequired": "Ajoutez au moins une photo.",
     "photosTooMany": "5 photos au plus.",
     "neededByPast": "La date souhaitée est déjà passée.",
-    "neededByTooFar": "La date souhaitée doit être dans moins d'un an."
+    "neededByTooFar": "La date souhaitée doit être dans moins d'un an.",
+    "deliveryDatePast": "La date de livraison est déjà passée.",
+    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an."
   },
   "errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -233,7 +235,19 @@
     "PURCHASE_REQUEST_STATUS_CONFLICT": "Cette demande a changé entre-temps. Actualisez pour voir son état.",
     "PURCHASE_REQUEST_ALREADY_PENDING": "Vous avez déjà une demande en attente pour cette annonce.",
     "PURCHASE_REQUEST_OWN_LISTING": "Vous ne pouvez pas faire de demande sur votre propre annonce.",
-    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée."
+    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée.",
+    "LISTING_UNAVAILABLE": "Cette annonce n'est plus disponible (en pause, clôturée ou expirée).",
+    "STOCK_INSUFFICIENT": "La quantité restante de l'annonce ne suffit plus. Proposez une quantité plus petite.",
+    "NEGOTIATION_NOT_FOUND": "Cette négociation n'existe pas ou n'est plus visible.",
+    "NEGOTIATION_ALREADY_EXISTS": "Une négociation est déjà ouverte pour cette demande et cette annonce.",
+    "NEGOTIATION_SOURCE_INVALID": "Impossible de faire une offre ici : la demande n'est pas acceptée, le besoin est fermé, ou l'annonce ne correspond pas.",
+    "NEGOTIATION_STATUS_CONFLICT": "Cette négociation est terminée (conclue, rompue ou expirée).",
+    "NEGOTIATION_NOT_YOUR_TURN": "C'est à l'autre partie de répondre.",
+    "NEGOTIATION_OFFER_OUTDATED": "Une nouvelle offre est arrivée entre-temps. Actualisez pour la voir.",
+    "OFFER_INVALID": "Vérifiez la date de livraison (aujourd'hui à un an).",
+    "ORDER_NOT_FOUND": "Cette commande n'existe pas ou n'est plus visible.",
+    "ORDER_NOT_ALLOWED": "Cette action revient à l'autre partie.",
+    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande."
   },
   "tabs": {
     "buy": "Acheter",
