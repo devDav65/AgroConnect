@@ -3,15 +3,52 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 6b — Écrans des annonces (mobile et web) → **plan validé le 2026-12-03**, options de l'[ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)
+- **Lot en cours** : 6b — Écrans des annonces (mobile et web) → **fait le 2026-12-03** (options de l'[ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)), PR vers `main` à ouvrir à ta demande ; test sur téléphone à faire
 - **Branche** : `phase3/lot6b-listing-screens`, créée depuis `main` à jour (après fusion de la PR #7)
 - **Lot précédent** : 6a — Annonces, photos et recherche (backend) → **fusionné via la PR #7** le 2026-12-03 (commit de fusion `5cc99ce`), CI verte (Backend, JS, Security). Branche supprimée
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4) 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 6b — plan (clients)
+## Lot 6b — fait (clients)
 
-0. Docs, ADR 0008. 1. `shared` : schémas et codes d'erreur des annonces. 2. Socle mobile : dépendances, cache persisté, catalogue, onglets. 3. Mobile « Acheter » : recherche, filtres, fiche. 4. Mobile : assistant de publication, brouillons, photos. 5. Mobile : file d'envoi et « Mes annonces ». 6. Web : recherche et fiche. 7. Vérification, docs, PR.
+Plan validé le 2026-12-03. Commits sur `phase3/lot6b-listing-screens` :
+
+1. `docs` : ADR 0008 et plan.
+2. `feat(shared)` : schémas zod des étapes d'une annonce (quantité « 12,5 », prix « 25 000 », disponibilité, lieu, photos), formatage, codes d'erreur `MEDIA_*`, `LISTING_*`, `IDEMPOTENCY_*` traduits sur mobile et web.
+3. `feat(mobile)` : dépendances du SDK 58 (`expo install`), cache TanStack persisté dans SQLite (vidé à la déconnexion), catalogue en cache, onglets **Acheter / Vendre (producteurs) / Compte**.
+4. `feat(mobile)` : **Acheter** — recherche (FlashList, défilement infini, miniatures `expo-image` mises en cache par identifiant de média), filtres (catégorie, produit, région, prix, « Près de moi » à la demande, tri), fiche. Recherche avec position jamais écrite sur le disque.
+5. `fix(mobile)` : retour à l'onglet Compte après modification du nom ou du mot de passe (le profil a quitté `/`).
+6. `feat(mobile)` : **assistant de publication** en 6 étapes (produit, quantité et prix, disponibilité avec le sélecteur de date natif, lieu avec position facultative, 1 à 5 photos, récapitulatif). Brouillon enregistré dans SQLite à chaque étape ; photos réduites à 1280 px, JPEG 0,7, sans EXIF.
+7. `feat(mobile)` : **outbox** (envoi des photos puis de l'annonce, reprise après coupure, `Idempotency-Key` stable, « à corriger » sur refus métier) et **Mes annonces** (pause, reprise, clôture, suppression, modification quantité/prix avec `version`, en ligne seulement).
+8. `feat(web)` : `/annonces` (filtres dans l'URL, sans JavaScript, pagination) et `/annonces/[id]`, rendues côté serveur ; lien « Annonces » dans l'en-tête ; CSP `img-src` étendue à l'origine du stockage. `catalogLabels` déplacé dans `@agriconnect/shared`.
+9. `docs` : architecture, sécurité, journal.
+
+Vérifications : `make test` (271 tests backend, shared 70, mobile 46, web 36, admin 18), `make lint`, `make gen-api` sans écart. Web testé en HTTP réel sur le build de production : recherche, filtres, paramètres invalides ignorés, fiche, image signée servie (CSP), `404` pour un identifiant inconnu ou invalide. **Mobile non testé sur appareil** (voir ci-dessous).
+
+### Décisions du lot 6b
+
+- Modification d'une annonce publiée limitée à la quantité, l'unité, le prix et « négociable » : pour changer le produit, le lieu ou les photos, on clôture puis on republie (évite la gestion de photos serveur dans l'assistant).
+- Une annonce **expirée** ne peut pas être prolongée depuis le mobile (il faudrait modifier la disponibilité) : seule la suppression est proposée. À reprendre au lot 4 terrain si besoin.
+- Pas de « Près de moi » sur le web (`Permissions-Policy: geolocation=()`).
+
+### Tester le lot 6b
+
+```bash
+make up && make backend
+make web            # http://localhost:3000/annonces
+make mobile         # Expo Go (SDK 58) sur le téléphone
+```
+
+Pour envoyer des photos depuis un téléphone : dans `.env`, `S3_BIND=0.0.0.0` et `S3_PUBLIC_ENDPOINT=http://<IP-de-la-machine>:8333`, puis `make down && make up` et redémarrer le backend.
+
+Parcours à vérifier sur Android (compte producteur) :
+
+1. Onglet **Acheter** : liste, recherche « mais », filtres (région, prix), « Près de moi » (autorisation demandée à ce moment-là), fiche avec photos.
+2. Onglet **Vendre** → « Nouvelle annonce » : les 6 étapes, photo prise avec l'appareil et photo de la galerie (orientation correcte ? `TODO(verify)` sur appareil réel), « Garder en brouillon », quitter puis « Continuer ».
+3. **Mode avion** : publier une annonce → « En attente d'envoi ». Réactiver le réseau → l'annonce part seule et apparaît dans « Mes annonces en ligne » et dans la recherche web.
+4. Couper le réseau **pendant** l'envoi des photos, le rétablir : pas de doublon.
+5. Mes annonces : pause, remise en ligne, modification du prix, clôture, suppression.
+6. Compte acheteur seul : pas d'onglet « Vendre ».
 
 ## Lot 6a — fait (backend)
 
@@ -65,20 +102,6 @@ make up && make backend   # migrations V11 à V13 au démarrage
 curl -s "http://localhost:8080/api/v1/listings?q=mais&latitude=6.1319&longitude=1.2228&sort=distance"
 cd backend && ./mvnw verify   # dont MediaApiIntegrationTest, ListingApiIntegrationTest, ListingSearchIntegrationTest
 ```
-
-## Lot 6b — à venir (clients)
-
-Mobile :
-
-- catalogue en cache persisté ;
-- « Mes annonces » ;
-- création en étapes avec photos compressées ;
-- brouillons dans `expo-sqlite` et outbox avec `Idempotency-Key` ;
-- recherche et fiche d'une annonce.
-
-Web : recherche et fiche.
-
-Plan détaillé présenté après la fusion de 6a. Point à prévoir : l'envoi depuis un navigateur exigera une règle CORS sur le bucket.
 
 ## Lot 5 — fait
 
@@ -318,7 +341,9 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 ## Problèmes connus
 
 - **Base locale (lot 6a)** : le test de bout en bout a créé un producteur de test (« Smoke Producteur », `+228 97 …`), une photo et une annonce de maïs dans la base `dev` ; sans conséquence pour le code.
-- **Envoi de photos depuis le navigateur (lot 6b)** : le bucket n'a pas encore de règle CORS ; à ajouter avec les écrans web.
+- **Envoi de photos depuis le navigateur** : pas nécessaire au lot 6b (le web ne publie pas d'annonce) ; une règle CORS sur le bucket sera à ajouter le jour où le web publiera.
+- **Test mobile du lot 6b non fait** : `agent-device` n'est pas installé et Expo Go ne s'installe pas sur l'émulateur (voir lot 4). Parcours à faire sur téléphone (section « Tester le lot 6b »).
+- **URL signées dans le cache persisté** : les URL des photos expirent après 15 min ; hors ligne, les images déjà vues restent affichées grâce au cache d'`expo-image` ; en ligne, la liste est rechargée (60 s).
 - **Base locale (lot 5)** : le test de bout en bout a créé un super-admin de test (`+228 96 •• •• 47`, MFA enrôlée), une catégorie `SPICES` (désactivée) et un produit `GINGER` dans la base `dev` ; sans conséquence pour le code.
 - **Pas de compression HTTP** : le catalogue (5,2 Ko) est servi sans gzip. À activer au déploiement (proxy inverse ou `server.compression`), lot 11 ; l'`ETag` évite déjà de le retélécharger.
 
@@ -351,6 +376,6 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Moi, à ta demande : `git push` de `phase3/lot6-listings` et PR 6a vers `main`, fusionnée quand la CI est verte.
-2. Puis lot 6b (écrans mobile et web) : plan détaillé présenté avant tout code.
-3. Toi, toujours en attente : test de l'application mobile sur un téléphone Android (lot 4) et clics dans les écrans « Référentiels » de l'admin (lot 5).
+1. Moi, à ta demande : `git push` de `phase3/lot6b-listing-screens` et PR vers `main`, fusionnée quand la CI est verte.
+2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
+3. Puis lot 7 : demandes d'achat (plan présenté avant tout code).
