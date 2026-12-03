@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   userManageRoles: 'user:manage-roles',
   auditRead: 'audit:read',
   adminUserManage: 'admin-user:manage',
+  catalogManage: 'catalog:manage',
 } as const;
 
 export type NavItem = {
@@ -20,7 +21,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'users', href: '/users', permission: PERMISSIONS.userRead },
   { key: 'admins', href: '/admins', permission: PERMISSIONS.adminUserManage },
   { key: 'audit', href: '/audit', permission: PERMISSIONS.auditRead },
-  { key: 'catalog', href: '/catalog', permission: null },
+  { key: 'catalog', href: '/catalog', permission: PERMISSIONS.catalogManage },
   { key: 'listings', href: '/listings', permission: null },
   { key: 'orders', href: '/orders', permission: null },
   { key: 'reports', href: '/reports', permission: null },

@@ -2,12 +2,53 @@
 
 ## État actuel
 
-- **Phase** : 2 — Fondations
-- **Lot en cours** : 4 — Écrans de l'identité (mobile et web) → **code terminé, tests verts** ; reste le **test sur Android** (émulateur ou téléphone, non fait : voir Problèmes connus), puis la PR vers `main`
-- **Branche** : `phase2/lot4-identity-screens`, créée depuis `main` à jour (après fusion de la PR #4)
-- **Lot précédent** : 3 — Back-office → terminé et **fusionné via la PR #4** le 2026-12-03 (commit de fusion `4e2c9c3`). CI de la PR **verte** : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47094809028](https://github.com/devDav65/AgroConnect/actions/runs/47094809028). Branche `phase2/lot3-backoffice` supprimée en local et sur `origin`
-- **Lots antérieurs** : 1 (PR #1 et #2) et 2 (PR #3) fusionnés ; branches supprimées
+- **Phase** : 3 — MVP commercial
+- **Lot en cours** : 5 — Référentiels (module `catalog`) → **terminé, tests verts** (plan validé le 2026-12-03 : options A, A et endpoint unique, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md)) ; reste la PR vers `main`, à ta demande
+- **Branche** : `phase3/lot5-catalog`, créée depuis `main` à jour (après fusion de la PR #5)
+- **Lot précédent** : 4 — Écrans de l'identité → **fusionné via la PR #5** le 2026-12-03 (commit de fusion `0d8d9a9`). CI verte (Backend, JS, Security) — [run 47112896135](https://github.com/devDav65/AgroConnect/actions/runs/47112896135). **Test Android non fait** au moment de la fusion (voir Problèmes connus). Branche supprimée en local et sur `origin`
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3) et 3 (PR #4) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 5 — fait
+
+| Étape | Contenu                                                                                                                                                                | Commit    | Vérification                                                                            |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| 0     | Journal, ADR 0006 (régions seules, libellés `name_fr`/`name_ee`/`name_kbp`)                                                                                            | `27639d5` | —                                                                                       |
+| 1     | V8 (tables), V9 (5 régions, 8 unités, 7 catégories, 30 produits de §9), V10 (`catalog:manage` pour `SUPER_ADMIN` et `ADMIN`)                                           | `615633a` | `ddl-auto=validate`, matrice des permissions                                            |
+| 2     | Domaine (codes et facteurs immuables, désactivation, produit actif dans une catégorie active, verrouillage optimiste), lecture publique, service du back-office audité | `90cc17a` | tests unitaires du domaine                                                              |
+| 3     | `GET /api/v1/catalog` (public, `Cache-Control` 5 min, `ETag` → `304`), `/api/v1/admin/catalog/**`                                                                      | `acd213a` | 17 tests d'intégration (autorisations × 4 rôles internes + jeton utilisateur + anonyme) |
+| 4     | Client TypeScript régénéré                                                                                                                                             | `695c394` | `make gen-api` sans écart ensuite                                                       |
+| 5     | Back-office : onglets Catégories, Produits (filtre), Unités, Régions (lecture seule) ; création, modification, activation, désactivation                               | `05cd9b7` | 18 tests Vitest ; build de production                                                   |
+| 6     | Docs (api-conventions, data-model, security), journal                                                                                                                  | ce commit | —                                                                                       |
+
+**Vérification finale (2026-12-03)** :
+
+- `make test` : 232 tests backend ; shared 57, admin 18, web 28, mobile 23 ; `make lint` vert ; `make gen-api` sans écart ; gitleaks sans fuite sur la branche ; `pnpm audit --audit-level high` vert (4 modérées connues).
+- **Parcours HTTP réel** sur le backend `dev` (migrations V8 à V10 appliquées) et le build de production du back-office, avec une vraie session admin (mot de passe puis enrôlement TOTP) : catalogue public (5 régions, 8 unités, 7 catégories, 30 produits, 5,2 Ko), `ETag` puis `304`, nouvel `ETag` après un ajout ; création d'une catégorie et d'un produit, désactivation (catégorie retirée du catalogue public), code en double → `409 CATALOG_CODE_TAKEN` ; pages `/catalog`, `/catalog/products`, `/catalog/units`, `/catalog/regions` rendues avec les bons statuts, compteurs et traductions manquantes signalées ; entrée « Référentiels » du menu activée.
+- **Non testé dans un vrai navigateur** : les clics (boîtes de dialogue, actions serveur). À faire à la main (section ci-dessous).
+
+### Décisions du lot 5
+
+- **Régions et unités** ont pour clé leur code (comme `roles`) : les annonces porteront `region_code` et `unit_code`. Catégories et produits : UUID + code unique.
+- **Facteur vers le kg immuable** : le modifier fausserait les `quantity_base` déjà enregistrées ; on crée une autre unité. Il n'apparaît donc pas dans la requête de modification.
+- **Contrôleurs du back-office dans le module `admin`**, API publique du catalogue dans `catalog.admin` (`@NamedInterface`), comme pour `identity` au lot 3.
+- **`GET /api/v1/catalog` unique**, `ETag` calculé sur le corps (`ShallowEtagHeaderFilter`) : simple, et l'économie porte sur le réseau (la base est toujours lue, mais les tables sont petites).
+- **Codes d'erreur du catalogue traduits dans le back-office seulement** (namespace `Errors` de l'admin), et non dans `KNOWN_ERROR_CODES` de `packages/shared` comme prévu au plan : seuls les admins les rencontrent, et la liste partagée aurait imposé des traductions inutiles au mobile et au web.
+- **`sortOrder` obligatoire** (`Integer` + `@NotNull`) : Jackson 3 rejette un `int` absent avant la validation, ce qui donnait une erreur non détaillée.
+- **Ordre validation / autorisation** : comme au lot 3, `@PreAuthorize` s'applique après la lecture du corps ; un corps mal formé renvoie `400` même à un rôle non autorisé (les schémas sont publics dans l'OpenAPI, rien de sensible n'est exposé).
+
+### Tester le lot 5
+
+```bash
+make up && make backend                 # applique V8 à V10
+curl -i http://localhost:8080/api/v1/catalog                 # 200 + ETag + Cache-Control
+curl -i -H 'If-None-Match: "<ETag reçu>"' http://localhost:8080/api/v1/catalog   # 304
+make admin                              # http://localhost:3001 → Référentiels (SUPER_ADMIN ou ADMIN)
+# Créer une catégorie, y ajouter un produit, la désactiver (le produit disparaît du catalogue public),
+# tenter de réactiver le produit (refusé), créer une unité avec et sans équivalent en kg,
+# vérifier dans « Journal d'audit » les actions CATEGORY_*, PRODUCT_*, UNIT_*.
+# Avec un compte MODERATOR ou SUPPORT : l'entrée « Référentiels » n'apparaît pas.
+```
 
 ## Lot 4 — fait (sauf test Android)
 
@@ -205,6 +246,9 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Base locale (lot 5)** : le test de bout en bout a créé un super-admin de test (`+228 96 •• •• 47`, MFA enrôlée), une catégorie `SPICES` (désactivée) et un produit `GINGER` dans la base `dev` ; sans conséquence pour le code.
+- **Pas de compression HTTP** : le catalogue (5,2 Ko) est servi sans gzip. À activer au déploiement (proxy inverse ou `server.compression`), lot 11 ; l'`ETag` évite déjà de le retélécharger.
+
 - **Test Android du lot 4 non fait** : l'émulateur modeste est prêt, mais Expo Go n'est pas installable (téléchargement de l'APK de 224 Mo à environ 0,7 Mo/min). À faire sur un **téléphone Android réel** avec Expo Go du Play Store (exigence du lot), puis sur iPhone. Les corrections éventuelles iront dans des commits `fix(mobile)`.
 - **`pnpm audit`** : 2 nouvelles failles **modérées** dans `glob` ([GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)), apportées uniquement par Jest (`@testing-library/react-native` → `jest` → `jest-config` / `jest-runtime`) : outillage de test, absent de l'application. Sous le seuil « high ».
 - **Déduplication du rafraîchissement web** : comme pour l'admin, elle vit dans le processus Node ; avec plusieurs instances, la période de grâce (grâce au `deviceId` du navigateur) couvre les cas restants.
@@ -234,6 +278,6 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : tester l'application mobile sur un **téléphone Android** (Expo Go du Play Store) et sur iPhone, et le web dans un navigateur (section « Tester le lot 4 ») ; me signaler les problèmes.
-2. Moi, à ta demande : `git push` de la branche `phase2/lot4-identity-screens` et PR vers `main`, fusionnée quand la CI est verte.
-3. Lot 5 (phase 3) : référentiels — m'envoyer le prompt ; je présenterai le plan avant d'écrire du code.
+1. Toi : tester les écrans « Référentiels » dans un navigateur (section « Tester le lot 5 ») et, toujours en attente, l'application mobile sur un téléphone Android.
+2. Moi, à ta demande : `git push` de `phase3/lot5-catalog` et PR vers `main`, fusionnée quand la CI est verte.
+3. Lot 6 : annonces (stockage des photos, `marketplace`, recherche) — m'envoyer le prompt ou me dire de passer au lot 6 ; je présenterai le plan avant d'écrire du code.

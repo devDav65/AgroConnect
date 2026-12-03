@@ -164,6 +164,32 @@ Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`se
 | `LAST_SUPER_ADMIN`         | 409    | Le back-office garde au moins un `SUPER_ADMIN` actif                                |
 | `PHONE_ALREADY_USED`       | 409    | Numéro déjà utilisé (création d'un compte interne)                                  |
 
+### Référentiels (module catalog, lot 5)
+
+| Endpoint                                                                           | Accès            | Rôle                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/catalog`                                                              | public           | Régions, unités actives, catégories actives et leurs produits actifs, en une réponse. `Cache-Control: public, max-age=300` et `ETag` : renvoyer `If-None-Match` → `304` sans corps si rien n'a changé |
+| `GET` · `POST /api/v1/admin/catalog/categories`                                    | `catalog:manage` | Liste (actives et désactivées, avec `productCount`) ; création → `201`                                                                                                                                |
+| `PUT /api/v1/admin/catalog/categories/{id}`                                        | `catalog:manage` | Libellés et ordre ; `version` obligatoire                                                                                                                                                             |
+| `POST /api/v1/admin/catalog/categories/{id}/activation` · `/deactivation`          | `catalog:manage` | Idempotent ; désactiver retire aussi ses produits du catalogue public                                                                                                                                 |
+| `GET` · `POST /api/v1/admin/catalog/products`                                      | `catalog:manage` | Liste (filtre `categoryId`) ; création dans une catégorie active                                                                                                                                      |
+| `PUT /api/v1/admin/catalog/products/{id}` · `POST …/activation` · `…/deactivation` | `catalog:manage` | Catégorie, libellés, ordre ; activation seulement dans une catégorie active                                                                                                                           |
+| `GET` · `POST /api/v1/admin/catalog/units`                                         | `catalog:manage` | Création avec `kgFactor` facultatif (chaîne décimale, 3 décimales)                                                                                                                                    |
+| `PUT /api/v1/admin/catalog/units/{code}` · `POST …/activation` · `…/deactivation`  | `catalog:manage` | Libellés et ordre seulement : `kgFactor` est immuable                                                                                                                                                 |
+
+Règles : **codes immuables** (`^[A-Z][A-Z0-9_]*$`, 48 caractères, 32 pour une unité) ; **libellés** `{ "fr": "Maïs", "ee": null, "kbp": null }` : le client affiche la langue demandée si elle est renseignée, sinon le français ([ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md)) ; **`kgFactor`** : nombre de kg pour une unité (`"50.000"`), `null` si aucune conversion n'est fiable (pas de `quantity_base`) ; on **désactive** au lieu de supprimer ; listes du back-office **non paginées** (référentiels courts). Régions en lecture seule ; pas encore de préfectures ni de localités.
+
+### Codes d'erreur du module catalog
+
+| Code                 | Statut | Signification pour le client                        |
+| -------------------- | ------ | --------------------------------------------------- |
+| `CATEGORY_NOT_FOUND` | 404    | Catégorie inconnue                                  |
+| `PRODUCT_NOT_FOUND`  | 404    | Produit inconnu                                     |
+| `UNIT_NOT_FOUND`     | 404    | Unité inconnue                                      |
+| `CATALOG_CODE_TAKEN` | 409    | Code déjà utilisé dans ce référentiel               |
+| `CATEGORY_INACTIVE`  | 409    | Produit actif demandé dans une catégorie désactivée |
+| `CONFLICT`           | 409    | `version` périmée : recharger puis recommencer      |
+
 ### Limitation de débit
 
 Dépassement → `429 TOO_MANY_REQUESTS` avec la propriété `retryAfterSeconds` et l'en-tête standard `Retry-After` (secondes). Valeurs : [`security.md`](security.md#limites-de-débit-de-lauthentification-lot-2).

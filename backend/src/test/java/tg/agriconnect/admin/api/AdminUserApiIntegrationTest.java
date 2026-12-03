@@ -105,9 +105,19 @@ class AdminUserApiIntegrationTest {
 
     // --- Liste et recherche -----------------------------------------------------------------
 
+    private static String randomLetters(int length) {
+        StringBuilder letters = new StringBuilder();
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        for (int i = 0; i < length; i++) {
+            letters.append((char) ('a' + random.nextInt(26)));
+        }
+        return letters.toString();
+    }
+
     @Test
     void listMasksPhonesFiltersAndExcludesInternalAccounts() {
-        String marker = "Zorrovski" + UUID.randomUUID().toString().substring(0, 6);
+        // Lettres seulement : des chiffres dans q sont aussi cherchés dans les numéros (faux positifs).
+        String marker = "Zorrovski" + randomLetters(6);
         User producer = api.newUser(marker + " Kossi", RoleCode.PRODUCER);
         User buyer = api.newUser(marker + " Ama", RoleCode.BUYER);
         api.newInternal(RoleCode.SUPPORT);

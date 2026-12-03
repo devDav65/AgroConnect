@@ -125,13 +125,19 @@ class BackOfficePersistenceIntegrationTest {
                         "user:suspend",
                         "user:manage-roles",
                         "audit:read",
-                        "admin-user:manage");
+                        "admin-user:manage",
+                        "catalog:manage");
         assertThat(permissions.get(RoleCode.ADMIN))
                 .containsExactlyInAnyOrder(
-                        "dashboard:read", "user:read", "user:suspend", "user:manage-roles", "audit:read");
+                        "dashboard:read",
+                        "user:read",
+                        "user:suspend",
+                        "user:manage-roles",
+                        "audit:read",
+                        "catalog:manage");
         assertThat(permissions.get(RoleCode.MODERATOR))
                 .containsExactlyInAnyOrder("dashboard:read", "user:read", "user:suspend");
         assertThat(permissions.get(RoleCode.SUPPORT)).containsExactlyInAnyOrder("dashboard:read", "user:read");
-        assertThat(permissions.get(RoleCode.PRODUCER)).doesNotContain("user:read", "dashboard:read");
+        assertThat(permissions.get(RoleCode.PRODUCER)).doesNotContain("user:read", "dashboard:read", "catalog:manage");
     }
 }
