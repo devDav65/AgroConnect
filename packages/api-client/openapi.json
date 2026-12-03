@@ -10,6 +10,9 @@
     "url" : "http://localhost"
   } ],
   "tags" : [ {
+    "description" : "Comptes internes (SUPER_ADMIN uniquement)",
+    "name" : "Back-office — administrateurs"
+  }, {
     "description" : "Inscription, OTP, connexion, jetons et déconnexion",
     "name" : "Authentification"
   }, {
@@ -23,6 +26,314 @@
     "name" : "Back-office — authentification"
   } ],
   "paths" : {
+    "/api/v1/admin/admins" : {
+      "get" : {
+        "description" : "Numéros partiellement masqués.",
+        "operationId" : "search",
+        "parameters" : [ {
+          "description" : "Nom (contient) ou chiffres du numéro",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseUserSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lister les comptes internes",
+        "tags" : [ "Back-office — administrateurs" ]
+      },
+      "post" : {
+        "description" : "Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAdminRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CreatedAdmin"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Créer un compte interne",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}" : {
+      "get" : {
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Fiche d'un compte interne",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/deactivation" : {
+      "post" : {
+        "description" : "Motif obligatoire ; sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.",
+        "operationId" : "deactivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Désactiver un compte interne",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/mfa-reset" : {
+      "post" : {
+        "description" : "Application d'authentification perdue : secret et codes de secours supprimés, sessions révoquées. Nouvel enrôlement à la prochaine connexion.",
+        "operationId" : "resetMfa",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Réinitialiser la MFA",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/reactivation" : {
+      "post" : {
+        "description" : "Motif obligatoire.",
+        "operationId" : "reactivate_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Réactiver un compte interne",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
+    "/api/v1/admin/admins/{adminId}/role" : {
+      "put" : {
+        "description" : "Sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.",
+        "operationId" : "changeRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "adminId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminRoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Changer le rôle interne",
+        "tags" : [ "Back-office — administrateurs" ]
+      }
+    },
     "/api/v1/admin/auth/login" : {
       "post" : {
         "description" : "Renvoie l'étape suivante (CHANGE_PASSWORD, ENROLL_MFA ou VERIFY_MFA) et un défi valable 5 min. Aucun jeton de session avant la MFA.",
@@ -221,7 +532,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.",
-        "operationId" : "search",
+        "operationId" : "search_1",
         "parameters" : [ {
           "description" : "Nom (contient) ou chiffres du numéro",
           "in" : "query",
@@ -867,6 +1178,18 @@
         },
         "required" : [ "refreshToken" ]
       },
+      "AdminRoleRequest" : {
+        "type" : "object",
+        "description" : "Nouveau rôle interne",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "description" : "SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        },
+        "required" : [ "role" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
@@ -884,6 +1207,41 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "CreateAdminRequest" : {
+        "type" : "object",
+        "description" : "Nouveau compte interne : un mot de passe temporaire est généré par le serveur",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "example" : "Afi Mensah",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          },
+          "role" : {
+            "type" : "string",
+            "description" : "SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        },
+        "required" : [ "displayName", "phone", "role" ]
+      },
+      "CreatedAdmin" : {
+        "type" : "object",
+        "properties" : {
+          "admin" : {
+            "$ref" : "#/components/schemas/UserDetail"
+          },
+          "temporaryPassword" : {
+            "type" : "string"
+          }
+        }
       },
       "LoginRequest" : {
         "type" : "object",

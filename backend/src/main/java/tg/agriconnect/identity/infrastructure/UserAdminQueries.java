@@ -144,6 +144,19 @@ public class UserAdminQueries {
         return counts;
     }
 
+    /**
+     * Identifiants des SUPER_ADMIN actifs, verrouillés jusqu'à la fin de la transaction : deux
+     * rétrogradations ou désactivations simultanées ne peuvent pas retirer le dernier.
+     */
+    public List<UUID> lockActiveSuperAdmins() {
+        return jdbc.sql("""
+                        SELECT u.id FROM users u
+                        JOIN user_roles r ON r.user_id = u.id AND r.role_code = 'SUPER_ADMIN'
+                        WHERE u.account_status = 'ACTIVE'
+                        ORDER BY u.id
+                        FOR UPDATE OF u""").query(UUID.class).list();
+    }
+
     private static List<String> internalRoleNames() {
         return Arrays.stream(RoleCode.values())
                 .filter(RoleCode::isInternal)

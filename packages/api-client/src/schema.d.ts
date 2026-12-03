@@ -4,6 +4,127 @@
  */
 
 export interface paths {
+  '/api/v1/admin/admins': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lister les comptes internes
+     * @description Numéros partiellement masqués.
+     */
+    get: operations['search'];
+    put?: never;
+    /**
+     * Créer un compte interne
+     * @description Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.
+     */
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fiche d'un compte interne */
+    get: operations['get_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/deactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Désactiver un compte interne
+     * @description Motif obligatoire ; sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.
+     */
+    post: operations['deactivate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/mfa-reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réinitialiser la MFA
+     * @description Application d'authentification perdue : secret et codes de secours supprimés, sessions révoquées. Nouvel enrôlement à la prochaine connexion.
+     */
+    post: operations['resetMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/reactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réactiver un compte interne
+     * @description Motif obligatoire.
+     */
+    post: operations['reactivate_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/admins/{adminId}/role': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Changer le rôle interne
+     * @description Sessions révoquées. Ni soi-même, ni le dernier SUPER_ADMIN actif.
+     */
+    put: operations['changeRole'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/auth/login': {
     parameters: {
       query?: never;
@@ -152,7 +273,7 @@ export interface paths {
      * Rechercher des utilisateurs
      * @description Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.
      */
-    get: operations['search'];
+    get: operations['search_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -469,11 +590,57 @@ export interface components {
     AdminRefreshRequest: {
       refreshToken: string;
     };
+    /** @description Nouveau rôle interne */
+    AdminRoleRequest: {
+      /**
+       * @description SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT
+       * @enum {string}
+       */
+      role:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
     /** @description Changement de mot de passe (les autres sessions sont révoquées) */
     ChangePasswordRequest: {
       currentPassword: string;
       /** @description 8 à 128 caractères, pas un mot de passe courant */
       newPassword: string;
+    };
+    /** @description Nouveau compte interne : un mot de passe temporaire est généré par le serveur */
+    CreateAdminRequest: {
+      /** @example Afi Mensah */
+      displayName: string;
+      /** @example +22890123456 */
+      phone: string;
+      /**
+       * @description SUPER_ADMIN, ADMIN, MODERATOR ou SUPPORT
+       * @enum {string}
+       */
+      role:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
+    CreatedAdmin: {
+      admin?: components['schemas']['UserDetail'];
+      temporaryPassword?: string;
     };
     /** @description Connexion par numéro et mot de passe */
     LoginRequest: {
@@ -735,6 +902,197 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  search: {
+    parameters: {
+      query?: {
+        /** @description Nom (contient) ou chiffres du numéro */
+        q?: string;
+        role?:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+        status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseUserSummary'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAdminRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CreatedAdmin'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  deactivate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  resetMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  reactivate_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  changeRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        adminId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminRoleRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
   login_1: {
     parameters: {
       query?: never;
@@ -897,7 +1255,7 @@ export interface operations {
       };
     };
   };
-  search: {
+  search_1: {
     parameters: {
       query?: {
         /** @description Nom (contient) ou chiffres du numéro */
