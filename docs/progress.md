@@ -3,11 +3,15 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 5 — Référentiels (module `catalog`) → **terminé, tests verts** (plan validé le 2026-12-03 : options A, A et endpoint unique, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md)) ; reste la PR vers `main`, à ta demande
-- **Branche** : `phase3/lot5-catalog`, créée depuis `main` à jour (après fusion de la PR #5)
-- **Lot précédent** : 4 — Écrans de l'identité → **fusionné via la PR #5** le 2026-12-03 (commit de fusion `0d8d9a9`). CI verte (Backend, JS, Security) — [run 47112896135](https://github.com/devDav65/AgroConnect/actions/runs/47112896135). **Test Android non fait** au moment de la fusion (voir Problèmes connus). Branche supprimée en local et sur `origin`
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3) et 3 (PR #4) fusionnés ; branches supprimées
+- **Lot en cours** : 6 — Annonces, photos et recherche → **plan validé le 2026-12-03**, découpé en **6a (backend)** puis **6b (clients)** ; options de l'[ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md). 6a en cours
+- **Branche** : `phase3/lot6-listings`, créée depuis `main` à jour (après fusion de la PR #6)
+- **Lot précédent** : 5 — Référentiels → **fusionné via la PR #6** le 2026-12-03 (commit de fusion `0096068`). CI verte (Backend, JS, Security) — [run 47183851496](https://github.com/devDav65/AgroConnect/actions/runs/47183851496), après correction de deux tests dépendants de l'ordre d'exécution (`0dacc70`, `dd29976`). Branche supprimée
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4) et 4 (PR #5) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 6a — plan (backend)
+
+1. Docs : journal, ADR 0007. 2. `Idempotency-Key` (Redis, 24 h). 3. `storage` : URL pré-signée, confirmation avec type réel et réencodage (EXIF supprimé), lecture signée, purge. 4. `marketplace` : annonces, historique des statuts, expiration, propriété, limitation de débit. 5. Recherche publique (`unaccent`, `pg_trgm`, filtres, distance arrondie). 6. Client régénéré, codes d'erreur, docs, PR 6a.
 
 ## Lot 5 — fait
 
