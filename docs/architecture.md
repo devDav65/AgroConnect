@@ -163,7 +163,16 @@ La CI échoue si `openapi.json` ou `schema.d.ts` ne sont pas à jour.
 
 Brouillons et file d'envoi (outbox) dans `expo-sqlite`. Chaque élément porte un UUID généré par le client et un en-tête `Idempotency-Key`. Une commande, une réservation de stock ou un paiement n'est jamais confirmé localement : seulement après la réponse du serveur.
 
-Côté serveur (lot 6a) : `IdempotencyFilter` (module `common`), placé après Spring Security, mémorise dans Redis pendant 24 h la réponse d'un `POST` réussi par utilisateur et par clé, et la rejoue. Les modules déclarent leurs endpoints idempotents par un bean `IdempotentEndpoint`. Écrans mobiles (brouillons, outbox) : lot 6b.
+Côté serveur (lot 6a) : `IdempotencyFilter` (module `common`), placé après Spring Security, mémorise dans Redis pendant 24 h la réponse d'un `POST` réussi par utilisateur et par clé, et la rejoue. Les modules déclarent leurs endpoints idempotents par un bean `IdempotentEndpoint`.
+
+Côté mobile (lot 6b, [ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)) :
+
+- **Cache de lecture** : TanStack Query persisté dans `expo-sqlite/kv-store` (7 jours ; profil, catalogue, recherches, mes annonces). Une recherche « près de moi » n'est jamais écrite sur le disque. Le cache est vidé à la déconnexion.
+- **Brouillons** : table `listing_drafts` d'`agriconnect.db` (`src/lib/drafts/`), un document JSON par brouillon, rattaché au compte (`owner_id`). Enregistré à chaque étape de l'assistant. Photos copiées dans `documents/drafts/<id>/` après réduction (1280 px, JPEG 0,7, sans EXIF).
+- **Statuts locaux** : `draft` (en saisie) → `queued` (prête, en attente) → supprimée une fois créée sur le serveur ; `needsFix` si le serveur la refuse (erreur métier).
+- **Outbox** (`src/lib/outbox/`) : logique pure `sync.ts` (dépendances injectées, testée), câblage réel `outbox.ts`. Un seul envoi à la fois, file la plus ancienne d'abord. Par photo : URL pré-signée, `PUT` du fichier (nouvelle URL si `403`), confirmation ; la progression est enregistrée, un envoi interrompu reprend à la photo suivante. Puis `POST /api/v1/listings` avec l'UUID du brouillon et sa clé d'idempotence stable. Erreur réseau, `429`, `5xx` ou session à renouveler : l'annonce reste en file. `LISTING_ALREADY_EXISTS` : déjà créée, considérée comme envoyée.
+- **Déclencheurs** : ouverture de l'espace connecté, retour du réseau, retour au premier plan, bouton « Envoyer maintenant ».
+- **Actions en ligne seulement** sur une annonce publiée : pause, reprise, clôture, suppression, modification de la quantité et du prix (`PUT` avec `version`).
 
 ### Photos (lot 6)
 
@@ -177,6 +186,8 @@ Port `ObjectStorage` (implémentation S3, AWS SDK v2 avec le client HTTP du JDK)
 ### Recherche d'annonces (lot 6)
 
 Requête SQL paramétrée (`ListingSearchQuery`) : PostGIS (`ST_DWithin`, `ST_Distance`) et `pg_trgm` ne s'expriment pas en JPQL. Fragments SQL fixes, valeurs uniquement en paramètres, tri par liste blanche. C'est une **requête de lecture** qui joint les tables du catalogue (noms des produits et catégories) et le statut du compte du vendeur : exception assumée à la règle « pas d'accès aux données d'un autre module », limitée à la lecture SQL ; les écritures passent par les API publiques (`CatalogLookup`, `PublicProfiles`, `MediaAttachments`). Les annonces trouvées sont ensuite chargées et présentées par le service (une requête par source, pas de N+1).
+
+Web (lot 6b) : `/annonces` et `/annonces/[id]`, rendues côté serveur, filtres dans l'URL (formulaire `GET`, sans JavaScript ; valeurs invalides ignorées par `listing-search.ts`). Catalogue mis en cache 5 min côté serveur. Libellés du catalogue partagés avec le mobile (`catalogLabels` dans `@agriconnect/shared`).
 
 Tâches planifiées (`@EnableScheduling`, module `common`) : purge des envois de photos abandonnés (toutes les heures), expiration des annonces (toutes les 15 min). Idempotentes, elles peuvent tourner sur plusieurs instances.
 

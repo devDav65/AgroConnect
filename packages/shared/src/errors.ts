@@ -16,7 +16,7 @@ export type Problem = {
 /** Codes produits côté client (pas par le backend). */
 export const CLIENT_ERROR_CODES = ['NETWORK', 'OFFLINE', 'SESSION_EXPIRED', 'UNKNOWN'] as const;
 
-/** Codes que les écrans de l'identité doivent savoir expliquer (chacun a une traduction). */
+/** Codes que les écrans doivent savoir expliquer (chacun a une traduction, mobile et web). */
 export const KNOWN_ERROR_CODES = [
   // identity
   'OTP_INVALID',
@@ -38,7 +38,29 @@ export const KNOWN_ERROR_CODES = [
   'CURRENT_PASSWORD_INVALID',
   'SESSION_NOT_FOUND',
   'USER_NOT_FOUND',
+  // storage (photos)
+  'MEDIA_NOT_FOUND',
+  'MEDIA_TYPE_NOT_ALLOWED',
+  'MEDIA_TOO_LARGE',
+  'MEDIA_INVALID_IMAGE',
+  'MEDIA_NOT_UPLOADED',
+  'MEDIA_NOT_READY',
+  // marketplace (annonces)
+  'LISTING_NOT_FOUND',
+  'LISTING_NOT_OWNED',
+  'LISTING_ALREADY_EXISTS',
+  'LISTING_STATUS_CONFLICT',
+  'LISTING_EXPIRED',
+  'LISTING_PRODUCT_INVALID',
+  'LISTING_UNIT_INVALID',
+  'LISTING_REGION_INVALID',
+  'LISTING_AVAILABILITY_INVALID',
+  'LISTING_PHOTOS_INVALID',
+  'LISTING_PHOTO_IN_USE',
+  'IDEMPOTENCY_KEY_REUSED',
+  'IDEMPOTENCY_REQUEST_IN_PROGRESS',
   // common
+  'CONFLICT',
   'VALIDATION_FAILED',
   'MALFORMED_REQUEST',
   'UNAUTHENTICATED',

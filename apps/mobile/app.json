@@ -31,7 +31,24 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-image",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AgriConnect utilise vos photos pour illustrer vos annonces.",
+          "cameraPermission": "AgriConnect utilise l'appareil photo pour photographier vos récoltes.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AgriConnect utilise votre position, si vous le demandez, pour situer vos annonces ou trouver des produits près de vous."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

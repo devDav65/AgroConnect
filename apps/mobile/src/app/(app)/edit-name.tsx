@@ -33,7 +33,7 @@ export default function EditNameScreen() {
       return;
     }
     queryClient.setQueryData(meQueryKey, result.data);
-    router.dismissTo({ pathname: '/', params: { saved: 'name' } });
+    router.dismissTo({ pathname: '/account', params: { saved: 'name' } });
   });
 
   return (

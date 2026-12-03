@@ -148,6 +148,8 @@ Lot 6 (photos des annonces, [ADR 0007](adr/0007-photos-lecture-publique-et-local
 - À la confirmation : type réel par les octets de signature (JPEG, PNG), 8 Mo au plus, dimensions lues **avant** décodage (12 000 px par côté et 50 Mpx au plus, contre les bombes de décompression), orientation EXIF appliquée, puis **réencodage** en JPEG sans aucune métadonnée (affichage 1280 px, miniature 320 px). L'EXIF et le GPS disparaissent donc quel que soit le client ; l'original est supprimé. Fichier refusé : effacé.
 - Bucket privé ; lecture par URL signée de 15 min. Envois non confirmés purgés après 24 h.
 - `S3_PUBLIC_ENDPOINT` / `S3_BIND` : exposer le stockage de dev au Wi-Fi pour un téléphone (dev uniquement ; sans signature, tout accès reste refusé).
+- Mobile (lot 6b) : la photo est réduite et **réencodée sur le téléphone** avant l'envoi (`expo-image-manipulator`, JPEG 0,7), ce qui retire l'EXIF et le GPS ; le serveur réencode de toute façon.
+- Web (lot 6b) : la CSP autorise en `img-src` la seule origine du stockage (`S3_PUBLIC_ENDPOINT`, sinon `S3_ENDPOINT`), validée (`http`/`https`, origine seule).
 - Documents de vérification d'identité (bucket séparé) : lot 10. ⏳
 
 Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalides sont refusés (403). ✅
@@ -194,6 +196,9 @@ Collecte minimale. Consentement explicite et traçable (table `consents`) pour t
 - Jetons et `deviceId` dans `expo-secure-store` (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), jamais dans AsyncStorage (non installé). ✅ lot 4
 - Un seul rafraîchissement à la fois (`src/auth/token-manager.ts`) : les 401 simultanés attendent la même promesse ; la nouvelle paire est enregistrée avant toute requête rejouée. Refresh refusé → jetons effacés et retour à la connexion avec un message ; échec réseau → jetons conservés (période de grâce de l'ADR 0004). ✅ lot 4
 - Données des parcours (mot de passe, code) en mémoire uniquement, effacées à la fin ou à l'abandon. ✅ lot 4
+- Position (lot 6b) : permission demandée seulement au toucher (« Près de moi », « Ajouter ma position ») ; la position d'une recherche n'est ni persistée ni envoyée avec plus de 3 décimales. Le point exact d'une annonce n'est visible que du vendeur. ✅
+- Brouillons (lot 6b) : SQLite et dossier `documents` de l'application (bac à sable), rattachés au compte ; un autre compte connecté sur le même téléphone ne les voit pas. Aucune donnée sensible (pas de jeton ni de mot de passe). ✅
+- Aucune action engageante n'est confirmée localement : une annonce en file reste « en attente d'envoi » jusqu'à la réponse du serveur. ✅
 - Aucun secret embarqué dans l'application : seules des variables `EXPO_PUBLIC_*` non sensibles.
 - HTTP en clair autorisé **uniquement** en développement (Expo Go, réseau local). Les builds de test et de production utilisent HTTPS (lot 11).
 

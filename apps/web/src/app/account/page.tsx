@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { ErrorState } from '@/components/states';
 import { Card, CardTitle } from '@/components/ui/card';
 import { getMe } from '@/lib/account';
-import { ProblemText } from './problem-text';
+import { ProblemText } from '@/components/problem-text';
 import { EditNameForm } from './edit-name-form';
 
 export async function generateMetadata(): Promise<Metadata> {

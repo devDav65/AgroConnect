@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { EmptyState, ErrorState } from '@/components/states';
 import { Card } from '@/components/ui/card';
 import { getSessions } from '@/lib/account';
-import { ProblemText } from '../problem-text';
+import { ProblemText } from '@/components/problem-text';
 import { RevokeSessionButton } from './revoke-session-button';
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -11,6 +11,7 @@ import {
   validDeviceId,
   type TokenPair,
 } from '@/lib/session-cookies';
+import { storageOrigin } from '@/lib/storage-origin';
 
 /** Pages réservées aux sessions ouvertes. */
 const ACCOUNT_PATHS = ['/account'];
@@ -35,6 +36,8 @@ function matches(pathname: string, paths: string[]): boolean {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
+const STORAGE_ORIGIN = storageOrigin();
+
 function contentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === 'development';
   // style-src 'unsafe-inline' : certains composants (Base UI) posent des attributs style,
@@ -43,7 +46,8 @@ function contentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // Photos des annonces : URL signées servies par le stockage.
+    `img-src 'self' data:${STORAGE_ORIGIN ? ` ${STORAGE_ORIGIN}` : ''}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
