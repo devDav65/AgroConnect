@@ -302,6 +302,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Admin connecté
+     * @description Accessible à tout jeton admin.
+     */
+    get: operations['me_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -619,6 +639,14 @@ export interface components {
       challengeToken?: string;
       /** @enum {string} */
       nextStep?: 'CHANGE_PASSWORD' | 'ENROLL_MFA' | 'VERIFY_MFA';
+    };
+    /** @description Admin connecté, ses rôles internes et ses permissions (ressource:action) */
+    AdminMe: {
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      permissions?: string[];
+      roles?: string[];
     };
     /** @description Remplacement du mot de passe temporaire */
     AdminPasswordRequest: {
@@ -1412,6 +1440,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['DashboardStats'];
+        };
+      };
+    };
+  };
+  me_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminMe'];
         };
       };
     };

@@ -668,6 +668,29 @@
         "tags" : [ "Back-office — tableau de bord" ]
       }
     },
+    "/api/v1/admin/me" : {
+      "get" : {
+        "description" : "Accessible à tout jeton admin.",
+        "operationId" : "me_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Admin connecté",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.",
@@ -1284,6 +1307,31 @@
           "nextStep" : {
             "type" : "string",
             "enum" : [ "CHANGE_PASSWORD", "ENROLL_MFA", "VERIFY_MFA" ]
+          }
+        }
+      },
+      "AdminMe" : {
+        "type" : "object",
+        "description" : "Admin connecté, ses rôles internes et ses permissions (ressource:action)",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

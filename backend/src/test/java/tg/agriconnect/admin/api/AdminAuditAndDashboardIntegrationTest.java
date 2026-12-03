@@ -138,6 +138,21 @@ class AdminAuditAndDashboardIntegrationTest {
         assertProblem(api.get(STATS, null), 401, "UNAUTHENTICATED");
     }
 
+    @Test
+    void meReturnsTheAdminRolesAndPermissions() {
+        User moderator = api.newInternal(RoleCode.MODERATOR);
+
+        JsonNode me = api.body(api.get("/api/v1/admin/me", api.adminToken(moderator)));
+
+        assertThat(me.get("displayName").asString()).isEqualTo(moderator.getDisplayName());
+        assertThat(me.get("roles").values()).extracting(JsonNode::asString).containsExactly("MODERATOR");
+        assertThat(me.get("permissions").values())
+                .extracting(JsonNode::asString)
+                .containsExactly("dashboard:read", "user:read", "user:suspend");
+        assertProblem(
+                api.get("/api/v1/admin/me", api.userToken(api.newUser("Ama", RoleCode.BUYER))), 403, "ACCESS_DENIED");
+    }
+
     private static long count(JsonNode stats, String list, String key, String value) {
         for (JsonNode node : stats.get(list).values()) {
             if (node.get(key).asString().equals(value)) {
