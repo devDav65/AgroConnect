@@ -4,7 +4,7 @@
 
 - **Phase** : 2 — Fondations
 - **Lot en cours** : 2 — Identité (backend seul) → **terminé côté code** (2026-12-03), en attente de ta validation, puis PR `phase2/lot2-identity` → `main` (fusion quand la CI est verte)
-- **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2), non poussée
+- **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2), poussée sur `origin` le 2026-12-03 ; PR vers `main` à ouvrir (`gh` absent de la machine de dev)
 - **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → terminé et fusionné (PR #1 et #2)
 - **Prochain lot** : 3 — Back-office : authentification admin séparée avec MFA TOTP, gestion des utilisateurs et des rôles (à confirmer)
 
