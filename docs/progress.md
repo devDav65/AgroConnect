@@ -3,10 +3,55 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 3 — Back-office → **terminé côté code** (2026-12-03), en attente de ta validation, puis PR `phase2/lot3-backoffice` → `main` (fusion quand la CI est verte)
-- **Branche** : `phase2/lot3-backoffice`, créée depuis `main` à jour (après fusion de la PR #3)
-- **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (CI de la PR **verte**, vérifiée par `gh pr checks 3` le 2026-12-03 : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47068346349](https://github.com/devDav65/AgroConnect/actions/runs/47068346349)). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
+- **Lot en cours** : 4 — Écrans de l'identité (mobile et web) → **code terminé, tests verts** ; reste le **test sur Android** (émulateur ou téléphone, non fait : voir Problèmes connus), puis la PR vers `main`
+- **Branche** : `phase2/lot4-identity-screens`, créée depuis `main` à jour (après fusion de la PR #4)
+- **Lot précédent** : 3 — Back-office → terminé et **fusionné via la PR #4** le 2026-12-03 (commit de fusion `4e2c9c3`). CI de la PR **verte** : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47094809028](https://github.com/devDav65/AgroConnect/actions/runs/47094809028). Branche `phase2/lot3-backoffice` supprimée en local et sur `origin`
+- **Lots antérieurs** : 1 (PR #1 et #2) et 2 (PR #3) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 4 — fait (sauf test Android)
+
+| Étape | Contenu                                                                                                                                                      | Commit    | Vérification                           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | -------------------------------------- |
+| 0     | AVD `AgriConnect_Modest` (2 Go, 720×1280, 320 dpi, 2 cœurs, réseau EDGE), hors dépôt                                                                         | —         | démarre                                |
+| 1     | `packages/shared` : schémas zod de l'identité (messages = clés i18n), `toProblem`, `errorMessageKey`, `KNOWN_ERROR_CODES`                                    | `5f0f37d` | 57 tests Vitest                        |
+| 2     | Design system provisoire vert/terre, mobile (`src/theme/tokens.ts`) et web (`--brand-*` dans `globals.css`, `src/app/fonts.ts`) ; doc dans `architecture.md` | `e6a22b7` | contrastes AA vérifiés                 |
+| 3     | Mobile : `token-manager` (un seul refresh, enregistrement avant rejeu, refus → déconnexion, réseau → jetons gardés), `deviceId`, SecureStore                 | `ec9dea5` | 13 tests jest-expo                     |
+| 4     | Mobile : langue, accueil, rôles, inscription, OTP, connexion, mot de passe oublié, profil, mot de passe, sessions, déconnexion, bannière hors ligne          | `e766a56` | 23 tests (dont messages par code)      |
+| 5     | Web : BFF (`proxy.ts` à nonce, cookies `__Host-`, `deviceId` navigateur, contrôle d'`Origin`, handlers JSON)                                                 | `b267b94` | 17 tests Vitest                        |
+| 6     | Web : `/login`, `/register`, `/forgot-password`, `/account`, `/account/password`, `/account/sessions`, déconnexion, en-tête avec langue, bannière hors ligne | `38e1cce` | 28 tests (jsdom) ; build de production |
+| 7     | Docs (architecture, security), journal                                                                                                                       | ce commit | —                                      |
+
+**Vérification finale (2026-12-03)** :
+
+- `make test` : 210 tests backend ; shared 57, admin 10, web 28, mobile 23 ; `make lint` vert ; `make gen-api` sans écart (aucun changement d'API) ;
+- gitleaks (Docker) : aucune fuite dans les commits de la branche ; `pnpm audit --audit-level high` vert (4 modérées, voir Problèmes connus) ;
+- **Web, parcours HTTP réel** sur le build de production et le backend `dev` (access token de 60 s) : CSP à nonce et HSTS ; `Origin` absente ou étrangère → 403 `ORIGIN_REJECTED` ; OTP puis renvoi trop tôt (`retryAfterSeconds`) ; code faux (`remainingAttempts`) ; inscription → cookies httpOnly/Secure/SameSite=Strict ; `/account` et `/account/sessions` rendus ; `/login` connecté → `/account` ; sans cookie → `/login?next=…` ; rafraîchissement par le proxy après expiration ; **3 pages simultanées avec un jeton expiré → un seul refresh** (aucune réutilisation détectée) ; ancien refresh token rejoué → session révoquée, `/login?expired=1` avec message ; connexion, modification du nom, fermeture d'une autre session, mauvais mot de passe actuel, mot de passe trop courant (`reason`), déconnexion.
+- **Bug trouvé et corrigé** pendant ce test : la déconnexion n'effaçait pas les cookies `__Host-` (suppression sans `Secure` ignorée par les navigateurs) → `clearedSessionCookies()`, testé.
+- **Non fait** : test Android (voir Problèmes connus), clics dans un vrai navigateur (Playwright non installé), TalkBack et police agrandie.
+
+### Décisions du lot 4
+
+- **OTP en dernière étape** : l'API ne vérifie le code qu'avec `/register` ou `/password-reset`. Inscription : rôles → informations → code ; mot de passe oublié : numéro → nouveau mot de passe → code. Aucun endpoint n'expose l'OTP (en dev : logs du backend, ligne `[SMS console]`).
+- **Mobile** : refresh préventif si l'access token est expiré d'après `accessTokenExpiresAt` ; échec réseau pendant le refresh → pas de déconnexion. Tests avec **jest-expo + `@testing-library/react-native`** (standard Expo). Langue choisie gardée dans SecureStore (pas d'AsyncStorage).
+- **Web** : `cacheComponents` et `partialPrefetching` **désactivés** dans `apps/web` (incompatibles avec la CSP à nonce, comme dans l'admin) : modifie une décision du lot 1. Lectures en server components, écritures par `fetch` vers les route handlers ; pas de TanStack Query. Données des assistants en mémoire uniquement.
+- **`deviceId` du navigateur** (cookie `__Host-ac_device`) : la période de grâce de l'ADR 0004 profite aussi au web.
+- **Langues** : éwé et kabiyè affichés désactivés (« bientôt disponible »), aucune traduction inventée.
+- **Dépendances** (versions vérifiées le 2026-12-03) : mobile `expo-secure-store` 58.0.3, `expo-crypto` 58.0.9, `expo-device` 58.0.5, `zustand` 5.1.0, `react-hook-form` 7.92.0, `@hookform/resolvers` 7.0.10, `jest-expo` 58.0.16, `jest` 30.5.2, `@testing-library/react-native` 14.1.0 ; web `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2, `jsdom` 31.0.1.
+
+### Tester le lot 4
+
+```bash
+make up && make backend                 # OTP lisible dans les logs : ligne « [SMS console] »
+make web                                # http://localhost:3000 → Créer un compte
+make mobile                             # Expo Go (Play Store sur Android, App Store sur iPhone), même Wi-Fi
+# Mobile : langue → Créer un compte → activités → informations → code (logs du backend) → profil
+#          → Appareils connectés → Se déconnecter → Mot de passe oublié → connexion.
+# Hors ligne : mode avion → bannière grise, boutons d'envoi désactivés.
+# Rafraîchissement : lancer le backend avec APP_AUTH_ACCESS_TOKEN_TTL=60s, attendre 1 min, ouvrir « Appareils connectés ».
+# Web : mêmes parcours ; vérifier dans les outils du navigateur que les cookies __Host-ac_* sont HttpOnly.
+pnpm --filter @agriconnect/mobile test && pnpm --filter @agriconnect/web test
+```
 
 ## Lot 3 — fait
 
@@ -33,7 +78,7 @@ Choix validés : e-mail et région **reportés** (pas de colonne : filtre et sta
 - `make test` : 210 tests backend (Testcontainers) et tests JS verts (shared 3 fichiers, admin 2 fichiers / 10 tests) ;
 - `make lint` vert ; `make gen-api` sans écart ;
 - gitleaks sans fuite sur tout l'historique ; `pnpm audit --audit-level high` vert (2 modérées connues, `minimatch`) ;
-- **Trivy non lancé localement** : le téléchargement de sa base a échoué deux fois (réseau). La CI le lancera sur la PR.
+- **Trivy non lancé localement** (téléchargement de sa base en échec, réseau) ; **vert dans la CI de la PR #4**.
 - **Parcours de bout en bout au niveau HTTP**, sur le vrai backend `dev` et le build de production du back-office : connexion réelle (mot de passe + enrôlement TOTP, puis vérification), rendu de chaque page avec les cookies de session, 21/21 scripts portant le nonce CSP, redirection vers `/login` sans session, rafraîchissement par le proxy (nouveaux cookies httpOnly/SameSite=Strict), ancien refresh token rejoué après la fenêtre de déduplication → session révoquée (`REFRESH_TOKEN_REUSED`).
 - **Non testé dans un vrai navigateur** : les clics (formulaires et server actions, boîtes de dialogue, QR code scanné par une application). Playwright n'est pas installé ; à tester à la main (section ci-dessous).
 
@@ -158,12 +203,11 @@ make mobile # scanner le QR code avec Expo Go, ouvrir « État de connexion au s
 make test && make lint && make gen-api && git status   # rien à committer après gen-api
 ```
 
-## Exigences reportées au lot 4 (clients)
-
-- **`deviceId` toujours envoyé par l'application mobile** (UUID généré à l'installation, conservé dans `expo-secure-store`) à l'inscription, à la connexion et à chaque rafraîchissement : sans lui, la période de grâce de l'[ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md) ne s'applique pas.
-- Un seul rafraîchissement à la fois (mutex) ; nouveau refresh token enregistré avant toute autre requête.
-
 ## Problèmes connus
+
+- **Test Android du lot 4 non fait** : l'émulateur modeste est prêt, mais Expo Go n'est pas installable (téléchargement de l'APK de 224 Mo à environ 0,7 Mo/min). À faire sur un **téléphone Android réel** avec Expo Go du Play Store (exigence du lot), puis sur iPhone. Les corrections éventuelles iront dans des commits `fix(mobile)`.
+- **`pnpm audit`** : 2 nouvelles failles **modérées** dans `glob` ([GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)), apportées uniquement par Jest (`@testing-library/react-native` → `jest` → `jest-config` / `jest-runtime`) : outillage de test, absent de l'application. Sous le seuil « high ».
+- **Déduplication du rafraîchissement web** : comme pour l'admin, elle vit dans le processus Node ; avec plusieurs instances, la période de grâce (grâce au `deviceId` du navigateur) couvre les cas restants.
 
 - **`.env` local à compléter (lot 3)** : `MFA_ENCRYPTION_KEY` est requise ; ton `.env` local ne contient pas non plus `JWT_SECRET`, `OTP_PEPPER` ni `BOOTSTRAP_ADMIN_*` (le test de bout en bout les a passés à part, sans modifier `.env`). Le backend ne démarre pas sans elles.
 - **Base locale** : le test du lot 3 a créé dans la base `dev` un super-admin de test (`+228 99 •• •• 01`, MFA enrôlée) ; sans conséquence pour le code.
@@ -190,5 +234,6 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : relire le lot 3, compléter ton `.env`, tester (section « Tester le lot 3 »), puis me demander de pousser la branche et d'ouvrir la PR `phase2/lot3-backoffice` → `main` ; fusion quand la CI est verte (Trivy compris).
-2. Lot 4 : écrans mobiles et web de l'identité (`deviceId`, mutex de rafraîchissement, BFF de `apps/web` avec CSP à nonce) — `/clear` puis le prompt du lot 4.
+1. Toi : tester l'application mobile sur un **téléphone Android** (Expo Go du Play Store) et sur iPhone, et le web dans un navigateur (section « Tester le lot 4 ») ; me signaler les problèmes.
+2. Moi, à ta demande : `git push` de la branche `phase2/lot4-identity-screens` et PR vers `main`, fusionnée quand la CI est verte.
+3. Lot 5 (phase 3) : référentiels — m'envoyer le prompt ; je présenterai le plan avant d'écrire du code.

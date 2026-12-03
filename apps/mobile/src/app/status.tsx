@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PrimaryButton } from '@/components/primary-button';
+import { Button } from '@/components/ui';
 import { type HealthState, useBackendHealth } from '@/hooks/use-backend-health';
 
 const COLORS: Record<Exclude<HealthState, 'checking'>, { border: string; background: string }> = {
@@ -40,7 +40,7 @@ export default function StatusScreen() {
         </View>
       )}
       <Text style={styles.hint}>{t('status.serverAddress', { url: apiUrl })}</Text>
-      <PrimaryButton label={t('status.retry')} onPress={retry} disabled={state === 'checking'} />
+      <Button label={t('status.retry')} onPress={retry} disabled={state === 'checking'} />
     </ScrollView>
   );
 }

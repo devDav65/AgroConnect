@@ -17,6 +17,14 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 | Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription ([ADR 0005](adr/0005-authentification-du-back-office.md)) | 3   | ✅   |
 | Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                            | 2   | ✅   |
 
+### Application web utilisateurs (lot 4)
+
+- BFF `apps/web` : cookies `__Host-ac_at` (access token), `__Host-ac_rt` (refresh token) et `__Host-ac_device` (`deviceId` du navigateur, UUID, 1 an), tous httpOnly, Secure, SameSite=Strict, Path=/. Aucun jeton lisible en JavaScript.
+- Effacement des cookies `__Host-` avec les mêmes attributs (`clearedSessionCookies()`), sinon le navigateur ignore la suppression.
+- Le `deviceId` du navigateur est envoyé à `register`, `login` et `refresh` : la période de grâce de l'ADR 0004 s'applique aussi au web.
+- Rafraîchissement par `src/proxy.ts`, dédupliqué par refresh token (même limite d'un seul processus Node que l'admin) ; session révoquée → `/login?expired=1` avec message.
+- Réponses des handlers : `{ ok, data } | { ok: false, problem: { code, … } }`, sans `detail` ni message brut du backend.
+
 ## 2. Autorisation
 
 - RBAC : rôles → permissions `ressource:action`, vérifiées côté serveur sur chaque endpoint (`@PreAuthorize`). Matrice ci-dessous. ✅
@@ -124,15 +132,15 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                                                                                                       | État                           |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                                                                                                     | ✅ auth (lot 2) · ⏳ lots 6, 9 |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                    | ✅ lot 1                       |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                      | ✅ lot 1                       |
-| En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : CSP avec nonce au lot 4 | ✅ admin · ⏳ web lot 4        |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                                                                                                                    | ✅ lot 1                       |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                                                                                                      | ✅ lot 1                       |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict` et des server actions (contrôle d'origine de Next.js)                                                                                        | ✅ admin · ⏳ web lot 4        |
+| Mesure                | Détail                                                                                                                                                                                                                                                                                                                                                                 | État                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                                                                                                                                                                               | ✅ auth (lot 2) · ⏳ lots 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                                                                                              | ✅ lot 1                       |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                                                                                                | ✅ lot 1                       |
+| En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : même politique (nonce par requête, `src/proxy.ts`), HSTS                                          | ✅ admin · ✅ web lot 4        |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                                                                                                                                                                                              | ✅ lot 1                       |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                                                                                                                                                                                | ✅ lot 1                       |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict` ; admin : server actions (contrôle d'origine de Next.js) ; web : route handlers qui **refusent** toute requête non-GET sans en-tête `Origin` ou d'une origine absente de `WEB_ALLOWED_ORIGINS` (403 `ORIGIN_REJECTED`) | ✅ admin · ✅ web lot 4        |
 
 ## 6. Audit et journalisation
 
@@ -161,7 +169,9 @@ Collecte minimale. Consentement explicite et traçable (table `consents`) pour t
 
 ## 10. Mobile
 
-- Jetons dans `expo-secure-store`, jamais dans AsyncStorage. ⏳ lot 4
+- Jetons et `deviceId` dans `expo-secure-store` (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), jamais dans AsyncStorage (non installé). ✅ lot 4
+- Un seul rafraîchissement à la fois (`src/auth/token-manager.ts`) : les 401 simultanés attendent la même promesse ; la nouvelle paire est enregistrée avant toute requête rejouée. Refresh refusé → jetons effacés et retour à la connexion avec un message ; échec réseau → jetons conservés (période de grâce de l'ADR 0004). ✅ lot 4
+- Données des parcours (mot de passe, code) en mémoire uniquement, effacées à la fin ou à l'abandon. ✅ lot 4
 - Aucun secret embarqué dans l'application : seules des variables `EXPO_PUBLIC_*` non sensibles.
 - HTTP en clair autorisé **uniquement** en développement (Expo Go, réseau local). Les builds de test et de production utilisent HTTPS (lot 11).
 
