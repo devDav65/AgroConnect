@@ -3,11 +3,17 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 6b — Écrans des annonces (mobile et web) → **fait le 2026-12-03** (options de l'[ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)), PR vers `main` à ouvrir à ta demande ; test sur téléphone à faire
-- **Branche** : `phase3/lot6b-listing-screens`, créée depuis `main` à jour (après fusion de la PR #7)
-- **Lot précédent** : 6a — Annonces, photos et recherche (backend) → **fusionné via la PR #7** le 2026-12-03 (commit de fusion `5cc99ce`), CI verte (Backend, JS, Security). Branche supprimée
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 7 — Demandes d'achat → **plan validé le 2026-12-03** (option A et choix recommandés de l'[ADR 0009](adr/0009-demandes-d-achat.md))
+- **Branche** : `phase3/lot7-purchase-requests`, créée depuis `main` à jour (après fusion de la PR #8)
+- **Lot précédent** : 6b — Écrans des annonces (mobile et web) → **fusionné via la PR #8** le 2026-12-03 (commit de fusion `8508f44`), CI verte. Branche supprimée
+- **Lots antérieurs** : 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 7 — plan (demandes d'achat)
+
+1. Docs : ADR 0009, plan. 2. Backend : V14 `purchase_requests` et historique, demandes ciblées et besoins ouverts, droits, expiration, tests. 3. Client TS régénéré, codes d'erreur traduits. 4. Mobile : « Demander ce produit », « Publier un besoin », « Mes demandes », « Demandes reçues », « Besoins des acheteurs ». 5. Web : demander depuis une fiche, mes demandes, besoins. 6. Vérification, docs, PR.
+
+Hors lot : offres et négociation, commandes (lot 8) ; messagerie et notifications (lot 9).
 
 ## Lot 6b — fait (clients)
 
@@ -377,6 +383,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Moi, à ta demande : `git push` de `phase3/lot6b-listing-screens` et PR vers `main`, fusionnée quand la CI est verte.
 2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
-3. Puis lot 7 : demandes d'achat (plan présenté avant tout code).
+3. Lot 7 en cours (voir le plan ci-dessus).
