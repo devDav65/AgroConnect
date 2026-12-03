@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { ProblemText } from '@/components/problem-text';
 import { ErrorState } from '@/components/states';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { isListingId } from '@/lib/listing-search';
 import { getCatalog, getListing } from '@/lib/listings';
@@ -143,8 +144,18 @@ export default async function ListingPage({ params }: PageProps<'/annonces/[id]'
             </span>
           ) : null}
         </p>
-        <p className="text-muted-foreground">{t('contactSoon')}</p>
       </Card>
+      {listing.status === 'PUBLISHED' ? (
+        <div className="flex flex-col gap-2">
+          <Link
+            href={`/account/requests/new?listingId=${listing.id}`}
+            className={buttonVariants({ className: 'self-start' })}
+          >
+            {t('requestThis')}
+          </Link>
+          <p className="text-sm text-muted-foreground">{t('requestThisHint')}</p>
+        </div>
+      ) : null}
     </main>
   );
 }
