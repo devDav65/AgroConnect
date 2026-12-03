@@ -64,6 +64,11 @@ app:
   sms:
     # `console` (dev uniquement, refusé en prod). Aucun fournisseur réel pour l'instant : TODO(verify).
     provider: ${SMS_PROVIDER:}
+  auth:
+    # Clé HMAC des access tokens JWT HS256 (Base64, 32 octets minimum) : ADR 0003. Aucune valeur par défaut.
+    jwt-secret: ${JWT_SECRET}
+    # Version des CGU enregistrée à l'inscription. TODO(verify) : CGU à rédiger et valider.
+    terms-version: ${TERMS_VERSION:draft-2026-12}
   otp:
     # Clé HMAC des OTP stockés dans Redis (Base64, 32 octets minimum) : ADR 0003. Aucune valeur par défaut.
     pepper: ${OTP_PEPPER}

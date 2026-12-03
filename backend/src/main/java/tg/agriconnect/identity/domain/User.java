@@ -24,7 +24,9 @@ import tg.agriconnect.common.domain.BaseEntity;
 public class User extends BaseEntity {
 
     /** Numéro togolais au format E.164 : {@code +228} suivi de 8 chiffres. */
-    public static final Pattern TOGO_PHONE_E164 = Pattern.compile("^\\+228\\d{8}$");
+    public static final String TOGO_PHONE_E164_REGEX = "^\\+228\\d{8}$";
+
+    public static final Pattern TOGO_PHONE_E164 = Pattern.compile(TOGO_PHONE_E164_REGEX);
 
     @Column(name = "phone_e164", nullable = false, updatable = false, length = 16)
     private String phoneE164;

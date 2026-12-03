@@ -29,6 +29,7 @@ class ProblemDetailsSecurityHandler implements AuthenticationEntryPoint, AccessD
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
+        response.setHeader("WWW-Authenticate", "Bearer"); // RFC 6750
         write(request, response, CommonErrorCode.UNAUTHENTICATED, "Authentification requise.");
     }
 

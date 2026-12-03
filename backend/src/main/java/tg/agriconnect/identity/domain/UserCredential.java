@@ -46,6 +46,11 @@ public class UserCredential extends BaseEntity {
         this.passwordChangedAt = Objects.requireNonNull(now, "now");
     }
 
+    /** Nouvelle empreinte du même mot de passe (paramètres de hachage renforcés), sans changer sa date. */
+    public void rehash(String newPasswordHash) {
+        this.passwordHash = Objects.requireNonNull(newPasswordHash, "passwordHash");
+    }
+
     /** Pas d'empreinte dans les logs, même par erreur. */
     @Override
     public String toString() {

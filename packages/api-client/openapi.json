@@ -9,6 +9,286 @@
     "description" : "Generated server url",
     "url" : "http://localhost"
   } ],
-  "paths" : { },
-  "components" : { }
+  "tags" : [ {
+    "description" : "Inscription, OTP, connexion, jetons et déconnexion",
+    "name" : "Authentification"
+  } ],
+  "paths" : {
+    "/api/v1/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Se connecter par numéro et mot de passe",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "description" : "Révoque la session courante. L'access token reste valable 15 min au plus.",
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Se déconnecter",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/otp" : {
+      "post" : {
+        "description" : "Réponse identique que le numéro ait un compte ou non. Nouveau code après 60 s.",
+        "operationId" : "requestOtp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Demander un code OTP par SMS",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "description" : "Le refresh token présenté est consommé. Le réutiliser révoque toute la session.",
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renouveler les jetons",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/register" : {
+      "post" : {
+        "description" : "Renvoie les jetons de la nouvelle session.",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "S'inscrire avec le code OTP reçu",
+        "tags" : [ "Authentification" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "LoginRequest" : {
+        "type" : "object",
+        "description" : "Connexion par numéro et mot de passe",
+        "properties" : {
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          }
+        },
+        "required" : [ "password", "phone" ]
+      },
+      "OtpRequest" : {
+        "type" : "object",
+        "description" : "Demande d'un code OTP par SMS",
+        "properties" : {
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "SIGNUP", "PASSWORD_RESET" ]
+          }
+        },
+        "required" : [ "phone", "purpose" ]
+      },
+      "RefreshRequest" : {
+        "type" : "object",
+        "description" : "Échange d'un refresh token contre de nouveaux jetons (rotation)",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "description" : "Inscription après vérification du numéro par OTP",
+        "properties" : {
+          "acceptTerms" : {
+            "type" : "boolean",
+            "description" : "Acceptation des CGU (obligatoire)"
+          },
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "otp" : {
+            "type" : "string",
+            "example" : "123456",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "Rôles libres : PRODUCER, BUYER, SUPPLIER, TRANSPORTER",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "displayName", "otp", "password", "phone", "roles" ]
+      },
+      "TokenResponse" : {
+        "type" : "object",
+        "description" : "Jetons de session. Le refresh token n'est utilisable qu'une fois.",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "accessTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "refreshTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tokenType" : {
+            "type" : "string",
+            "example" : "Bearer"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "description" : "Access token (15 min) obtenu par /api/v1/auth/login, /register ou /refresh.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
 }

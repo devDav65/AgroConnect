@@ -8,6 +8,7 @@ REDIS_HOST: unused
 REDIS_PASSWORD: ''
 # Clé de test (Base64 de « dev-only-… », reconnue par .gitleaks.toml). Pas de fournisseur SMS :
 # les tests d'intégration utilisent RecordingSmsSender.
+JWT_SECRET: ZGV2LW9ubHktdGVzdC1qd3Qtc2lnbmluZy1rZXktMDAwMDA=
 OTP_PEPPER: ZGV2LW9ubHktdGVzdC1vdHAtcGVwcGVyLWtleS0wMDAwMDA=
 
 app:

@@ -14,7 +14,21 @@ public enum IdentityErrorCode implements ErrorCode {
     /** Nouveau code demandé trop tôt ; {@code retryAfterSeconds} indique l'attente. */
     OTP_RESEND_TOO_EARLY(HttpStatus.TOO_MANY_REQUESTS),
     /** Le fournisseur SMS n'a pas pu envoyer le message. */
-    SMS_DELIVERY_FAILED(HttpStatus.SERVICE_UNAVAILABLE);
+    SMS_DELIVERY_FAILED(HttpStatus.SERVICE_UNAVAILABLE),
+    /** Mot de passe refusé ; {@code reason} : TOO_SHORT, TOO_LONG, TOO_COMMON, CONTAINS_PHONE_NUMBER. */
+    PASSWORD_TOO_WEAK(HttpStatus.BAD_REQUEST),
+    /** Rôle demandé à l'inscription qui n'est pas libre (attribué par un admin ou interne). */
+    ROLE_NOT_SELF_ASSIGNABLE(HttpStatus.BAD_REQUEST),
+    /** Numéro déjà inscrit (cas de course : normalement le SMS d'inscription ne contient pas de code). */
+    PHONE_ALREADY_REGISTERED(HttpStatus.CONFLICT),
+    /** Numéro ou mot de passe incorrect (sans préciser lequel). */
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+    /** Compte suspendu (connu seulement si le mot de passe est correct). */
+    ACCOUNT_SUSPENDED(HttpStatus.FORBIDDEN),
+    /** Refresh token inconnu, expiré ou de session révoquée : se reconnecter. */
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED),
+    /** Refresh token déjà utilisé : la session est révoquée par sécurité, se reconnecter. */
+    REFRESH_TOKEN_REUSED(HttpStatus.UNAUTHORIZED);
 
     private final HttpStatus status;
 

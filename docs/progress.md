@@ -3,7 +3,7 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 4/9
+- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 5/9
 - **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2)
 - **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → **terminé**, validé sur appareil réel et fusionné dans `main` (PR #1 et #2)
 
@@ -17,7 +17,7 @@ Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'
 | 2     | `common` : `audit_logs` (V2), service d'audit, `AuditorAware`, socle de rate limiting            | ✅   |
 | 3     | `identity` : schéma (V3), référentiel rôles/permissions (V4), entités, repositories              | ✅   |
 | 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ✅   |
-| 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ⏳   |
+| 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ✅   |
 | 6     | Mot de passe oublié, changement de mot de passe, `/me`, sessions                                 | ⏳   |
 | 7     | Création idempotente du super-admin au démarrage                                                 | ⏳   |
 | 8     | Rate limiting sur `/auth/**`                                                                     | ⏳   |
@@ -30,6 +30,7 @@ Décisions de l'étape 1 :
 - Tests : le Redis des tests exige désormais un mot de passe (comme en dev/prod) ; contre-essai fait (sans mot de passe → `NOAUTH`). Annotation `@IntegrationTest` partagée (un seul contexte Spring, donc un seul jeu de conteneurs).
 - Étape 3 : `roles` et `permissions` ont pour clé primaire leur code stable (référentiels, exception documentée dans `data-model.md`). Le caractère libre / attribué par un admin / interne d'un rôle est une règle du code (`RoleCode`), pas une colonne. Le domaine refuse un numéro qui n'est pas `+228` + 8 chiffres ; la base n'impose que le format E.164 générique. Rôles chargés avec l'utilisateur (`@ElementCollection` EAGER, quelques lignes au plus).
 - Étape 4 : OTP selon `docs/security.md` (HMAC, Lua, limites 60 s / 5 par heure et par numéro / 30 par 10 min et par IP). SMS en français **sans accents** (alphabet GSM 7 bits : 160 caractères par SMS au lieu de 70). `Hashes` (SHA-256, HMAC, comparaison en temps constant) et `PhoneMasker` (`+228 90 •• •• 56`) dans `common`. Tests : `RecordingSmsSender` remplace le fournisseur SMS. Démarrage en `dev` vérifié (migrations V2 à V4 appliquées, fournisseur `console` actif).
+- Étape 5 : dépendances `spring-boot-starter-security-oauth2-resource-server` (géré par Spring Boot 4.2.0 ; l'ancien nom `spring-boot-starter-oauth2-resource-server` est déprécié) et `bcprov-jdk18on` **1.87** (Maven Central, 2026-11-11). Liste de mots de passe courants : SecLists `10k-most-common.txt` (licence MIT vérifiée, commit `913b327`), entrées ≥ 8 caractères. Version des CGU : `draft-2026-12` (`TERMS_VERSION`, TODO(verify) : CGU à rédiger). `PublicEndpoint` : chaque module déclare ses endpoints publics, `common` ne connaît pas leurs URL. Parcours vérifié de bout en bout avec `curl` sur le backend `dev` (un utilisateur de test a été créé dans la base locale).
 - `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` sont vides par défaut : aucun numéro inventé ; super-admin non créé tant qu'ils ne sont pas renseignés.
 
 Hors lot : écrans (lot 4), connexion et MFA du back-office et gestion des utilisateurs par un admin (lot 3), e-mail, organisations, export et suppression du compte.
@@ -79,6 +80,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Refresh sur réseau instable (à décider)** : si la réponse d'un `/auth/refresh` se perd (2G/3G) et que l'application renvoie l'ancien refresh token, c'est traité comme une réutilisation et la session est révoquée (l'utilisateur doit se reconnecter). C'est la règle stricte de CLAUDE.md §5. Une tolérance courte (ex. 30 s) éviterait ces déconnexions au prix d'une petite fenêtre de réutilisation ; elle demanderait un amendement de l'ADR 0003.
+
 - **`.env` local à compléter** : le backend ne démarre plus en `dev` sans `OTP_PEPPER` (et bientôt `JWT_SECRET`). Copier les nouvelles variables de `.env.example`.
 - **Pas de fournisseur SMS réel** (TODO(verify)) : le profil `prod` ne peut pas démarrer tant qu'un fournisseur n'est pas choisi et intégré derrière `SmsSender`.
 
@@ -92,4 +95,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-Lot 2, étape 5 : inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion.
+Lot 2, étape 6 : mot de passe oublié, changement de mot de passe, `/me`, liste et révocation des sessions.

@@ -1,14 +1,19 @@
 package tg.agriconnect.common.security;
 
 import java.time.Duration;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -21,9 +26,13 @@ import tools.jackson.databind.json.JsonMapper;
  * (et la documentation OpenAPI si {@code app.security.expose-api-docs=true}, profil dev). CORS
  * limité aux origines configurées, en-têtes de sécurité (CSP, HSTS, nosniff, frame-ancestors).
  *
- * <p>L'authentification par jeton (JWT) est ajoutée au lot 2.
+ * <p>Authentification par jeton Bearer (JWT, ADR 0003) : le décodeur et la conversion jeton →
+ * droits sont fournis par le module identity (bean {@code JwtDecoder} et {@code Converter<Jwt, …>}).
+ * Les endpoints publics sont déclarés par les modules ({@link PublicEndpoint}). Contrôle des
+ * permissions sur chaque endpoint par {@code @PreAuthorize}.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class SecurityConfig {
 
     private static final String[] API_DOCS_PATHS = {
@@ -53,7 +62,13 @@ class SecurityConfig {
 
     @Bean
     @Order(2)
-    SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
+    SecurityFilterChain apiSecurityFilterChain(
+            HttpSecurity http,
+            JsonMapper jsonMapper,
+            List<PublicEndpoint> publicEndpoints,
+            Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter)
+            throws Exception {
+        ProblemDetailsSecurityHandler handler = new ProblemDetailsSecurityHandler(jsonMapper);
         http.csrf(csrf -> csrf.disable()) // API sans état, sans cookie de session : pas de CSRF
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -67,13 +82,20 @@ class SecurityConfig {
                                 .maxAgeInSeconds(Duration.ofDays(365).toSeconds()))
                         .referrerPolicy(
                                 referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
-                .authorizeHttpRequests(
-                        auth -> auth.requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**")
-                                .permitAll()
-                                .requestMatchers("/error")
-                                .permitAll()
-                                .anyRequest()
-                                .authenticated());
+                .oauth2ResourceServer(
+                        oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                                .authenticationEntryPoint(handler)
+                                .accessDeniedHandler(handler))
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**")
+                            .permitAll()
+                            .requestMatchers("/error")
+                            .permitAll();
+                    publicEndpoints.forEach(endpoint -> auth.requestMatchers(
+                                    endpoint.method(), endpoint.patterns().toArray(String[]::new))
+                            .permitAll());
+                    auth.anyRequest().authenticated();
+                });
         return problemDetailsExceptionHandling(http, jsonMapper).build();
     }
 

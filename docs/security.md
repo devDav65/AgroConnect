@@ -8,11 +8,11 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 
 | Exigence            | Détail                                                                                                                                                                                       | Lot | État |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
-| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ⏳   |
+| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ✅   |
 | OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ✅   |
 | OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ✅   |
-| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ⏳   |
-| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ⏳   |
+| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ✅   |
+| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ✅   |
 | Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ⏳   |
 | Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription                                                | 3   | ⏳   |
 | Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ⏳   |
@@ -24,6 +24,14 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 - Pas d'affectation en masse (API3:2023) : les DTO d'entrée ne contiennent que les champs modifiables par l'appelant.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
 - Refus par défaut : toute route non déclarée exige une authentification. ✅ (lot 1, `SecurityConfig`)
+
+### Jetons et mots de passe : détails de mise en œuvre (lot 2)
+
+- Access token JWT HS256 (15 min) : `iss`, `aud`, `exp`, `iat` et la signature vérifiés à chaque requête ; en-tête `kid` ; claims `sub` (utilisateur), `sid` (session), `roles`. Droits = `ROLE_<rôle>` + permissions du référentiel (`PermissionResolver`, chargé au démarrage).
+- Refresh token opaque (256 bits, Base64 URL), stocké en SHA-256, valable 30 jours, renouvelé à chaque usage. Un jeton déjà échangé qui revient révoque toute la session (`TOKEN_REUSE`) et est consigné (`REFRESH_TOKEN_REUSED`).
+- Argon2id (`Argon2PasswordEncoder`, m = 16 Mio, t = 2, p = 1) ; ré-hachage transparent à la connexion si les paramètres changent. Politique : 8 à 128 caractères, refus des 2 087 mots de passe courants de SecLists (MIT) et des mots de passe contenant le numéro.
+- Connexion : numéro inconnu et mot de passe faux → même erreur `INVALID_CREDENTIALS`, au même coût (empreinte factice). Compte interne ou supprimé → `INVALID_CREDENTIALS` ; compte suspendu → `ACCOUNT_SUSPENDED` (seulement si le mot de passe est correct). Tout est consigné (`LOGIN_SUCCEEDED`, `LOGIN_FAILED`, `LOGIN_REFUSED`).
+- Endpoints publics déclarés par leur module (`PublicEndpoint`) ; un jeton invalide est refusé même sur un endpoint public. 401 avec `WWW-Authenticate: Bearer`.
 
 ### OTP : détails de mise en œuvre (lot 2)
 
