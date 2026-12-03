@@ -31,6 +31,7 @@ import tg.agriconnect.marketplace.api.ListingDtos.CreateListingRequest;
 import tg.agriconnect.marketplace.api.ListingDtos.ListingResponse;
 import tg.agriconnect.marketplace.api.ListingDtos.UpdateListingRequest;
 import tg.agriconnect.marketplace.application.ListingReadLimits;
+import tg.agriconnect.marketplace.application.ListingSearchService;
 import tg.agriconnect.marketplace.application.ListingService;
 import tg.agriconnect.marketplace.domain.ListingStatus;
 
@@ -42,10 +43,12 @@ class ListingController {
     static final String LISTINGS = "/api/v1/listings";
 
     private final ListingService listings;
+    private final ListingSearchService search;
     private final ListingReadLimits readLimits;
 
-    ListingController(ListingService listings, ListingReadLimits readLimits) {
+    ListingController(ListingService listings, ListingSearchService search, ListingReadLimits readLimits) {
         this.listings = listings;
+        this.search = search;
         this.readLimits = readLimits;
     }
 
@@ -61,6 +64,19 @@ class ListingController {
     ListingResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateListingRequest request) {
         return ListingResponse.from(
                 listings.create(userId(jwt), request.id(), request.listing().toDraft()));
+    }
+
+    @GetMapping(LISTINGS)
+    @Operation(summary = "Rechercher des annonces publiées (tri : publishedAt, priceXof, distance)")
+    PageResponse<ListingResponse> search(
+            @Valid @ParameterObject ListingSearchParams params,
+            @Valid @ParameterObject PageQuery page,
+            HttpServletRequest http) {
+        var viewer = CurrentActor.id();
+        if (viewer.isEmpty()) {
+            readLimits.consume(http.getRemoteAddr());
+        }
+        return search.search(params.toCriteria(), page, viewer.orElse(null)).map(ListingResponse::from);
     }
 
     @GetMapping(LISTINGS + "/{id}")
