@@ -36,7 +36,7 @@ export interface paths {
       cookie?: never;
     };
     /** Fiche d'un compte interne */
-    get: operations['get_4'];
+    get: operations['get_6'];
     put?: never;
     post?: never;
     delete?: never;
@@ -584,7 +584,7 @@ export interface paths {
      * Fiche d'un utilisateur
      * @description Numéro complet, rôles, historique des statuts.
      */
-    get: operations['get_3'];
+    get: operations['get_5'];
     put?: never;
     post?: never;
     delete?: never;
@@ -908,6 +908,40 @@ export interface paths {
       cookie?: never;
     };
     /** Mes annonces (tri : createdAt, updatedAt, priceXof) */
+    get: operations['mine_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/negotiations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes négociations (tri : updatedAt, createdAt ; dernière offre seulement) */
+    get: operations['mine_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/orders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes commandes comme acheteur (défaut) ou vendeur (tri : createdAt, updatedAt) */
     get: operations['mine'];
     put?: never;
     post?: never;
@@ -1033,7 +1067,7 @@ export interface paths {
       cookie?: never;
     };
     /** Lire une de mes photos (URL signées renouvelées) */
-    get: operations['get_2'];
+    get: operations['get_4'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1053,6 +1087,193 @@ export interface paths {
     put?: never;
     /** Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé) */
     post: operations['confirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/negotiations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ouvrir une négociation avec une première offre (Idempotency-Key recommandé) */
+    post: operations['open'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/negotiations/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une négociation et toutes ses offres (parties seulement) */
+    get: operations['get_3'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/negotiations/{id}/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Accepter la dernière offre de l'autre partie : commande confirmée, stock réservé */
+    post: operations['accept_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/negotiations/{id}/break': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Rompre la négociation */
+    post: operations['breakOff'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/negotiations/{id}/offers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Faire une contre-offre (Idempotency-Key recommandé) */
+    post: operations['counter'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une commande et son historique (parties seulement) */
+    get: operations['get_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Annuler (avant livraison) : la quantité revient sur l'annonce */
+    post: operations['cancel_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}/confirm-payment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirmer la réception du paiement (vendeur) */
+    post: operations['confirmPayment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}/declare-payment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Déclarer avoir payé hors plateforme (acheteur) */
+    post: operations['declarePayment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}/deliver': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Déclarer la livraison (vendeur) */
+    post: operations['deliver'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{id}/receive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirmer la réception (acheteur) */
+    post: operations['receive'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1149,6 +1370,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AcceptOfferRequest: {
+      /** Format: uuid */
+      offerId: string;
+      /** Format: int64 */
+      version: number;
+    };
     /** @description Défi de connexion admin */
     AdminChallengeRequest: {
       challengeToken: string;
@@ -1226,6 +1453,12 @@ export interface components {
       targetType?: string;
       userAgent?: string;
     };
+    CancelOrderRequest: {
+      /** @description Motif, visible de l'autre partie */
+      reason: string;
+      /** Format: int64 */
+      version: number;
+    };
     CategoryChanges: {
       names: components['schemas']['LocalizedText'];
       /** Format: int32 */
@@ -1260,6 +1493,11 @@ export interface components {
       currentPassword: string;
       /** @description 8 à 128 caractères, pas un mot de passe courant */
       newPassword: string;
+    };
+    CounterOfferRequest: {
+      offer: components['schemas']['OfferFields'];
+      /** Format: int64 */
+      version: number;
     };
     /** @description Nouveau compte interne : un mot de passe temporaire est généré par le serveur */
     CreateAdminRequest: {
@@ -1488,6 +1726,39 @@ export interface components {
       /** @description Secret en Base32, pour une saisie manuelle */
       secret?: string;
     };
+    /** @description Négociation. offers : toutes les offres (fiche) ou vide (liste) ; yourTurn : le lecteur peut répondre ; orderId : commande issue d'une négociation conclue. */
+    NegotiationResponse: {
+      buyer?: components['schemas']['PartyDto'];
+      categoryCode?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      endedAt?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: uuid */
+      id?: string;
+      lastOffer?: components['schemas']['OfferDto'];
+      /** Format: uuid */
+      listingId?: string;
+      offers?: components['schemas']['OfferDto'][];
+      /** Format: uuid */
+      orderId?: string;
+      productCode?: string;
+      /** Format: uuid */
+      purchaseRequestId?: string;
+      seller?: components['schemas']['PartyDto'];
+      /** @enum {string} */
+      status?: 'OPEN' | 'AGREED' | 'BROKEN' | 'EXPIRED';
+      unitCode?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
+      /** @enum {string} */
+      viewerRole?: 'BUYER' | 'SELLER';
+      yourTurn?: boolean;
+    };
     NewCategory: {
       code: string;
       names: components['schemas']['LocalizedText'];
@@ -1509,6 +1780,100 @@ export interface components {
       /** Format: int32 */
       sortOrder: number;
     };
+    /** @description Offre. author : BUYER ou SELLER. totalXof : quantité × prix, arrondi au franc. */
+    OfferDto: {
+      /** @enum {string} */
+      author?: 'BUYER' | 'SELLER';
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date */
+      deliveryDate?: string;
+      /** Format: uuid */
+      id?: string;
+      note?: string;
+      /** @example 20.000 */
+      quantity?: string;
+      quantityBaseKg?: string;
+      /** Format: int32 */
+      sequence?: number;
+      /** Format: int64 */
+      totalXof?: number;
+      /** Format: int64 */
+      unitPriceXof?: number;
+    };
+    /** @description Offre : quantité dans l'unité de l'annonce, prix proposé par unité */
+    OfferFields: {
+      /**
+       * Format: date
+       * @description Date de livraison (aujourd'hui à un an), facultative
+       */
+      deliveryDate?: string;
+      note?: string;
+      /**
+       * @description Quantité, 3 décimales au plus
+       * @example 20
+       */
+      quantity: string;
+      /**
+       * Format: int64
+       * @description Prix proposé par unité, FCFA
+       * @example 23500
+       */
+      unitPriceXof: number;
+    };
+    /** @description Ouvrir une négociation : sur une demande ciblée acceptée (listingId facultatif), ou sur un besoin ouvert (listingId : une annonce de l'appelant du même produit). */
+    OpenNegotiationRequest: {
+      /**
+       * Format: uuid
+       * @description UUID généré par le client ; sinon attribué par le serveur
+       */
+      id?: string;
+      /** Format: uuid */
+      listingId?: string;
+      offer: components['schemas']['OfferFields'];
+      /** Format: uuid */
+      purchaseRequestId: string;
+    };
+    /** @description Commande. unitPriceXof et totalXof : prix OBTENU (distinct du prix demandé et du prix proposé). Paiement hors plateforme : déclaré par l'acheteur, confirmé par le vendeur. */
+    OrderResponse: {
+      buyer?: components['schemas']['PartyDto'];
+      cancelReason?: string;
+      /** @enum {string} */
+      cancelledBy?: 'BUYER' | 'SELLER';
+      categoryCode?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date */
+      deliveryDate?: string;
+      /** @description Événements (fiche seulement) */
+      history?: components['schemas']['StepDto'][];
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      listingId?: string;
+      /** Format: uuid */
+      negotiationId?: string;
+      /** @enum {string} */
+      paymentStatus?: 'NONE' | 'DECLARED' | 'CONFIRMED';
+      productCode?: string;
+      /** @example 20.000 */
+      quantity?: string;
+      quantityBaseKg?: string;
+      seller?: components['schemas']['PartyDto'];
+      /** @enum {string} */
+      status?: 'CONFIRMED' | 'DELIVERED' | 'RECEIVED' | 'COMPLETED' | 'CANCELLED';
+      /** Format: int64 */
+      totalXof?: number;
+      unitCode?: string;
+      /** Format: int64 */
+      unitPriceXof?: number;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
+      /** @enum {string} */
+      viewerRole?: 'BUYER' | 'SELLER';
+    };
     /** @description Demande d'un code OTP par SMS */
     OtpRequest: {
       /** @example +22890123456 */
@@ -1529,6 +1894,28 @@ export interface components {
     };
     PageResponseListingResponse: {
       items?: components['schemas']['ListingResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseNegotiationResponse: {
+      items?: components['schemas']['NegotiationResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseOrderResponse: {
+      items?: components['schemas']['OrderResponse'][];
       /** Format: int32 */
       page?: number;
       /** Format: int32 */
@@ -1835,6 +2222,20 @@ export interface components {
       /** @enum {string} */
       status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
     };
+    StepDto: {
+      /** Format: date-time */
+      at?: string;
+      /** @enum {string} */
+      by?: 'BUYER' | 'SELLER';
+      /** @enum {string} */
+      event?:
+        | 'CONFIRMED'
+        | 'DELIVERED'
+        | 'RECEIVED'
+        | 'PAYMENT_DECLARED'
+        | 'PAYMENT_CONFIRMED'
+        | 'CANCELLED';
+    };
     /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
     TokenResponse: {
       accessToken?: string;
@@ -1945,6 +2346,10 @@ export interface components {
       /** @enum {string} */
       verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
     };
+    VersionRequest: {
+      /** Format: int64 */
+      version: number;
+    };
   };
   responses: never;
   parameters: never;
@@ -2023,7 +2428,7 @@ export interface operations {
       };
     };
   };
-  get_4: {
+  get_6: {
     parameters: {
       query?: never;
       header?: never;
@@ -2774,7 +3179,7 @@ export interface operations {
       };
     };
   };
-  get_3: {
+  get_5: {
     parameters: {
       query?: never;
       header?: never;
@@ -3322,7 +3727,7 @@ export interface operations {
       };
     };
   };
-  mine: {
+  mine_2: {
     parameters: {
       query?: {
         status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
@@ -3349,6 +3754,70 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PageResponseListingResponse'];
+        };
+      };
+    };
+  };
+  mine_1: {
+    parameters: {
+      query?: {
+        status?: 'OPEN' | 'AGREED' | 'BROKEN' | 'EXPIRED';
+        purchaseRequestId?: string;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseNegotiationResponse'];
+        };
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: {
+        side?: 'BUYER' | 'SELLER';
+        status?: 'CONFIRMED' | 'DELIVERED' | 'RECEIVED' | 'COMPLETED' | 'CANCELLED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseOrderResponse'];
         };
       };
     };
@@ -3501,7 +3970,7 @@ export interface operations {
       };
     };
   };
-  get_2: {
+  get_4: {
     parameters: {
       query?: never;
       header?: never;
@@ -3541,6 +4010,288 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MediaResponse'];
+        };
+      };
+    };
+  };
+  open: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Clé unique par offre */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpenNegotiationRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NegotiationResponse'];
+        };
+      };
+    };
+  };
+  get_3: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NegotiationResponse'];
+        };
+      };
+    };
+  };
+  accept_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcceptOfferRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  breakOff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NegotiationResponse'];
+        };
+      };
+    };
+  };
+  counter: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Clé unique par offre */
+        'Idempotency-Key'?: string;
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CounterOfferRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NegotiationResponse'];
+        };
+      };
+    };
+  };
+  get_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  cancel_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelOrderRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  confirmPayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  declarePayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  deliver: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
+        };
+      };
+    };
+  };
+  receive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderResponse'];
         };
       };
     };

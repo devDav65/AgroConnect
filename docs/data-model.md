@@ -141,7 +141,20 @@ _(Lot 6, migrations V12 et V13 ; lot 7, V14.)_
 
 ### trade
 
-_(Lots 7–8.)_
+_(Lot 8a, migration V15, [ADR 0010](adr/0010-negociation-et-commandes.md).)_
+
+| Table                  | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `negotiations`         | UUID (fourni par le client ou généré), `purchase_request_id`, `listing_id`, `buyer_id`, `seller_id`, `product_id`, `unit_code` (unité de l'annonce), `status` (`OPEN`, `AGREED`, `BROKEN`, `EXPIRED`), `last_offer_id`, `last_offer_by`, `offer_count`, `expires_at` (14 jours après la dernière offre), `ended_at`, `ended_by` (NULL : expiration), colonnes communes. **Unique `(purchase_request_id, listing_id)`** ; acheteur ≠ vendeur ; `ended_at` renseigné si et seulement si le statut n'est plus `OPEN` |
+| `offers`               | Immuables : `negotiation_id`, `sequence` (unique par négociation), `author_id`, `quantity NUMERIC(14,3)`, `quantity_base` (kg), `unit_price_xof BIGINT` (prix **proposé**), `delivery_date`, `note` (300), `created_at`. Servent d'historique de la négociation                                                                                                                                                                                                                                                   |
+| `orders`               | `negotiation_id` et `offer_id` (uniques), `listing_id`, `buyer_id`, `seller_id`, `product_id`, `quantity`, `unit_code`, `quantity_base`, `unit_price_xof` et `total_xof` (prix **obtenu**), `delivery_date`, `status` (`CONFIRMED`, `DELIVERED`, `RECEIVED`, `COMPLETED`, `CANCELLED`), `payment_status` (`NONE`, `DECLARED`, `CONFIRMED`), `cancel_reason` (300, obligatoire si annulée), `cancelled_by`, colonnes communes                                                                                      |
+| `order_status_history` | `order_id`, `event` (`CONFIRMED`, `DELIVERED`, `RECEIVED`, `PAYMENT_DECLARED`, `PAYMENT_CONFIRMED`, `CANCELLED`), `status` et `payment_status` après l'événement, `changed_by`, `changed_at`                                                                                                                                                                                                                                                                                                                      |
+
+- `listings.sold_out` (V15) : annonce clôturée parce que les commandes ont épuisé sa quantité (`quantity = 0` autorisé dans ce seul cas). Une annulation rend la quantité et republie l'annonce si elle n'est pas échue.
+- Réservation du stock : verrou `SELECT … FOR UPDATE` sur l'annonce dans la transaction d'acceptation (pas de survente). Les changements de statut de l'annonce dus aux commandes sont tracés dans `listing_status_history`.
+- Index : clés étrangères, expiration des négociations ouvertes (partiel), commandes par acheteur et par vendeur.
+- Expiration planifiée (15 min) des négociations sans offre depuis 14 jours.
+- Permissions : `negotiation:write` et `order:write` (PRODUCER et BUYER).
 
 ### messaging
 

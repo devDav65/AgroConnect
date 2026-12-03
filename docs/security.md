@@ -88,19 +88,23 @@ Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnem
 
 ### Matrice rôles × permissions
 
-Source : migrations V4, V7, V10, V11 et V12 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+Source : migrations V4, V7, V10, V11, V12, V14 et V15 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
 
-| Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
-| ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
-| `profile:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
-| `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
-| `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
-| `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
-| `media:upload`   |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
-| `listing:create` |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
-| `listing:update` |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| Permission                 | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
+| -------------------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
+| `profile:read`             |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `profile:update`           |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `session:read`             |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `session:revoke`           |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `media:upload`             |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `listing:create`           |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `listing:update`           |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `purchase-request:create`  |    —     |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `purchase-request:respond` |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `negotiation:write`        |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `order:write`              |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
 
-Ces permissions portent uniquement sur **ses propres** profil, sessions, photos et annonces (contrôle de propriété en plus : photo ou annonce invisible → `404`, annonce publiée d'un autre → `403`). Publication réservée aux producteurs pour l'instant ([ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)). La recherche et la fiche d'une annonce publiée sont **publiques**, limitées par IP, sans téléphone ni point GPS exact.
+Ces permissions portent uniquement sur **ses propres** profil, sessions, photos, annonces, demandes, négociations et commandes (contrôle de propriété en plus : ressource invisible → `404`, ressource visible mais action réservée à l'autre partie → `403`). Négociations et commandes (lot 8a) : seules les deux parties les voient ; le prix et la quantité d'une commande viennent toujours de l'offre enregistrée côté serveur, jamais du client ; le stock est réservé sous verrou de ligne. Publication réservée aux producteurs pour l'instant ([ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)). La recherche et la fiche d'une annonce publiée sont **publiques**, limitées par IP, sans téléphone ni point GPS exact.
 
 Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification. Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office, avec MFA.
 
@@ -159,7 +163,7 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 | Mesure                | Détail                                                                                                                                                                                                                                                                                                                                                                 | État                           |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu : annonces (lot 6), demandes d'achat (30 par heure et par utilisateur, lot 7) ; messagerie : lot 9                                                                                                        | ✅ auth (lot 2) · ⏳ lots 6, 9 |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu : annonces (lot 6), demandes d'achat (30 par heure et par utilisateur, lot 7), offres de négociation (60 par heure et par utilisateur, lot 8a) ; messagerie : lot 9                                       | ✅ auth (lot 2) · ⏳ lots 6, 9 |
 | CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                                                                                              | ✅ lot 1                       |
 | En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                                                                                                | ✅ lot 1                       |
 | En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : même politique (nonce par requête, `src/proxy.ts`), HSTS                                          | ✅ admin · ✅ web lot 4        |
