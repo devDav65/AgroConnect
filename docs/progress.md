@@ -3,11 +3,15 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 6 — Annonces, photos et recherche → **plan validé le 2026-12-03**, découpé en **6a (backend)** puis **6b (clients)** ; options de l'[ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md). **6a (backend) fait** sur la branche ; reste la PR 6a, puis 6b (clients)
-- **Branche** : `phase3/lot6-listings`, créée depuis `main` à jour (après fusion de la PR #6)
-- **Lot précédent** : 5 — Référentiels → **fusionné via la PR #6** le 2026-12-03 (commit de fusion `0096068`). CI verte (Backend, JS, Security) — [run 47183851496](https://github.com/devDav65/AgroConnect/actions/runs/47183851496), après correction de deux tests dépendants de l'ordre d'exécution (`0dacc70`, `dd29976`). Branche supprimée
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4) et 4 (PR #5) fusionnés ; branches supprimées
+- **Lot en cours** : 6b — Écrans des annonces (mobile et web) → **plan validé le 2026-12-03**, options de l'[ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)
+- **Branche** : `phase3/lot6b-listing-screens`, créée depuis `main` à jour (après fusion de la PR #7)
+- **Lot précédent** : 6a — Annonces, photos et recherche (backend) → **fusionné via la PR #7** le 2026-12-03 (commit de fusion `5cc99ce`), CI verte (Backend, JS, Security). Branche supprimée
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4) 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 6b — plan (clients)
+
+0. Docs, ADR 0008. 1. `shared` : schémas et codes d'erreur des annonces. 2. Socle mobile : dépendances, cache persisté, catalogue, onglets. 3. Mobile « Acheter » : recherche, filtres, fiche. 4. Mobile : assistant de publication, brouillons, photos. 5. Mobile : file d'envoi et « Mes annonces ». 6. Web : recherche et fiche. 7. Vérification, docs, PR.
 
 ## Lot 6a — fait (backend)
 
