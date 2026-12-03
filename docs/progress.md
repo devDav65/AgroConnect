@@ -3,9 +3,10 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 3 — Back-office → **terminé côté code** (2026-12-03), en attente de ta validation, puis PR `phase2/lot3-backoffice` → `main` (fusion quand la CI est verte)
-- **Branche** : `phase2/lot3-backoffice`, créée depuis `main` à jour (après fusion de la PR #3)
-- **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (CI de la PR **verte**, vérifiée par `gh pr checks 3` le 2026-12-03 : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47068346349](https://github.com/devDav65/AgroConnect/actions/runs/47068346349)). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
+- **Lot en cours** : 4 — Écrans de l'identité (mobile et web) → **à démarrer** : plan à présenter après réception du prompt du lot 4
+- **Branche** : `phase2/lot4-identity-screens`, créée depuis `main` à jour (après fusion de la PR #4)
+- **Lot précédent** : 3 — Back-office → terminé et **fusionné via la PR #4** le 2026-12-03 (commit de fusion `4e2c9c3`). CI de la PR **verte** : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47094809028](https://github.com/devDav65/AgroConnect/actions/runs/47094809028). Branche `phase2/lot3-backoffice` supprimée en local et sur `origin`
+- **Lots antérieurs** : 1 (PR #1 et #2) et 2 (PR #3) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
 ## Lot 3 — fait
@@ -33,7 +34,7 @@ Choix validés : e-mail et région **reportés** (pas de colonne : filtre et sta
 - `make test` : 210 tests backend (Testcontainers) et tests JS verts (shared 3 fichiers, admin 2 fichiers / 10 tests) ;
 - `make lint` vert ; `make gen-api` sans écart ;
 - gitleaks sans fuite sur tout l'historique ; `pnpm audit --audit-level high` vert (2 modérées connues, `minimatch`) ;
-- **Trivy non lancé localement** : le téléchargement de sa base a échoué deux fois (réseau). La CI le lancera sur la PR.
+- **Trivy non lancé localement** (téléchargement de sa base en échec, réseau) ; **vert dans la CI de la PR #4**.
 - **Parcours de bout en bout au niveau HTTP**, sur le vrai backend `dev` et le build de production du back-office : connexion réelle (mot de passe + enrôlement TOTP, puis vérification), rendu de chaque page avec les cookies de session, 21/21 scripts portant le nonce CSP, redirection vers `/login` sans session, rafraîchissement par le proxy (nouveaux cookies httpOnly/SameSite=Strict), ancien refresh token rejoué après la fenêtre de déduplication → session révoquée (`REFRESH_TOKEN_REUSED`).
 - **Non testé dans un vrai navigateur** : les clics (formulaires et server actions, boîtes de dialogue, QR code scanné par une application). Playwright n'est pas installé ; à tester à la main (section ci-dessous).
 
@@ -190,5 +191,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : relire le lot 3, compléter ton `.env`, tester (section « Tester le lot 3 »), puis me demander de pousser la branche et d'ouvrir la PR `phase2/lot3-backoffice` → `main` ; fusion quand la CI est verte (Trivy compris).
-2. Lot 4 : écrans mobiles et web de l'identité (`deviceId`, mutex de rafraîchissement, BFF de `apps/web` avec CSP à nonce) — `/clear` puis le prompt du lot 4.
+1. Toi : tester le back-office dans un navigateur (section « Tester le lot 3 »), si ce n'est pas déjà fait ; compléter ton `.env` (`MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `OTP_PEPPER`, `BOOTSTRAP_ADMIN_*`).
+2. Lot 4 : écrans mobiles et web de l'identité (`deviceId` toujours envoyé, mutex de rafraîchissement, BFF de `apps/web` avec CSP à nonce) — m'envoyer le prompt du lot 4 ; je présenterai le plan avant d'écrire du code.
