@@ -92,7 +92,7 @@ export interface paths {
     put?: never;
     /**
      * Renouveler les jetons
-     * @description Le refresh token présenté est consommé. Le réutiliser révoque toute la session.
+     * @description Le refresh token présenté est consommé. Le réutiliser révoque toute la session, sauf rejeu par le même appareil (deviceId) dans les 60 s, tant que son successeur n'a pas servi : le successeur est alors révoqué et une nouvelle paire est émise (ADR 0004).
      */
     post: operations['refresh'];
     delete?: never;
@@ -208,6 +208,12 @@ export interface components {
     };
     /** @description Connexion par numéro et mot de passe */
     LoginRequest: {
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       /** @example Tecno Spark 10 */
       deviceName?: string;
       password: string;
@@ -262,12 +268,24 @@ export interface components {
     };
     /** @description Échange d'un refresh token contre de nouveaux jetons (rotation) */
     RefreshRequest: {
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil envoyé à la connexion. Sans lui, aucun rejeu n'est toléré (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       refreshToken: string;
     };
     /** @description Inscription après vérification du numéro par OTP */
     RegisterRequest: {
       /** @description Acceptation des CGU (obligatoire) */
       acceptTerms?: boolean;
+      /**
+       * Format: uuid
+       * @description Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).
+       * @example 0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05
+       */
+      deviceId?: string;
       /** @example Tecno Spark 10 */
       deviceName?: string;
       /** @example Kossi Mensah */

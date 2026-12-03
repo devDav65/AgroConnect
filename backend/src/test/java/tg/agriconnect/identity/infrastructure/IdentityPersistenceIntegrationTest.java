@@ -102,8 +102,8 @@ class IdentityPersistenceIntegrationTest {
     void credentialSessionRefreshTokenAndConsentAreLinkedToTheUser() throws Exception {
         User user = newUser();
         credentials.saveAndFlush(new UserCredential(user.getId(), "$argon2id$v=19$m=16384,t=2,p=1$test", NOW));
-        UserSession session = sessions.saveAndFlush(
-                UserSession.open(user.getId(), "Itel A70", "okhttp/4", InetAddress.getByName("196.170.2.3"), NOW));
+        UserSession session = sessions.saveAndFlush(UserSession.open(
+                user.getId(), null, "Itel A70", "okhttp/4", InetAddress.getByName("196.170.2.3"), NOW));
         String hash = UUID.randomUUID().toString().replace("-", "").repeat(2);
         refreshTokens.saveAndFlush(new RefreshToken(session.getId(), hash, NOW.plus(30, ChronoUnit.DAYS)));
         consents.saveAndFlush(new Consent(user.getId(), ConsentType.TERMS_OF_SERVICE, "2026-12", null, NOW));
@@ -132,8 +132,8 @@ class IdentityPersistenceIntegrationTest {
     @Test
     void revokedSessionsAreNotListedAsActive() {
         User user = newUser();
-        UserSession active = sessions.saveAndFlush(UserSession.open(user.getId(), "A", null, null, NOW));
-        UserSession revoked = UserSession.open(user.getId(), "B", null, null, NOW);
+        UserSession active = sessions.saveAndFlush(UserSession.open(user.getId(), null, "A", null, null, NOW));
+        UserSession revoked = UserSession.open(user.getId(), null, "B", null, null, NOW);
         revoked.revoke(SessionRevocationReason.LOGOUT, NOW);
         sessions.saveAndFlush(revoked);
 

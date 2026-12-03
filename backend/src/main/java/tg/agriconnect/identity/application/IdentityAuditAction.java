@@ -12,6 +12,8 @@ enum IdentityAuditAction implements AuditAction {
     LOGIN_REFUSED,
     /** Refresh token déjà échangé présenté de nouveau : session révoquée. */
     REFRESH_TOKEN_REUSED,
+    /** Refresh token échangé rejoué pendant la période de grâce par le même appareil (ADR 0004). */
+    REFRESH_TOKEN_GRACE_REPLAYED,
     LOGOUT,
     /** Mot de passe réinitialisé par OTP : toutes les sessions sont révoquées. */
     PASSWORD_RESET,

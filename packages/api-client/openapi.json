@@ -110,7 +110,7 @@
     },
     "/api/v1/auth/refresh" : {
       "post" : {
-        "description" : "Le refresh token présenté est consommé. Le réutiliser révoque toute la session.",
+        "description" : "Le refresh token présenté est consommé. Le réutiliser révoque toute la session, sauf rejeu par le même appareil (deviceId) dans les 60 s, tant que son successeur n'a pas servi : le successeur est alors révoqué et une nouvelle paire est émise (ADR 0004).",
         "operationId" : "refresh",
         "requestBody" : {
           "content" : {
@@ -321,6 +321,12 @@
         "type" : "object",
         "description" : "Connexion par numéro et mot de passe",
         "properties" : {
+          "deviceId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).",
+            "example" : "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05"
+          },
           "deviceName" : {
             "type" : "string",
             "example" : "Tecno Spark 10",
@@ -429,6 +435,12 @@
         "type" : "object",
         "description" : "Échange d'un refresh token contre de nouveaux jetons (rotation)",
         "properties" : {
+          "deviceId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identifiant de l'appareil envoyé à la connexion. Sans lui, aucun rejeu n'est toléré (ADR 0004).",
+            "example" : "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05"
+          },
           "refreshToken" : {
             "type" : "string",
             "maxLength" : 128,
@@ -444,6 +456,12 @@
           "acceptTerms" : {
             "type" : "boolean",
             "description" : "Acceptation des CGU (obligatoire)"
+          },
+          "deviceId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identifiant de l'appareil (UUID généré à l'installation). Facultatif ; l'application mobile l'envoie toujours (ADR 0004).",
+            "example" : "0193a5e2-7c1d-7b3e-9f20-4a6c2d8e1f05"
           },
           "deviceName" : {
             "type" : "string",

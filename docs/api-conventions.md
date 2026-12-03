@@ -89,7 +89,8 @@ Les entités portent une `version`. Une modification concurrente renvoie `409 CO
 Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`security.md`](security.md).
 
 - En-tête `Authorization: Bearer <access token>`. Le mobile garde ses jetons dans `expo-secure-store` ; le web et l'admin passeront par leur BFF (cookies `httpOnly`, lot 4).
-- **Access token** : JWT de 15 min. **Refresh token** : chaîne opaque de 30 jours, **à usage unique** : chaque `/auth/refresh` en renvoie un nouveau, à conserver à la place de l'ancien. Présenter de nouveau un refresh token déjà utilisé révoque toute la session.
+- **Access token** : JWT de 15 min. **Refresh token** : chaîne opaque de 30 jours, **à usage unique** : chaque `/auth/refresh` en renvoie un nouveau, à conserver à la place de l'ancien. Présenter de nouveau un refresh token déjà utilisé révoque toute la session, sauf rejeu par le même appareil dans les 60 s tant que le successeur n'a pas servi ([ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md)).
+- **`deviceId`** : UUID facultatif généré par l'appareil à l'installation, envoyé à `/auth/register`, `/auth/login` et `/auth/refresh`. Sans lui, aucun rejeu n'est toléré. Une valeur qui n'est pas un UUID → `400 MALFORMED_REQUEST`. Les clients ne lancent qu'un rafraîchissement à la fois et enregistrent le nouveau refresh token avant toute autre requête.
 - Toute route exige un jeton, sauf celles déclarées publiques par leur module. Un jeton invalide est refusé (`401`) même sur une route publique.
 - Permissions `ressource:action` vérifiées sur chaque endpoint (`@PreAuthorize`), plus un contrôle de propriété sur chaque ressource. L'utilisateur courant vient toujours du jeton, jamais de l'URL ni du corps.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.

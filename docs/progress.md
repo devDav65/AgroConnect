@@ -100,9 +100,14 @@ make mobile # scanner le QR code avec Expo Go, ouvrir « État de connexion au s
 make test && make lint && make gen-api && git status   # rien à committer après gen-api
 ```
 
+## Exigences reportées au lot 4 (clients)
+
+- **`deviceId` toujours envoyé par l'application mobile** (UUID généré à l'installation, conservé dans `expo-secure-store`) à l'inscription, à la connexion et à chaque rafraîchissement : sans lui, la période de grâce de l'[ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md) ne s'applique pas.
+- Un seul rafraîchissement à la fois (mutex) ; nouveau refresh token enregistré avant toute autre requête.
+
 ## Problèmes connus
 
-- **Refresh sur réseau instable (à décider)** : si la réponse d'un `/auth/refresh` se perd (2G/3G) et que l'application renvoie l'ancien refresh token, c'est traité comme une réutilisation et la session est révoquée (l'utilisateur doit se reconnecter). C'est la règle stricte de CLAUDE.md §5. Une tolérance courte (ex. 30 s) éviterait ces déconnexions au prix d'une petite fenêtre de réutilisation ; elle demanderait un amendement de l'ADR 0003.
+- **Refresh sur réseau instable** : résolu par l'[ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md) (période de grâce de 60 s, même appareil, successeur inutilisé).
 
 - **`.env` local à compléter** : le backend ne démarre plus en `dev` sans `JWT_SECRET` et `OTP_PEPPER`. Copier les nouvelles variables de `.env.example`.
 - **Pas de fournisseur SMS réel** (TODO(verify)) : le profil `prod` ne peut pas démarrer tant qu'un fournisseur n'est pas choisi et intégré derrière `SmsSender`.

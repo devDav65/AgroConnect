@@ -74,7 +74,7 @@ class SuperAdminBootstrapIntegrationTest {
         String phone = randomPhone();
         bootstrap.ensureSuperAdmin(phone, ADMIN_PASSWORD, "Super-administrateur");
 
-        assertThatThrownBy(() -> authService.login(phone, ADMIN_PASSWORD, null, new ClientInfo(null, null)))
+        assertThatThrownBy(() -> authService.login(phone, ADMIN_PASSWORD, null, null, new ClientInfo(null, null)))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(IdentityErrorCode.INVALID_CREDENTIALS));

@@ -24,6 +24,10 @@ public class UserSession extends BaseEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
+    /** Identifiant d'appareil déclaré par le client (ADR 0004), facultatif. */
+    @Column(name = "device_id", updatable = false)
+    private UUID deviceId;
+
     @Column(name = "device_name", length = Limits.DEVICE_NAME_MAX)
     private String deviceName;
 
@@ -47,9 +51,10 @@ public class UserSession extends BaseEntity {
     protected UserSession() {}
 
     public static UserSession open(
-            UUID userId, String deviceName, String userAgent, InetAddress ipAddress, Instant now) {
+            UUID userId, UUID deviceId, String deviceName, String userAgent, InetAddress ipAddress, Instant now) {
         UserSession session = new UserSession();
         session.userId = Objects.requireNonNull(userId, "userId");
+        session.deviceId = deviceId;
         session.deviceName = Limits.truncate(blankToNull(deviceName), Limits.DEVICE_NAME_MAX);
         session.userAgent = Limits.truncate(blankToNull(userAgent), Limits.USER_AGENT_MAX);
         session.ipAddress = ipAddress;
@@ -59,6 +64,15 @@ public class UserSession extends BaseEntity {
 
     public UUID getUserId() {
         return userId;
+    }
+
+    public UUID getDeviceId() {
+        return deviceId;
+    }
+
+    /** Même appareil que celui de la connexion : les deux identifiants sont renseignés et égaux. */
+    public boolean isSameDevice(UUID otherDeviceId) {
+        return deviceId != null && deviceId.equals(otherDeviceId);
     }
 
     public String getDeviceName() {
