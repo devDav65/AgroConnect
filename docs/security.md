@@ -9,8 +9,8 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 | Exigence            | Détail                                                                                                                                                                                       | Lot | État |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
 | Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ⏳   |
-| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ⏳   |
-| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ⏳   |
+| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ✅   |
+| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ✅   |
 | Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ⏳   |
 | Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ⏳   |
 | Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ⏳   |
@@ -24,6 +24,13 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 - Pas d'affectation en masse (API3:2023) : les DTO d'entrée ne contiennent que les champs modifiables par l'appelant.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
 - Refus par défaut : toute route non déclarée exige une authentification. ✅ (lot 1, `SecurityConfig`)
+
+### OTP : détails de mise en œuvre (lot 2)
+
+- `OtpService` (module `identity`) : HMAC-SHA256 du code lié au numéro et à l'usage (`SIGNUP`, `PASSWORD_RESET`), clé `OTP_PEPPER` ; clés Redis `otp:<usage>:<sha256 du numéro>`. Stockage et décompte des essais par scripts Lua (atomiques) ; usage unique garanti par la suppression de la clé.
+- Limites : délai de renvoi 60 s par numéro et par usage ; 5 demandes par heure et par numéro ; 30 demandes par 10 min et par IP (large à cause du CGNAT des opérateurs mobiles, à ajuster au pilote).
+- Anti-énumération : réponse identique que le numéro ait un compte ou non. Inscription d'un numéro déjà inscrit → SMS « vous avez déjà un compte » sans code ; réinitialisation pour un numéro inconnu, suspendu ou interne → aucun SMS.
+- Fournisseur SMS : port `SmsSender` (module `notification`). `console` en dev, **refusé au démarrage en `prod`** ; aucun fournisseur réel (TODO(verify)), donc la prod ne démarre pas tant qu'il n'est pas choisi.
 
 ### Matrice rôles × permissions
 

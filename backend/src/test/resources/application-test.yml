@@ -6,6 +6,9 @@ POSTGRES_USER: unused
 POSTGRES_PASSWORD: unused
 REDIS_HOST: unused
 REDIS_PASSWORD: ''
+# Clé de test (Base64 de « dev-only-… », reconnue par .gitleaks.toml). Pas de fournisseur SMS :
+# les tests d'intégration utilisent RecordingSmsSender.
+OTP_PEPPER: ZGV2LW9ubHktdGVzdC1vdHAtcGVwcGVyLWtleS0wMDAwMDA=
 
 app:
   cors:

@@ -61,6 +61,12 @@ springdoc:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  sms:
+    # `console` (dev uniquement, refusé en prod). Aucun fournisseur réel pour l'instant : TODO(verify).
+    provider: ${SMS_PROVIDER:}
+  otp:
+    # Clé HMAC des OTP stockés dans Redis (Base64, 32 octets minimum) : ADR 0003. Aucune valeur par défaut.
+    pepper: ${OTP_PEPPER}
   security:
     # Rend /v3/api-docs et Swagger UI accessibles sans authentification (dev uniquement).
     expose-api-docs: false

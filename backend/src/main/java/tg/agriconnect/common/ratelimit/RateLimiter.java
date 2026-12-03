@@ -4,12 +4,10 @@ import io.github.bucket4j.BucketConfiguration;
 import io.github.bucket4j.ConsumptionProbe;
 import io.github.bucket4j.distributed.proxy.ProxyManager;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Service;
+import tg.agriconnect.common.crypto.Hashes;
 import tg.agriconnect.common.error.BusinessException;
 import tg.agriconnect.common.error.CommonErrorCode;
 import tg.agriconnect.common.error.ProblemDetails;
@@ -57,15 +55,6 @@ public class RateLimiter {
     }
 
     static byte[] key(RateLimitPolicy policy, String subject) {
-        return (KEY_PREFIX + policy.name() + ":" + sha256Hex(subject)).getBytes(StandardCharsets.UTF_8);
-    }
-
-    private static String sha256Hex(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 est toujours disponible", impossible);
-        }
+        return (KEY_PREFIX + policy.name() + ":" + Hashes.sha256Hex(subject)).getBytes(StandardCharsets.UTF_8);
     }
 }

@@ -3,7 +3,7 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 3/9
+- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 4/9
 - **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2)
 - **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → **terminé**, validé sur appareil réel et fusionné dans `main` (PR #1 et #2)
 
@@ -16,7 +16,7 @@ Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'
 | 1     | ADR 0003, journal, variables d'environnement (`JWT_SECRET`, `OTP_PEPPER`, `SMS_PROVIDER`, admin) | ✅   |
 | 2     | `common` : `audit_logs` (V2), service d'audit, `AuditorAware`, socle de rate limiting            | ✅   |
 | 3     | `identity` : schéma (V3), référentiel rôles/permissions (V4), entités, repositories              | ✅   |
-| 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ⏳   |
+| 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ✅   |
 | 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ⏳   |
 | 6     | Mot de passe oublié, changement de mot de passe, `/me`, sessions                                 | ⏳   |
 | 7     | Création idempotente du super-admin au démarrage                                                 | ⏳   |
@@ -29,6 +29,7 @@ Décisions de l'étape 1 :
 - Étape 2 : **Bucket4j 8.23.0** (`bucket4j_jdk17-core` + `-lettuce`, vérifiée sur Maven Central le 2026-12-02), branché sur le client Lettuce de Spring Data Redis (même hôte et mot de passe). Remplissage par intervalle ; clés Redis `rate-limit:<politique>:<sha256 du sujet>` qui expirent une fois le seau plein. `AuditLogger` écrit en JDBC (`JdbcClient`, requêtes paramétrées) dans une transaction `REQUIRES_NEW`. `Retry-After` envoyé pour toute `BusinessException` portant `retryAfterSeconds`.
 - Tests : le Redis des tests exige désormais un mot de passe (comme en dev/prod) ; contre-essai fait (sans mot de passe → `NOAUTH`). Annotation `@IntegrationTest` partagée (un seul contexte Spring, donc un seul jeu de conteneurs).
 - Étape 3 : `roles` et `permissions` ont pour clé primaire leur code stable (référentiels, exception documentée dans `data-model.md`). Le caractère libre / attribué par un admin / interne d'un rôle est une règle du code (`RoleCode`), pas une colonne. Le domaine refuse un numéro qui n'est pas `+228` + 8 chiffres ; la base n'impose que le format E.164 générique. Rôles chargés avec l'utilisateur (`@ElementCollection` EAGER, quelques lignes au plus).
+- Étape 4 : OTP selon `docs/security.md` (HMAC, Lua, limites 60 s / 5 par heure et par numéro / 30 par 10 min et par IP). SMS en français **sans accents** (alphabet GSM 7 bits : 160 caractères par SMS au lieu de 70). `Hashes` (SHA-256, HMAC, comparaison en temps constant) et `PhoneMasker` (`+228 90 •• •• 56`) dans `common`. Tests : `RecordingSmsSender` remplace le fournisseur SMS. Démarrage en `dev` vérifié (migrations V2 à V4 appliquées, fournisseur `console` actif).
 - `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` sont vides par défaut : aucun numéro inventé ; super-admin non créé tant qu'ils ne sont pas renseignés.
 
 Hors lot : écrans (lot 4), connexion et MFA du back-office et gestion des utilisateurs par un admin (lot 3), e-mail, organisations, export et suppression du compte.
@@ -78,6 +79,9 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **`.env` local à compléter** : le backend ne démarre plus en `dev` sans `OTP_PEPPER` (et bientôt `JWT_SECRET`). Copier les nouvelles variables de `.env.example`.
+- **Pas de fournisseur SMS réel** (TODO(verify)) : le profil `prod` ne peut pas démarrer tant qu'un fournisseur n'est pas choisi et intégré derrière `SmsSender`.
+
 - Skill `cybersecurity` : dossier réel versionné dans `.claude/skills/` (16 fichiers suivis par Git), conservé tel quel par décision du propriétaire.
 - Machine de dev : port Redis 6379 déjà pris par un autre projet (`.env` local en 6380) ; port 8081 pris par un autre conteneur, Metro utilise automatiquement 8082.
 - Téléphone réel : si l'écran de statut affiche « injoignable », vérifier que le pare-feu de la machine autorise le port 8080 en entrée sur le Wi-Fi.
@@ -88,4 +92,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-Lot 2, étape 4 : OTP (Redis, HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`.
+Lot 2, étape 5 : inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion.

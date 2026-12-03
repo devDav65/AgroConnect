@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MvcResult;
         })
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, TestSmsConfiguration.class})
 class OpenApiExportTest {
 
     static final Path OUTPUT = Path.of("..", "packages", "api-client", "openapi.json");
