@@ -316,6 +316,38 @@ Visibilité : négociation ou commande d'un tiers → `404`. Demande non visible
 | `ORDER_NOT_ALLOWED`           | 403    | Action réservée à l'autre partie (ex. l'acheteur qui déclare la livraison)                              |
 | `ORDER_STATUS_CONFLICT`       | 409    | Étape impossible dans l'état actuel (annulation après livraison…)                                       |
 
+### Messagerie (module messaging, lot 9a, [ADR 0011](adr/0011-messagerie-et-notifications.md))
+
+| Méthode et chemin                                 | Accès                         | Effet                                                                                                                                                                      |
+| ------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/conversations`                      | `message:write` + partie      | `{ purchaseRequestId, sellerId? }` → `201` (créée) ou `200` (existante). `sellerId` obligatoire pour l'acheteur d'un besoin ouvert (producteur qui a fait une proposition) |
+| `GET /api/v1/conversations/{id}`                  | `message:write` + participant | Conversation : parties, `productCode`, dernier message, `unreadCount`, `otherLastReadAt` (accusé de lecture de l'autre partie)                                             |
+| `GET /api/v1/conversations/{id}/messages`         | `message:write` + participant | Messages paginés, les plus récents d'abord ; `author` (`BUYER` ou `SELLER`), `mine`, `deleted` (sans `body`)                                                               |
+| `POST /api/v1/conversations/{id}/messages`        | `message:write` + participant | `{ body }` (1 à 1 000 caractères) → `201` ; `Idempotency-Key` accepté ; 30 messages par minute                                                                             |
+| `POST /api/v1/conversations/{id}/read`            | `message:write` + participant | `204` ; lu jusqu'au dernier message                                                                                                                                        |
+| `DELETE /api/v1/messages/{id}`                    | `message:write` + auteur      | Suppression logique ; l'autre participant → `403 MESSAGE_NOT_ALLOWED`                                                                                                      |
+| `GET /api/v1/me/conversations?purchaseRequestId=` | `message:write`               | Mes conversations, les plus récemment actives d'abord                                                                                                                      |
+
+Conversation ou message d'un tiers → `404`. Parties `{ id, displayName, verified }`, **jamais le téléphone**.
+
+| Code                          | Statut | Signification pour le client                                                                     |
+| ----------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
+| `CONVERSATION_NOT_FOUND`      | 404    | Conversation inexistante ou non visible                                                          |
+| `CONVERSATION_SOURCE_INVALID` | 409    | Pas partie de la demande, producteur sans proposition sur ce besoin, `sellerId` absent ou erroné |
+| `MESSAGE_NOT_FOUND`           | 404    | Message inexistant ou non visible                                                                |
+| `MESSAGE_NOT_ALLOWED`         | 403    | Suppression du message de l'autre partie                                                         |
+
+### Notifications in-app (module notification, lot 9a)
+
+| Méthode et chemin                           | Accès          | Effet                                                       |
+| ------------------------------------------- | -------------- | ----------------------------------------------------------- |
+| `GET /api/v1/me/notifications?unreadOnly=`  | `profile:read` | Mes notifications (les plus récemment mises à jour d'abord) |
+| `GET /api/v1/me/notifications/unread-count` | `profile:read` | `{ count }` (pastille)                                      |
+| `POST /api/v1/me/notifications/{id}/read`   | destinataire   | Notification lue ; celle d'un autre → `404 NOT_FOUND`       |
+| `POST /api/v1/me/notifications/read-all`    | `profile:read` | `{ count }` notifications marquées lues                     |
+
+Notification : `type`, `subjectType` (`PURCHASE_REQUEST`, `NEGOTIATION`, `ORDER`, `CONVERSATION`) et `subjectId` (écran à ouvrir), `productCode`, `actorName`, `occurrences`, `read`. **Aucun texte** : le client le compose selon `type` ; le contenu des messages n'y figure jamais. Créées de façon asynchrone après l'action (quelques centaines de millisecondes).
+
 ### Limitation de débit
 
 Dépassement → `429 TOO_MANY_REQUESTS` avec la propriété `retryAfterSeconds` et l'en-tête standard `Retry-After` (secondes). Valeurs : [`security.md`](security.md#limites-de-débit-de-lauthentification-lot-2).

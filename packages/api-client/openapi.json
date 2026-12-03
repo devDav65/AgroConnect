@@ -28,6 +28,9 @@
     "description" : "Annonces de vente des producteurs",
     "name" : "Annonces"
   }, {
+    "description" : "Notifications in-app : demandes, offres, commandes, messages",
+    "name" : "Notifications"
+  }, {
     "description" : "Catégories, produits et unités",
     "name" : "Back-office — référentiels"
   }, {
@@ -48,6 +51,9 @@
   }, {
     "description" : "Envoi de photos par URL pré-signée",
     "name" : "Photos"
+  }, {
+    "description" : "Conversations entre l'acheteur et le vendeur d'une demande d'achat",
+    "name" : "Messagerie"
   }, {
     "description" : "Statistiques provisoires des comptes",
     "name" : "Back-office — tableau de bord"
@@ -174,7 +180,7 @@
     },
     "/api/v1/admin/admins/{adminId}" : {
       "get" : {
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "adminId",
@@ -1300,7 +1306,7 @@
     "/api/v1/admin/users/{userId}" : {
       "get" : {
         "description" : "Numéro complet, rôles, historique des statuts.",
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -1660,6 +1666,205 @@
         },
         "summary" : "Référentiels actifs",
         "tags" : [ "Référentiels" ]
+      }
+    },
+    "/api/v1/conversations" : {
+      "post" : {
+        "operationId" : "open_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenConversationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ouvrir la conversation d'une demande d'achat (201), ou la retrouver (200)",
+        "tags" : [ "Messagerie" ]
+      }
+    },
+    "/api/v1/conversations/{id}" : {
+      "get" : {
+        "operationId" : "get_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire une conversation (participants seulement)",
+        "tags" : [ "Messagerie" ]
+      }
+    },
+    "/api/v1/conversations/{id}/messages" : {
+      "get" : {
+        "operationId" : "messages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseMessageDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Messages d'une conversation, les plus récents d'abord",
+        "tags" : [ "Messagerie" ]
+      },
+      "post" : {
+        "operationId" : "send",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Clé unique par message",
+          "in" : "header",
+          "name" : "Idempotency-Key"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessageDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Envoyer un message (Idempotency-Key recommandé ; 30 par minute)",
+        "tags" : [ "Messagerie" ]
+      }
+    },
+    "/api/v1/conversations/{id}/read" : {
+      "post" : {
+        "operationId" : "read_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Marquer la conversation comme lue jusqu'au dernier message",
+        "tags" : [ "Messagerie" ]
       }
     },
     "/api/v1/listings" : {
@@ -2100,9 +2305,78 @@
         "tags" : [ "Mon compte" ]
       }
     },
+    "/api/v1/me/conversations" : {
+      "get" : {
+        "operationId" : "mine_4",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "purchaseRequestId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseConversationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes conversations, les plus récemment actives d'abord",
+        "tags" : [ "Messagerie" ]
+      }
+    },
     "/api/v1/me/listings" : {
       "get" : {
-        "operationId" : "mine_2",
+        "operationId" : "mine_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2171,7 +2445,7 @@
     },
     "/api/v1/me/negotiations" : {
       "get" : {
-        "operationId" : "mine_1",
+        "operationId" : "mine_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2244,6 +2518,150 @@
         } ],
         "summary" : "Mes négociations (tri : updatedAt, createdAt ; dernière offre seulement)",
         "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/me/notifications" : {
+      "get" : {
+        "operationId" : "mine_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "unreadOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseNotificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes notifications, les plus récentes d'abord",
+        "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/me/notifications/read-all" : {
+      "post" : {
+        "operationId" : "readAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarkedRead"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Tout marquer comme lu",
+        "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/me/notifications/unread-count" : {
+      "get" : {
+        "operationId" : "unreadCount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Nombre de notifications non lues (pastille)",
+        "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/me/notifications/{id}/read" : {
+      "post" : {
+        "operationId" : "read",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Marquer une notification comme lue",
+        "tags" : [ "Notifications" ]
       }
     },
     "/api/v1/me/orders" : {
@@ -2630,6 +3048,37 @@
         } ],
         "summary" : "Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé)",
         "tags" : [ "Photos" ]
+      }
+    },
+    "/api/v1/messages/{id}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessageDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Supprimer son message (il reste « Message supprimé »)",
+        "tags" : [ "Messagerie" ]
       }
     },
     "/api/v1/negotiations" : {
@@ -3591,6 +4040,55 @@
         },
         "required" : [ "currentPassword", "newPassword" ]
       },
+      "ConversationResponse" : {
+        "type" : "object",
+        "description" : "Conversation. unreadCount : messages de l'autre partie non lus ; otherLastReadAt : accusé de lecture de l'autre partie (fiche seulement).",
+        "properties" : {
+          "buyer" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastMessage" : {
+            "$ref" : "#/components/schemas/MessageDto"
+          },
+          "lastMessageAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "otherLastReadAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "purchaseRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "unreadCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewerRole" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          }
+        }
+      },
       "CounterOfferRequest" : {
         "type" : "object",
         "properties" : {
@@ -3929,6 +4427,15 @@
         },
         "required" : [ "password", "phone" ]
       },
+      "MarkedRead" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "MeResponse" : {
         "type" : "object",
         "description" : "Profil de l'utilisateur connecté",
@@ -4002,6 +4509,33 @@
           "width" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "MessageDto" : {
+        "type" : "object",
+        "description" : "Message. body absent si supprimé ; author : BUYER ou SELLER ; mine : écrit par le lecteur",
+        "properties" : {
+          "author" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mine" : {
+            "type" : "boolean"
           }
         }
       },
@@ -4201,6 +4735,49 @@
         },
         "required" : [ "code", "names", "sortOrder" ]
       },
+      "NotificationResponse" : {
+        "type" : "object",
+        "description" : "Notification. Le texte est composé par le client selon type ; subjectType et subjectId désignent l'écran à ouvrir ; occurrences : messages regroupés d'une conversation.",
+        "properties" : {
+          "actorName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurrences" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectType" : {
+            "type" : "string",
+            "enum" : [ "PURCHASE_REQUEST", "NEGOTIATION", "ORDER", "CONVERSATION" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PURCHASE_REQUEST_RECEIVED", "PURCHASE_REQUEST_ACCEPTED", "PURCHASE_REQUEST_DECLINED", "OFFER_RECEIVED", "NEGOTIATION_AGREED", "NEGOTIATION_BROKEN", "ORDER_DELIVERED", "ORDER_RECEIVED", "PAYMENT_DECLARED", "PAYMENT_CONFIRMED", "ORDER_CANCELLED", "MESSAGE_RECEIVED" ]
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "OfferDto" : {
         "type" : "object",
         "description" : "Offre. author : BUYER ou SELLER. totalXof : quantité × prix, arrondi au franc.",
@@ -4275,6 +4852,21 @@
           }
         },
         "required" : [ "quantity", "unitPriceXof" ]
+      },
+      "OpenConversationRequest" : {
+        "type" : "object",
+        "description" : "Conversation d'une demande d'achat. sellerId : obligatoire pour l'acheteur d'un besoin ouvert (producteur qui a fait une proposition), sinon facultatif.",
+        "properties" : {
+          "purchaseRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sellerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "purchaseRequestId" ]
       },
       "OpenNegotiationRequest" : {
         "type" : "object",
@@ -4433,6 +5025,33 @@
           }
         }
       },
+      "PageResponseConversationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConversationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PageResponseListingResponse" : {
         "type" : "object",
         "properties" : {
@@ -4460,6 +5079,33 @@
           }
         }
       },
+      "PageResponseMessageDto" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PageResponseNegotiationResponse" : {
         "type" : "object",
         "properties" : {
@@ -4467,6 +5113,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/NegotiationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseNotificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationResponse"
             }
           },
           "page" : {
@@ -5009,6 +5682,18 @@
           }
         }
       },
+      "SendMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "Texte, 1 000 caractères au plus. Ne pas y mettre son numéro.",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "body" ]
+      },
       "SessionResponse" : {
         "type" : "object",
         "description" : "Session active sur un appareil",
@@ -5203,6 +5888,15 @@
             "format" : "date-time"
           },
           "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "UnreadCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
             "type" : "integer",
             "format" : "int64"
           }

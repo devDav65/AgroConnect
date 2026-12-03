@@ -3,7 +3,7 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9a — Messagerie et notifications in-app (backend) → **plan validé le 2026-12-03** ([ADR 0011](adr/0011-messagerie-et-notifications.md))
+- **Lot en cours** : 9a — Messagerie et notifications in-app (backend) → **fait le 2026-12-03, PR à ouvrir** ([ADR 0011](adr/0011-messagerie-et-notifications.md))
 - **Branche** : `phase3/lot9a-messaging-backend`, créée depuis `main` à jour (après fusion de la PR #11)
 - **Lot précédent** : 8b — Écrans de négociation et de commandes → **fusionné via la PR #11** le 2026-12-03 (commit de fusion `0c92622`), CI verte. Branche supprimée
 - **Lots antérieurs** : 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
@@ -14,6 +14,32 @@
 1. Docs : ADR 0011, plan. 2. `feat(messaging)` : V16, conversations liées à une demande d'achat (acheteur et vendeur), messages texte (1 000 caractères, suppression logique par l'auteur), accusés de lecture, `Idempotency-Key`, 30 messages par minute, permission `message:write`. 3. `feat(notification)` : registre d'événements Spring Modulith, événements de `marketplace`, `trade` et `messaging`, notifications in-app (liste, compteur de non-lus, lecture), une seule non lue par conversation, purge à 90 jours. 4. Vérification, client TS régénéré, docs, PR.
 
 Hors lot : écrans (9b) ; push FCM (9c, projet Firebase requis) ; SMS et e-mail de notification ; photos dans les messages ; signalements (lot 10).
+
+## Lot 9a — fait (messagerie et notifications in-app, backend)
+
+Commits sur `phase3/lot9a-messaging-backend` : `978d571` (docs : plan, ADR 0011), `89f8c2b` (`feat(messaging)`), `59e9db8` (`feat(notification)`), puis docs et client TS régénéré.
+
+- **Messagerie** (V16) : une conversation par demande d'achat et vendeur (demande ciblée : vendeur de l'annonce ; besoin ouvert : producteur qui a fait une proposition, via `trade.TradeLookup`). Messages texte de 1 000 caractères au plus, suppression logique par l'auteur, accusés de lecture, nombre de non-lus, `Idempotency-Key`, 30 messages par minute, permission `message:write`.
+- **Notifications in-app** (V17) : événement public `NotificationRequested` publié par `marketplace`, `trade` et `messaging`, traité après le commit par `notification` (`@ApplicationModuleListener`, registre d'événements JPA de Spring Modulith, nouvelle dépendance `spring-modulith-starter-jpa`). Une seule notification non lue par conversation, purge à 90 jours. Endpoints `/api/v1/me/notifications`.
+
+### Décisions du lot 9a
+
+- **Sens de l'événement inversé** par rapport à la formulation initiale de l'ADR (cycle `identity` → `notification` sinon) : détaillé dans les Conséquences de l'ADR 0011.
+- Schéma du registre copié du fichier officiel `schemas/v2/schema-postgresql.sql` de `spring-modulith-events-jdbc` 2.2.0 (la variante JPA n'en fournit pas) ; publications supprimées une fois traitées, rejouées au redémarrage.
+- Les nouveaux codes d'erreur (`CONVERSATION_*`, `MESSAGE_*`) seront ajoutés à `KNOWN_ERROR_CODES` et traduits au lot 9b, avec les écrans.
+
+### Tester le lot 9a
+
+1. `make up`, puis `make backend` ; Swagger : http://localhost:8080/swagger-ui.html, tags « Messagerie » et « Notifications ».
+2. Deux comptes (producteur avec une annonce, acheteur) ; l'acheteur envoie une demande : `GET /api/v1/me/notifications` du producteur → `PURCHASE_REQUEST_RECEIVED`.
+3. `POST /api/v1/conversations {"purchaseRequestId": …}` (201, puis 200 côté vendeur), deux messages de l'acheteur : le vendeur voit `unreadCount: 2` et **une** notification `MESSAGE_RECEIVED` avec `occurrences: 2`.
+4. `POST /conversations/{id}/read` (vendeur) → `otherLastReadAt` côté acheteur ; `DELETE /messages/{id}` par le vendeur → `403`, par l'auteur → `deleted: true` ; un tiers → `404`.
+
+### Vérifications faites
+
+- `./mvnw verify` : 297 tests verts (Testcontainers), dont `MessagingApiIntegrationTest`, `NotificationApiIntegrationTest`, `ModularityTest` (pas de cycle).
+- JS : typecheck, lint et tests verts (14 tâches turbo) ; client TS régénéré.
+- HTTP réel sur le backend `dev` (V16 et V17 appliquées) : notification de demande, ouverture puis réouverture (201/200), rejeu idempotent, non-lus, regroupement (`occurrences: 2`), accusé de lecture, suppression (403 puis 200), tiers 404, `read-all`. Registre vide après traitement, aucun texte de message dans les logs.
 
 ## Lot 8b — fait (écrans de négociation et de commandes)
 
@@ -477,6 +503,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 - Réseau local : l'iPhone n'a d'abord pas pu joindre la machine (Safari ne chargeait ni Metro ni le backend), puis l'a fait lors du test suivant. Si le problème revient : même Wi-Fi sans isolation des appareils, autorisation « Réseau local » pour Expo Go, ou partage de connexion de l'iPhone.
 
 ## Prochaine étape
+
+1. Lot 9a : PR vers `main` (sur ta demande), fusion quand la CI est verte ; puis plan du lot 9b (écrans de messagerie et de notifications, mobile et web). Lot 9c (push FCM) quand le projet Firebase existera.
 
 2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
 3. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).
