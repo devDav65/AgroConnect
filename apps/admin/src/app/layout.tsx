@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
+import { headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
 import './globals.css';
 import { Geist } from 'next/font/google';
@@ -17,6 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  // Lire l'en-tête du nonce rend chaque page dynamique : Next.js pose alors le nonce de la CSP
+  // (src/proxy.ts) sur ses propres scripts.
+  await headers();
   const locale = await getLocale();
   return (
     <html lang={locale} className={cn('h-full antialiased', 'font-sans', geist.variable)}>

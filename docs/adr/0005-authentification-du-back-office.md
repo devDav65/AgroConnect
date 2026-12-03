@@ -85,7 +85,8 @@ Contraintes :
 - **Aucun jeton n'est accessible au JavaScript du navigateur.**
 - `proxy.ts` redirige vers `/login` sans session et rafraîchit les jetons avant expiration, une seule fois par requête.
 - Lectures : server components. Écritures : server actions (contrôle d'origine de Next.js, plus `SameSite=Strict`).
-- CSP stricte avec nonce. Le QR code est rendu en SVG côté serveur.
+- CSP stricte avec nonce pour les scripts (`style-src 'unsafe-inline'` : les composants posent des attributs `style`, qu'un nonce ne couvre pas). Le QR code est rendu en SVG côté serveur.
+- **`cacheComponents` désactivé dans `apps/admin`** (ajout du 2026-12-03) : la documentation de Next.js 16 indique qu'une CSP à nonce exige un rendu dynamique de chaque page et qu'elle est incompatible avec la coque statique pré-rendue. Le back-office est entièrement authentifié et a peu d'utilisateurs : la sécurité prime. `apps/web` n'est pas concerné.
 
 ## Options écartées
 
