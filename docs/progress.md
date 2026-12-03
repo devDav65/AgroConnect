@@ -5,7 +5,7 @@
 - **Phase** : 2 — Fondations
 - **Lot en cours** : 3 — Back-office → **en cours** (démarré le 2026-12-03)
 - **Branche** : `phase2/lot3-backoffice`, créée depuis `main` à jour (après fusion de la PR #3)
-- **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (résultat de la CI sur la PR à confirmer : `gh` non authentifié sur la machine de dev). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
+- **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (CI de la PR **verte**, vérifiée par `gh pr checks 3` le 2026-12-03 : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47068346349](https://github.com/devDav65/AgroConnect/actions/runs/47068346349)). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
 ## Lot 2 — fait
@@ -115,7 +115,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 - Téléphone réel : si l'écran de statut affiche « injoignable », vérifier que le pare-feu de la machine autorise le port 8080 en entrée sur le Wi-Fi.
 - `next dev` et le template Expo créent un `AGENTS.md` dans chaque app (versionné pour garder l'arbre propre).
 - `pnpm audit` : 2 vulnérabilités **modérées** dans `minimatch` 10.2.6 : [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (déni de service par amplification de motifs glob) et, apparue pendant le lot 2, [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (`minimatch.escape()`, corrigée en 11.0.8 seulement). Même analyse pour les deux : Dépendance **transitive de prod** de `apps/mobile` (`expo` → `@expo/fingerprint` → `minimatch`), mais `@expo/fingerprint` est un outil Node.js de la CLI Expo (empreinte du projet natif) : il ne fait pas partie du bundle de l'application et ne traite que des motifs du projet. **Pas de correctif sans rupture** au 2026-11-28 : le correctif n'existe qu'en `minimatch` 11.0.1 (version majeure), alors que la dernière version de `@expo/fingerprint` (avec Expo 58.1.0) exige `^10.2.6`, et 10.2.6 est la dernière 10.x. Forcer la 11 par un `override` casserait la plage déclarée par Expo. À revoir à chaque mise à jour d'Expo (`pnpm audit`). Sous le seuil « high » de la CI.
-- CI GitHub : elle ne se déclenche que sur une pull request ou sur `main` ; résultat à confirmer dans l'onglet Actions (`gh` non installé sur la machine de dev).
+- CI GitHub : elle ne se déclenche que sur une pull request ou sur `main` ; résultat consultable avec `gh pr checks <n>`.
 - Réseau local : l'iPhone n'a d'abord pas pu joindre la machine (Safari ne chargeait ni Metro ni le backend), puis l'a fait lors du test suivant. Si le problème revient : même Wi-Fi sans isolation des appareils, autorisation « Réseau local » pour Expo Go, ou partage de connexion de l'iPhone.
 
 ## Prochaine étape
