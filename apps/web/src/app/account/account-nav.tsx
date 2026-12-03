@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
+  Handshake,
   Inbox,
   KeyRound,
   Megaphone,
   MonitorSmartphone,
+  Package,
   ShoppingBasket,
   UserRound,
 } from 'lucide-react';
@@ -18,9 +20,18 @@ const LINKS = [
   { href: '/account/requests', key: 'requests', icon: ShoppingBasket, role: 'BUYER' },
   { href: '/account/requests/received', key: 'received', icon: Inbox, role: 'PRODUCER' },
   { href: '/account/needs', key: 'needs', icon: Megaphone, role: 'PRODUCER' },
+  { href: '/account/negotiations', key: 'negotiations', icon: Handshake, role: 'TRADER' },
+  { href: '/account/orders', key: 'orders', icon: Package, role: 'TRADER' },
   { href: '/account/password', key: 'changePassword', icon: KeyRound, role: null },
   { href: '/account/sessions', key: 'sessions', icon: MonitorSmartphone, role: null },
 ] as const;
+
+/** `TRADER` : acheteur ou producteur (négociations et commandes). */
+function visible(role: string | null, roles: string[]) {
+  if (role === null) return true;
+  if (role === 'TRADER') return roles.includes('BUYER') || roles.includes('PRODUCER');
+  return roles.includes(role);
+}
 
 /** Navigation du compte ; les liens des demandes d'achat suivent les rôles de l'utilisateur. */
 export function AccountNav({ roles }: { roles: string[] }) {
@@ -29,26 +40,24 @@ export function AccountNav({ roles }: { roles: string[] }) {
   return (
     <nav aria-label={t('nav')}>
       <ul className="flex flex-col gap-1">
-        {LINKS.filter(({ role }) => role === null || roles.includes(role)).map(
-          ({ href, key, icon: Icon }) => {
-            const active = pathname === href;
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'flex min-h-12 items-center gap-3 rounded-lg px-3 font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none',
-                    active && 'bg-accent text-accent-foreground',
-                  )}
-                >
-                  <Icon aria-hidden className="size-5" />
-                  {t(key)}
-                </Link>
-              </li>
-            );
-          },
-        )}
+        {LINKS.filter(({ role }) => visible(role, roles)).map(({ href, key, icon: Icon }) => {
+          const active = pathname === href;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex min-h-12 items-center gap-3 rounded-lg px-3 font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none',
+                  active && 'bg-accent text-accent-foreground',
+                )}
+              >
+                <Icon aria-hidden className="size-5" />
+                {t(key)}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

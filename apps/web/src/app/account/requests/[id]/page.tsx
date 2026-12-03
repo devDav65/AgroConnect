@@ -7,10 +7,16 @@ import { ProblemText } from '@/components/problem-text';
 import { requestText } from '@/components/request-card';
 import { ErrorState } from '@/components/states';
 import { Alert } from '@/components/ui/alert';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { isListingId } from '@/lib/listing-search';
 import { getCatalog } from '@/lib/listings';
-import { availableActions, getPurchaseRequest } from '@/lib/purchase-requests';
+import {
+  availableActions,
+  getPurchaseRequest,
+  type PurchaseRequest,
+} from '@/lib/purchase-requests';
+import { getMyNegotiations } from '@/lib/trade';
 import { RequestActions } from './request-actions';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -86,9 +92,7 @@ export default async function RequestPage({
           {t('viewListing')}
         </Link>
       ) : null}
-      {request.status === 'ACCEPTED' ? (
-        <p className="text-muted-foreground">{t('nextStepSoon')}</p>
-      ) : null}
+      <TradeLinks request={request} />
       <RequestActions
         id={id}
         actions={availableActions(request).map((action) =>
@@ -96,5 +100,52 @@ export default async function RequestPage({
         )}
       />
     </>
+  );
+}
+
+/**
+ * Suite d'une demande : faire une offre (demande acceptée), proposer son produit (besoin, côté
+ * producteur), ou voir les propositions reçues (besoin, côté acheteur).
+ */
+async function TradeLinks({ request }: { request: PurchaseRequest }) {
+  const targeted = request.kind !== 'OPEN';
+  if (targeted && request.status !== 'ACCEPTED') return null;
+  const [t, negotiations] = await Promise.all([
+    getTranslations('Trade'),
+    getMyNegotiations(null, request.id ?? ''),
+  ]);
+  if (!negotiations.ok) return null;
+  const items = negotiations.data.items ?? [];
+  if (!targeted && request.viewerRole === 'BUYER') {
+    return items.length > 0 ? (
+      <Link
+        href={`/account/negotiations?purchaseRequestId=${request.id}`}
+        className={`${buttonVariants()} w-fit`}
+      >
+        {t('viewProposals', { count: items.length })}
+      </Link>
+    ) : (
+      <p className="text-muted-foreground">{t('noProposals')}</p>
+    );
+  }
+  const existing = items[0];
+  if (existing) {
+    return (
+      <Link href={`/account/negotiations/${existing.id}`} className={`${buttonVariants()} w-fit`}>
+        {t('viewNegotiation')}
+      </Link>
+    );
+  }
+  if (!targeted && request.status !== 'OPEN') return null;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-muted-foreground">{targeted ? t('makeOfferHint') : t('proposeHint')}</p>
+      <Link
+        href={`/account/negotiations/new?purchaseRequestId=${request.id}`}
+        className={`${buttonVariants()} w-fit`}
+      >
+        {targeted ? t('makeOffer') : t('propose')}
+      </Link>
+    </div>
   );
 }
