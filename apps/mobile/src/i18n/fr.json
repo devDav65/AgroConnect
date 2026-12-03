@@ -168,7 +168,9 @@
     "availableUntilPast": "La fin de disponibilité est déjà passée.",
     "availabilityTooLong": "La disponibilité ne peut pas dépasser un an.",
     "photosRequired": "Ajoutez au moins une photo.",
-    "photosTooMany": "5 photos au plus."
+    "photosTooMany": "5 photos au plus.",
+    "neededByPast": "La date souhaitée est déjà passée.",
+    "neededByTooFar": "La date souhaitée doit être dans moins d'un an."
   },
   "errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -224,7 +226,14 @@
     "LISTING_PHOTO_IN_USE": "Une photo est déjà utilisée dans une autre annonce.",
     "IDEMPOTENCY_KEY_REUSED": "Cet envoi entre en conflit avec un envoi précédent. Recommencez l'annonce.",
     "IDEMPOTENCY_REQUEST_IN_PROGRESS": "L'envoi est déjà en cours. Patientez un instant.",
-    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez."
+    "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez.",
+    "PURCHASE_REQUEST_NOT_FOUND": "Cette demande n'existe pas ou n'est plus visible.",
+    "PURCHASE_REQUEST_NOT_ALLOWED": "Cette action revient à l'autre partie.",
+    "PURCHASE_REQUEST_ALREADY_EXISTS": "Cette demande a déjà été envoyée.",
+    "PURCHASE_REQUEST_STATUS_CONFLICT": "Cette demande a changé entre-temps. Actualisez pour voir son état.",
+    "PURCHASE_REQUEST_ALREADY_PENDING": "Vous avez déjà une demande en attente pour cette annonce.",
+    "PURCHASE_REQUEST_OWN_LISTING": "Vous ne pouvez pas faire de demande sur votre propre annonce.",
+    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée."
   },
   "tabs": {
     "buy": "Acheter",
@@ -296,7 +305,6 @@
     "description": "Description",
     "seller": "Vendeur",
     "verified": "compte vérifié",
-    "contactSoon": "Le contact avec le vendeur arrive bientôt dans l'application.",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "photoN": "Photo {{n}} sur {{total}}"
@@ -418,5 +426,96 @@
     "delete": "Supprimer",
     "deleteTitle": "Supprimer l'annonce ?",
     "deleteMessage": "Elle disparaîtra définitivement de la plateforme."
+  },
+  "purchaseRequest": {
+    "title": "Demande d'achat",
+    "mine": "Mes demandes d'achat",
+    "received": "Demandes reçues",
+    "needs": "Besoins des acheteurs",
+    "need": "Besoin",
+    "newTitle": "Demander ce produit",
+    "newNeedTitle": "Publier un besoin",
+    "newNeed": "Publier un besoin",
+    "newHint": "Le vendeur reçoit votre demande et peut l'accepter ou la refuser. Rien n'est vendu ni payé à ce stade.",
+    "newNeedHint": "Les producteurs voient votre besoin et peuvent vous proposer leurs produits.",
+    "requestThis": "Demander ce produit",
+    "requestThisHint": "Indiquez la quantité voulue et, si vous le souhaitez, un prix et une date.",
+    "buyersOnly": "Seuls les comptes acheteurs peuvent envoyer une demande d'achat.",
+    "deliveryRegion": "Région de livraison",
+    "regionMissing": "Choisissez une région de livraison.",
+    "quantity": "Quantité voulue (en {{unit}})",
+    "priceLabel": "Prix proposé par {{unit}} (FCFA, facultatif)",
+    "priceHint": "Laissez vide si vous n'avez pas de prix à proposer.",
+    "neededByLabel": "Pour quand ?",
+    "noDate": "Pas de date",
+    "chooseDate": "Choisir une date",
+    "neededByHint": "Sans date, la demande reste valable 30 jours.",
+    "messageLabel": "Message",
+    "messageHint": "Facultatif, 500 caractères au plus. Ne donnez pas votre numéro.",
+    "send": "Envoyer la demande",
+    "publish": "Publier le besoin",
+    "sent": "Demande envoyée au vendeur.",
+    "published": "Besoin publié : les producteurs peuvent le voir.",
+    "offline": "Hors ligne : la demande sera possible au retour du réseau.",
+    "cachedOffline": "Hors ligne : dernières données chargées.",
+    "loadError": "Impossible d'afficher les demandes.",
+    "sentEmpty": "Aucune demande pour l'instant",
+    "sentEmptyHint": "Depuis une annonce, touchez « Demander ce produit », ou publiez un besoin.",
+    "receivedEmpty": "Aucune demande reçue",
+    "receivedEmptyHint": "Les demandes des acheteurs sur vos annonces apparaîtront ici.",
+    "needsHint": "Besoins publiés par des acheteurs. Proposez-leur vos produits par une annonce.",
+    "needsEmpty": "Aucun besoin pour l'instant",
+    "needsEmptyHint": "Revenez plus tard ou choisissez une autre région.",
+    "proposedPrice": "Prix proposé : {{price}} / {{unit}}",
+    "proposedPriceNote": "Prix proposé par l'acheteur : ce n'est ni le prix demandé de l'annonce, ni un prix de vente conclu.",
+    "neededBy": "Pour le {{date}}",
+    "region": "Livraison : {{region}}",
+    "toSeller": "Vendeur : {{name}}",
+    "fromBuyer": "Acheteur : {{name}}",
+    "createdAt": "Envoyée le {{date}}",
+    "expiresAt": "Valable jusqu'au {{date}}",
+    "viewListing": "Voir l'annonce",
+    "nextStepSoon": "La suite (offre, commande, messages) arrive bientôt dans l'application.",
+    "statuses": {
+      "PENDING": "En attente",
+      "ACCEPTED": "Acceptée",
+      "DECLINED": "Refusée",
+      "CANCELLED": "Retirée",
+      "OPEN": "Ouvert",
+      "CLOSED": "Fermé",
+      "EXPIRED": "Expirée"
+    },
+    "statusHints": {
+      "BUYER": {
+        "PENDING": "Le vendeur n'a pas encore répondu.",
+        "ACCEPTED": "Le vendeur est intéressé par votre demande.",
+        "DECLINED": "Le vendeur a refusé cette demande.",
+        "OPEN": "Les producteurs peuvent voir ce besoin."
+      },
+      "SELLER": {
+        "PENDING": "Acceptez si vous pouvez répondre à cette demande.",
+        "ACCEPTED": "Vous avez accepté cette demande."
+      }
+    },
+    "actions": {
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "cancel": "Retirer ma demande",
+      "close": "Fermer ce besoin"
+    },
+    "confirm": {
+      "decline": {
+        "title": "Refuser la demande ?",
+        "message": "L'acheteur verra que vous avez refusé."
+      },
+      "cancel": {
+        "title": "Retirer la demande ?",
+        "message": "Le vendeur ne pourra plus y répondre."
+      },
+      "close": {
+        "title": "Fermer ce besoin ?",
+        "message": "Les producteurs ne le verront plus."
+      }
+    }
   }
 }

@@ -24,9 +24,10 @@ async function accountApi() {
   });
 }
 
-type Loaded<T> = { ok: true; data: T } | { ok: false; problem: Problem };
+export type Loaded<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
-async function load<T>(
+/** Appel authentifié pour une page du compte ; 401 → reconnexion. */
+export async function load<T>(
   request: (api: Awaited<ReturnType<typeof accountApi>>) => Promise<{
     data?: T;
     error?: unknown;

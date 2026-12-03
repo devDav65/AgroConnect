@@ -21,7 +21,7 @@ export interface paths {
      * Créer un compte interne
      * @description Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.
      */
-    post: operations['create_1'];
+    post: operations['create_2'];
     delete?: never;
     options?: never;
     head?: never;
@@ -36,7 +36,7 @@ export interface paths {
       cookie?: never;
     };
     /** Fiche d'un compte interne */
-    get: operations['get_3'];
+    get: operations['get_4'];
     put?: never;
     post?: never;
     delete?: never;
@@ -584,7 +584,7 @@ export interface paths {
      * Fiche d'un utilisateur
      * @description Numéro complet, rôles, historique des statuts.
      */
-    get: operations['get_2'];
+    get: operations['get_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -805,7 +805,7 @@ export interface paths {
     get: operations['search'];
     put?: never;
     /** Publier une annonce (Idempotency-Key recommandé) */
-    post: operations['create'];
+    post: operations['create_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -937,6 +937,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/purchase-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes demandes envoyées et mes besoins (tri : createdAt, updatedAt) */
+    get: operations['sent'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/purchase-requests/received': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Demandes reçues sur mes annonces (tri : createdAt, updatedAt) */
+    get: operations['received'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/sessions': {
     parameters: {
       query?: never;
@@ -999,7 +1033,7 @@ export interface paths {
       cookie?: never;
     };
     /** Lire une de mes photos (URL signées renouvelées) */
-    get: operations['get_1'];
+    get: operations['get_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1019,6 +1053,92 @@ export interface paths {
     put?: never;
     /** Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé) */
     post: operations['confirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/purchase-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Besoins ouverts des acheteurs (producteurs), les plus récents d'abord */
+    get: operations['openNeeds'];
+    put?: never;
+    /** Envoyer une demande ciblée ou publier un besoin (Idempotency-Key recommandé) */
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/purchase-requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une demande (acheteur, vendeur ciblé, ou producteur pour un besoin ouvert) */
+    get: operations['get_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/purchase-requests/{id}/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Accepter une demande reçue (vendeur) */
+    post: operations['accept'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/purchase-requests/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retirer ma demande (annulée) ou fermer mon besoin (clos) */
+    post: operations['cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/purchase-requests/{id}/decline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Refuser une demande reçue (vendeur) */
+    post: operations['decline'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1171,6 +1291,14 @@ export interface components {
        */
       id?: string;
       listing: components['schemas']['ListingFields'];
+    };
+    CreatePurchaseRequestRequest: {
+      /**
+       * Format: uuid
+       * @description UUID généré par le client ; sinon attribué par le serveur
+       */
+      id?: string;
+      request: components['schemas']['PurchaseRequestFields'];
     };
     CreatedAdmin: {
       admin?: components['schemas']['UserDetail'];
@@ -1410,6 +1538,17 @@ export interface components {
       /** Format: int32 */
       totalPages?: number;
     };
+    PageResponsePurchaseRequestResponse: {
+      items?: components['schemas']['PurchaseRequestResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     PageResponseUserSummary: {
       items?: components['schemas']['UserSummary'][];
       /** Format: int32 */
@@ -1420,6 +1559,13 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+    };
+    /** @description Partie d'une demande : nom affiché seulement, jamais le numéro */
+    PartyDto: {
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      verified?: boolean;
     };
     /** @description Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET */
     PasswordResetRequest: {
@@ -1477,6 +1623,76 @@ export interface components {
       categories?: components['schemas']['CategoryItem'][];
       regions?: components['schemas']['RegionItem'][];
       units?: components['schemas']['UnitItem'][];
+    };
+    /** @description Demande d'achat. Avec listingId : demande ciblée au vendeur de l'annonce (productCode ignoré). Sans listingId : besoin ouvert (productCode et regionCode obligatoires). */
+    PurchaseRequestFields: {
+      /** Format: uuid */
+      listingId?: string;
+      message?: string;
+      /**
+       * Format: date
+       * @description Date souhaitée (aujourd'hui à un an) ; absente : 30 jours
+       */
+      neededBy?: string;
+      /** @example MAIZE */
+      productCode?: string;
+      /**
+       * Format: int64
+       * @description Prix proposé par unité, FCFA (facultatif)
+       * @example 23000
+       */
+      proposedPriceXof?: number;
+      /**
+       * @description Quantité, 3 décimales au plus
+       * @example 20
+       */
+      quantity: string;
+      /**
+       * @description Région de livraison
+       * @example MARITIME
+       */
+      regionCode?: string;
+      /** @example BAG_100KG */
+      unitCode: string;
+    };
+    /** @description Demande d'achat. viewerRole : place du lecteur (BUYER, SELLER ou PRODUCER). */
+    PurchaseRequestResponse: {
+      buyer?: components['schemas']['PartyDto'];
+      categoryCode?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      kind?: 'TARGETED' | 'OPEN';
+      /** Format: uuid */
+      listingId?: string;
+      message?: string;
+      /** Format: date */
+      neededBy?: string;
+      productCode?: string;
+      /**
+       * Format: int64
+       * @description Prix proposé par unité, FCFA
+       */
+      proposedPriceXof?: number;
+      /** @example 20.000 */
+      quantity?: string;
+      /** @description Quantité en kg si l'unité a une conversion fiable */
+      quantityBaseKg?: string;
+      regionCode?: string;
+      seller?: components['schemas']['PartyDto'];
+      /** @enum {string} */
+      status?: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'OPEN' | 'CLOSED' | 'EXPIRED';
+      unitCode?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
+      /** @enum {string} */
+      viewerRole?: 'BUYER' | 'SELLER' | 'PRODUCER';
     };
     /** @description Motif obligatoire d'une suspension, réactivation ou désactivation (consigné) */
     ReasonRequest: {
@@ -1783,7 +1999,7 @@ export interface operations {
       };
     };
   };
-  create_1: {
+  create_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -1807,7 +2023,7 @@ export interface operations {
       };
     };
   };
-  get_3: {
+  get_4: {
     parameters: {
       query?: never;
       header?: never;
@@ -2558,7 +2774,7 @@ export interface operations {
       };
     };
   };
-  get_2: {
+  get_3: {
     parameters: {
       query?: never;
       header?: never;
@@ -2901,7 +3117,7 @@ export interface operations {
       };
     };
   };
-  create: {
+  create_1: {
     parameters: {
       query?: never;
       header?: {
@@ -3159,6 +3375,68 @@ export interface operations {
       };
     };
   };
+  sent: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'OPEN' | 'CLOSED' | 'EXPIRED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponsePurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  received: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'OPEN' | 'CLOSED' | 'EXPIRED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponsePurchaseRequestResponse'];
+        };
+      };
+    };
+  };
   sessions: {
     parameters: {
       query?: never;
@@ -3223,7 +3501,7 @@ export interface operations {
       };
     };
   };
-  get_1: {
+  get_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -3263,6 +3541,154 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MediaResponse'];
+        };
+      };
+    };
+  };
+  openNeeds: {
+    parameters: {
+      query?: {
+        categoryCode?: string;
+        productCode?: string;
+        regionCode?: string;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponsePurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Clé unique par création */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreatePurchaseRequestRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  decline: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseRequestResponse'];
         };
       };
     };

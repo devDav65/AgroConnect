@@ -33,6 +33,7 @@ export function useListing(id: string) {
   return useQuery({
     queryKey: listingQueryKey(id),
     queryFn: () => unwrap(() => api.GET('/api/v1/listings/{id}', { params: { path: { id } } })),
+    enabled: id !== '',
   });
 }
 

@@ -3,11 +3,42 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 6b — Écrans des annonces (mobile et web) → **fait le 2026-12-03** (options de l'[ADR 0008](adr/0008-annonces-mobiles-hors-ligne-et-medias.md)), PR vers `main` à ouvrir à ta demande ; test sur téléphone à faire
-- **Branche** : `phase3/lot6b-listing-screens`, créée depuis `main` à jour (après fusion de la PR #7)
-- **Lot précédent** : 6a — Annonces, photos et recherche (backend) → **fusionné via la PR #7** le 2026-12-03 (commit de fusion `5cc99ce`), CI verte (Backend, JS, Security). Branche supprimée
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 7 — Demandes d'achat → **fait, en attente de PR** (option A et choix recommandés de l'[ADR 0009](adr/0009-demandes-d-achat.md))
+- **Branche** : `phase3/lot7-purchase-requests`, créée depuis `main` à jour (après fusion de la PR #8)
+- **Lot précédent** : 6b — Écrans des annonces (mobile et web) → **fusionné via la PR #8** le 2026-12-03 (commit de fusion `8508f44`), CI verte. Branche supprimée
+- **Lots antérieurs** : 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 7 — fait (demandes d'achat)
+
+Plan validé le 2026-12-03. Commits sur `phase3/lot7-purchase-requests` :
+
+1. `docs` : ADR 0009 et plan.
+2. `feat(marketplace)` : V14 `purchase_requests` + historique, demandes ciblées (`PENDING` → `ACCEPTED`/`DECLINED`/`CANCELLED`/`EXPIRED`) et besoins ouverts (`OPEN` → `CLOSED`/`EXPIRED`), droits `purchase-request:create` (BUYER) et `:respond` (PRODUCER), une seule demande en attente par acheteur et annonce, `Idempotency-Key`, 30 créations par heure, expiration planifiée, 11 tests d'intégration (refus à un tiers, à un rôle non autorisé, à l'autre partie). Client TS régénéré.
+3. `feat(shared)` : schémas zod (demande ciblée, besoin), codes d'erreur traduits sur mobile et web.
+4. `feat(mobile)` : « Demander ce produit » sur la fiche d'une annonce, « Publier un besoin », « Mes demandes d'achat » (onglet Acheter), « Demandes reçues » (accepter, refuser) et « Besoins des acheteurs » (onglet Vendre), fiche d'une demande. En ligne seulement, même `id` et même `Idempotency-Key` pour tous les essais d'un écran.
+5. `feat(web)` : bouton « Demander ce produit » sur `/annonces/[id]`, pages `/account/requests` (mes demandes, nouvelle demande ou besoin, fiche), `/account/requests/received` et `/account/needs` (liens du menu selon les rôles), écritures par `/api/me/purchase-requests/**` (Origin, cookies).
+
+### Décisions du lot 7
+
+- Pages web dans l'espace compte (`/account/requests`, `/account/needs`) plutôt que `/demandes` et `/besoins` : protection, rafraîchissement des jetons et menu déjà en place.
+- Accepter une demande n'a pas d'autre effet (ni réservation de stock, ni commande) : la suite est au lot 8 (offres, négociation, commandes).
+- Un compte producteur et acheteur voit aussi ses propres besoins dans « Besoins des acheteurs » (avec l'action « Fermer ce besoin »).
+- Annonce indisponible : `404 LISTING_NOT_FOUND` (comme sa fiche), pas de code dédié.
+
+### Tester le lot 7
+
+- `make up`, `make backend` (applique V14), puis `make web` et `make mobile`.
+- Deux comptes : un producteur avec une annonce publiée, un acheteur (OTP dans les logs du backend).
+- Acheteur, mobile : fiche de l'annonce → « Demander ce produit » → quantité, prix proposé (facultatif), date, message → « Envoyer ». Renvoyer la même demande → message « déjà une demande en attente ». Onglet Acheter → « Mes demandes d'achat » → « Publier un besoin ».
+- Producteur, mobile : onglet Vendre → « Demandes reçues » → accepter ou refuser ; « Besoins des acheteurs » → filtre par région.
+- Web : `/annonces/<id>` → « Demander ce produit » (connexion demandée si besoin), puis `/account/requests`, `/account/requests/received`, `/account/needs`.
+- Mode avion (mobile) : listes consultables depuis le cache, envoi et actions désactivés avec explication.
+
+### Vérifications faites
+
+- `make test` : backend 282 tests ; JS (shared 75, mobile 49, web 40, admin 18) verts. `make lint` vert ; `make gen-api` sans écart ; bundle Android (`expo export`) construit.
+- Parcours HTTP réel sur le backend `dev` et le build de production web : création, rejeu idempotent, doublon refusé, acceptation par le vendeur et refus à l'acheteur (`403`), besoin vu d'un producteur (et `403` pour un acheteur), fermeture, `404` pour un tiers, `401` anonyme ; BFF : Origin étrangère refusée, pages compte d'un acheteur et d'un producteur, menu selon les rôles.
 
 ## Lot 6b — fait (clients)
 
@@ -340,6 +371,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Test mobile du lot 7 non fait sur appareil** : même raison que le lot 6b ; parcours dans « Tester le lot 7 ».
+- **Base locale (lot 7)** : la vérification a créé dans la base `dev` des comptes de test (« Kossi Testeur », « Afi Testeuse », « Yao Web », « Yao Curl », « Essi Productrice »), une annonce de maïs et quelques demandes ; sans conséquence pour le code.
 - **Base locale (lot 6a)** : le test de bout en bout a créé un producteur de test (« Smoke Producteur », `+228 97 …`), une photo et une annonce de maïs dans la base `dev` ; sans conséquence pour le code.
 - **Envoi de photos depuis le navigateur** : pas nécessaire au lot 6b (le web ne publie pas d'annonce) ; une règle CORS sur le bucket sera à ajouter le jour où le web publiera.
 - **Test mobile du lot 6b non fait** : `agent-device` n'est pas installé et Expo Go ne s'installe pas sur l'émulateur (voir lot 4). Parcours à faire sur téléphone (section « Tester le lot 6b »).
@@ -377,6 +410,6 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Moi, à ta demande : `git push` de `phase3/lot6b-listing-screens` et PR vers `main`, fusionnée quand la CI est verte.
 2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
-3. Puis lot 7 : demandes d'achat (plan présenté avant tout code).
+3. Moi, à ta demande : `git push` de `phase3/lot7-purchase-requests` et PR vers `main`, fusionnée quand la CI est verte.
+4. Puis lot 8 : offres, négociation et commandes (plan présenté avant tout code).

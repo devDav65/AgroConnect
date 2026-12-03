@@ -114,7 +114,12 @@ class JwtSecurityIntegrationTest {
         assertThat(permissionResolver.authorities(List.of("BUYER", "UNKNOWN_ROLE", "SUPPORT"), false))
                 .extracting(GrantedAuthority::getAuthority)
                 .containsExactlyInAnyOrder(
-                        "ROLE_BUYER", "profile:read", "profile:update", "session:read", "session:revoke");
+                        "ROLE_BUYER",
+                        "profile:read",
+                        "profile:update",
+                        "session:read",
+                        "session:revoke",
+                        "purchase-request:create");
         // Jeton utilisateur : un rôle interne n'ouvre rien (ADR 0005).
         assertThat(permissionResolver.authorities(List.of("SUPPORT"), false)).isEmpty();
         // Jeton admin : rôles internes seulement, plus l'accès à l'API du back-office.

@@ -121,7 +121,7 @@ _(Lot 5, migrations V8 à V10, [ADR 0006](adr/0006-referentiels-geographiques-et
 
 ### marketplace
 
-_(Lot 6, migrations V12 et V13.)_
+_(Lot 6, migrations V12 et V13 ; lot 7, V14.)_
 
 | Table                    | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +132,12 @@ _(Lot 6, migrations V12 et V13.)_
 - Index : clés étrangères, index partiels des annonces publiées (date, prix, quantité en kg), index d'expiration, GIST sur `location`, GIN trigrammes sur le texte propre à l'annonce (`f_unaccent(lower(description || locality))`).
 - V13 : extensions `unaccent` et `pg_trgm` (prévues au V1) ; `f_unaccent(text)`, enveloppe `IMMUTABLE` d'`unaccent` à dictionnaire fixe.
 - Expiration : tâche planifiée (toutes les 15 min) qui passe en `EXPIRED` les annonces publiées ou en pause dont `expires_at` est dépassé (fin du jour `available_until`, ou 60 jours sans date de fin).
-- Demandes d'achat : lot 7.
+- **Demandes d'achat** (lot 7, V14, [ADR 0009](adr/0009-demandes-d-achat.md)) :
+  - `purchase_requests` : UUID (fourni par le client ou généré), `kind` (`TARGETED` vers le vendeur d'une annonce, `OPEN` pour un besoin visible des producteurs), `buyer_id`, `listing_id` et `seller_id` (demande ciblée seulement), `product_id`, `quantity NUMERIC(14,3)`, `unit_code`, `quantity_base` (kg, NULL sans conversion fiable), `proposed_price_xof BIGINT` (prix **proposé** par l'acheteur, facultatif, distinct du prix demandé de l'annonce), `needed_by`, `region_code` (obligatoire pour un besoin), `message` (500), `status`, `expires_at`, colonnes communes. Contraintes `CHECK` sur la forme (ciblée ou ouverte), acheteur ≠ vendeur, quantités et prix positifs.
+  - Index : clés étrangères, besoins ouverts récents (partiel), expiration (partiel), **unicité d'une demande `PENDING` par acheteur et annonce** (index unique partiel).
+  - `purchase_request_status_history` : de quel statut vers lequel, par qui (NULL : expiration), quand.
+  - Expiration planifiée (15 min) : fin du jour `needed_by`, sinon 30 jours.
+  - Permissions : `purchase-request:create` (BUYER), `purchase-request:respond` (PRODUCER).
 
 ### trade
 

@@ -6,3 +6,4 @@ export * from './errors';
 export * from './auth/schemas';
 export * from './listing/schemas';
 export * from './catalog/labels';
+export * from './purchase-request/schemas';

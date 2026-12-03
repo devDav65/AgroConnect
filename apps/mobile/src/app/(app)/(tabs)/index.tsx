@@ -14,7 +14,7 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
-import { problemOf } from '@/lib/account';
+import { problemOf, useMe } from '@/lib/account';
 import { catalogLabels, useCatalog } from '@/lib/catalog';
 import { useListingSearch } from '@/lib/listings';
 import { usePrefsStore } from '@/lib/prefs-store';
@@ -35,6 +35,7 @@ export default function BuyScreen() {
   const catalog = useCatalog();
   const labels = catalogLabels(catalog.data, language);
   const search = useListingSearch(filters);
+  const isBuyer = useMe().data?.roles?.includes('BUYER') ?? false;
 
   const items = search.data?.pages.flatMap((page) => page.items ?? []) ?? [];
   const total = search.data?.pages[0]?.totalElements ?? 0;
@@ -61,6 +62,13 @@ export default function BuyScreen() {
           onPress={() => router.push('/search-filters')}
         />
       </View>
+      {isBuyer ? (
+        <Button
+          variant="text"
+          label={t('purchaseRequest.mine')}
+          onPress={() => router.push('/purchase-requests')}
+        />
+      ) : null}
       {search.data ? (
         <Text variant="small" color={colors.textMuted} accessibilityLiveRegion="polite">
           {t('buy.results', { count: total })}
