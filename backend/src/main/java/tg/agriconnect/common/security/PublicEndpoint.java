@@ -20,6 +20,10 @@ public record PublicEndpoint(HttpMethod method, List<String> patterns) {
         }
     }
 
+    public static PublicEndpoint get(String... patterns) {
+        return new PublicEndpoint(HttpMethod.GET, List.of(patterns));
+    }
+
     public static PublicEndpoint post(String... patterns) {
         return new PublicEndpoint(HttpMethod.POST, List.of(patterns));
     }
