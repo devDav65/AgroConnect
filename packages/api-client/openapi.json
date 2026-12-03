@@ -31,6 +31,12 @@
     "description" : "Connexion admin avec MFA TOTP, jetons et déconnexion",
     "name" : "Back-office — authentification"
   }, {
+    "description" : "Envoi de photos par URL pré-signée",
+    "name" : "Photos"
+  }, {
+    "description" : "Annonces de vente des producteurs",
+    "name" : "Annonces"
+  }, {
     "description" : "Statistiques provisoires des comptes",
     "name" : "Back-office — tableau de bord"
   }, {
@@ -41,7 +47,7 @@
     "/api/v1/admin/admins" : {
       "get" : {
         "description" : "Numéros partiellement masqués.",
-        "operationId" : "search",
+        "operationId" : "search_1",
         "parameters" : [ {
           "description" : "Nom (contient) ou chiffres du numéro",
           "in" : "query",
@@ -127,7 +133,7 @@
       },
       "post" : {
         "description" : "Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.",
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -159,7 +165,7 @@
     },
     "/api/v1/admin/admins/{adminId}" : {
       "get" : {
-        "operationId" : "get_1",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "adminId",
@@ -349,7 +355,7 @@
     "/api/v1/admin/audit-logs" : {
       "get" : {
         "description" : "Filtres facultatifs ; période [from, to[ en ISO 8601 UTC.",
-        "operationId" : "search_2",
+        "operationId" : "search_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "actorId",
@@ -1189,7 +1195,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.",
-        "operationId" : "search_1",
+        "operationId" : "search_2",
         "parameters" : [ {
           "description" : "Nom (contient) ou chiffres du numéro",
           "in" : "query",
@@ -1285,7 +1291,7 @@
     "/api/v1/admin/users/{userId}" : {
       "get" : {
         "description" : "Numéro complet, rôles, historique des statuts.",
-        "operationId" : "get",
+        "operationId" : "get_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -1647,6 +1653,392 @@
         "tags" : [ "Référentiels" ]
       }
     },
+    "/api/v1/listings" : {
+      "get" : {
+        "operationId" : "search",
+        "parameters" : [ {
+          "description" : "Texte libre : produit, catégorie, description, lieu (sans accents, tolère les fautes)",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Texte libre : produit, catégorie, description, lieu (sans accents, tolère les fautes)",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "productCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "regionCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        }, {
+          "description" : "Prix demandé minimum par unité, FCFA",
+          "in" : "query",
+          "name" : "minPriceXof",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Prix demandé minimum par unité, FCFA",
+            "maximum" : 1000000000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxPriceXof",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 1000000000000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Quantité minimale en kg (annonces avec conversion fiable seulement)",
+          "in" : "query",
+          "name" : "minQuantityKg",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "description" : "Quantité minimale en kg (annonces avec conversion fiable seulement)",
+            "minimum" : 0.0
+          }
+        }, {
+          "description" : "Disponible au plus tard à cette date",
+          "in" : "query",
+          "name" : "availableBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Disponible au plus tard à cette date"
+          }
+        }, {
+          "description" : "Position de l'acheteur (avec longitude) : distance arrondie au km",
+          "in" : "query",
+          "name" : "latitude",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Position de l'acheteur (avec longitude) : distance arrondie au km",
+            "maximum" : 90.0,
+            "minimum" : -90.0
+          }
+        }, {
+          "in" : "query",
+          "name" : "longitude",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 180.0,
+            "minimum" : -180.0
+          }
+        }, {
+          "description" : "Rayon autour de la position, en km",
+          "in" : "query",
+          "name" : "radiusKm",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Rayon autour de la position, en km",
+            "maximum" : 500,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rechercher des annonces publiées (tri : publishedAt, priceXof, distance)",
+        "tags" : [ "Annonces" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "parameters" : [ {
+          "description" : "Clé unique par création (synchronisation hors ligne)",
+          "in" : "header",
+          "name" : "Idempotency-Key"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateListingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Publier une annonce (Idempotency-Key recommandé)",
+        "tags" : [ "Annonces" ]
+      }
+    },
+    "/api/v1/listings/{id}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Supprimer mon annonce",
+        "tags" : [ "Annonces" ]
+      },
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lire une annonce (publique si publiée ; toutes les miennes si connecté)",
+        "tags" : [ "Annonces" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateListingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier mon annonce (prolonge aussi une annonce expirée)",
+        "tags" : [ "Annonces" ]
+      }
+    },
+    "/api/v1/listings/{id}/close" : {
+      "post" : {
+        "operationId" : "close",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Clôturer (définitif)",
+        "tags" : [ "Annonces" ]
+      }
+    },
+    "/api/v1/listings/{id}/pause" : {
+      "post" : {
+        "operationId" : "pause",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mettre en pause",
+        "tags" : [ "Annonces" ]
+      }
+    },
+    "/api/v1/listings/{id}/resume" : {
+      "post" : {
+        "operationId" : "resume",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Reprendre (annonce en pause ou expirée puis prolongée)",
+        "tags" : [ "Annonces" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "me",
@@ -1697,6 +2089,75 @@
         } ],
         "summary" : "Modifier mon profil",
         "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/listings" : {
+      "get" : {
+        "operationId" : "mine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes annonces (tri : createdAt, updatedAt, priceXof)",
+        "tags" : [ "Annonces" ]
       }
     },
     "/api/v1/me/password" : {
@@ -1773,6 +2234,100 @@
         } ],
         "summary" : "Révoquer une de mes sessions",
         "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/media/uploads" : {
+      "post" : {
+        "operationId" : "startUpload",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UploadResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Obtenir une URL d'envoi (5 min)",
+        "tags" : [ "Photos" ]
+      }
+    },
+    "/api/v1/media/{id}" : {
+      "get" : {
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire une de mes photos (URL signées renouvelées)",
+        "tags" : [ "Photos" ]
+      }
+    },
+    "/api/v1/media/{id}/confirmation" : {
+      "post" : {
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé)",
+        "tags" : [ "Photos" ]
       }
     }
   },
@@ -2053,6 +2608,20 @@
         },
         "required" : [ "displayName", "phone", "role" ]
       },
+      "CreateListingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID généré par le client (création hors ligne) ; sinon attribué par le serveur"
+          },
+          "listing" : {
+            "$ref" : "#/components/schemas/ListingFields"
+          }
+        },
+        "required" : [ "listing" ]
+      },
       "CreatedAdmin" : {
         "type" : "object",
         "properties" : {
@@ -2085,6 +2654,191 @@
             "description" : "Toujours false pour l'instant : la région des comptes arrive avec le référentiel"
           },
           "totalUsers" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "GeoPointDto" : {
+        "type" : "object",
+        "description" : "Point WGS 84",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double",
+            "example" : 7.5333,
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double",
+            "example" : 1.1333,
+            "maximum" : 180,
+            "minimum" : -180
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
+      },
+      "ListingFields" : {
+        "type" : "object",
+        "properties" : {
+          "availableFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "availableUntil" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Absent : l'annonce expire après 60 jours"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "locality" : {
+            "type" : "string",
+            "description" : "Village, marché…",
+            "example" : "Atakpamé",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/GeoPointDto",
+            "description" : "Point exact, jamais montré aux autres utilisateurs"
+          },
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "photoIds" : {
+            "type" : "array",
+            "description" : "Photos confirmées, dans l'ordre d'affichage",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "priceXof" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Prix demandé par unité, FCFA",
+            "example" : 25000,
+            "maximum" : 1000000000000,
+            "minimum" : 1
+          },
+          "productCode" : {
+            "type" : "string",
+            "example" : "MAIZE",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          },
+          "quantity" : {
+            "type" : "string",
+            "description" : "Quantité, 3 décimales au plus",
+            "example" : "50",
+            "pattern" : "^(?!0+(\\.0+)?$)\\d{1,11}(\\.\\d{1,3})?$"
+          },
+          "regionCode" : {
+            "type" : "string",
+            "example" : "PLATEAUX",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          },
+          "unitCode" : {
+            "type" : "string",
+            "example" : "BAG_100KG",
+            "pattern" : "^[A-Z][A-Z0-9_]{0,47}$"
+          }
+        },
+        "required" : [ "availableFrom", "negotiable", "photoIds", "priceXof", "productCode", "quantity", "regionCode", "unitCode" ]
+      },
+      "ListingResponse" : {
+        "type" : "object",
+        "description" : "Annonce. location : seulement pour le vendeur ; distanceKm : seulement si la position de l'acheteur est fournie.",
+        "properties" : {
+          "availableFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "availableUntil" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "distanceKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locality" : {
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/GeoPointDto"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhotoDto"
+            }
+          },
+          "priceXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quantity" : {
+            "type" : "string",
+            "example" : "50.000"
+          },
+          "quantityBaseKg" : {
+            "type" : "string",
+            "description" : "Quantité en kg si l'unité a une conversion fiable",
+            "example" : "5000.000"
+          },
+          "regionCode" : {
+            "type" : "string"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/SellerDto"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED" ]
+          },
+          "unitCode" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
             "type" : "integer",
             "format" : "int64"
           }
@@ -2180,6 +2934,40 @@
           "verificationStatus" : {
             "type" : "string",
             "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
+      "MediaResponse" : {
+        "type" : "object",
+        "description" : "Photo prête : URL de lecture signées, valables jusqu'à expiresAt.",
+        "properties" : {
+          "displayUrl" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "READY" ]
+          },
+          "thumbnailUrl" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -2346,6 +3134,33 @@
           }
         }
       },
+      "PageResponseListingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ListingResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PageResponseUserSummary" : {
         "type" : "object",
         "properties" : {
@@ -2397,6 +3212,33 @@
           }
         },
         "required" : [ "newPassword", "otp", "phone" ]
+      },
+      "PhotoDto" : {
+        "type" : "object",
+        "properties" : {
+          "displayUrl" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "ProductChanges" : {
         "type" : "object",
@@ -2625,6 +3467,21 @@
           }
         }
       },
+      "SellerDto" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "verified" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "SessionResponse" : {
         "type" : "object",
         "description" : "Session active sur un appareil",
@@ -2653,6 +3510,25 @@
             "type" : "string"
           }
         }
+      },
+      "StartUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "Type MIME du fichier",
+            "enum" : [ "image/jpeg", "image/png" ],
+            "minLength" : 1
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Taille exacte en octets (8 Mo au plus)",
+            "example" : 245760,
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "contentType", "sizeBytes" ]
       },
       "StatusChange" : {
         "type" : "object",
@@ -2788,6 +3664,19 @@
           }
         }
       },
+      "UpdateListingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "listing" : {
+            "$ref" : "#/components/schemas/ListingFields"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "listing", "version" ]
+      },
       "UpdateProfileRequest" : {
         "type" : "object",
         "description" : "Modification du profil ; un champ absent reste inchangé",
@@ -2798,6 +3687,33 @@
             "maxLength" : 100,
             "minLength" : 1,
             "pattern" : ".*\\S.*"
+          }
+        }
+      },
+      "UploadResponse" : {
+        "type" : "object",
+        "description" : "Envoyer le fichier par un PUT sur uploadUrl avec ces en-têtes, puis confirmer.",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "headers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "uploadUrl" : {
+            "type" : "string",
+            "format" : "uri"
           }
         }
       },

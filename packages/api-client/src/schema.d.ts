@@ -15,13 +15,13 @@ export interface paths {
      * Lister les comptes internes
      * @description Numéros partiellement masqués.
      */
-    get: operations['search'];
+    get: operations['search_1'];
     put?: never;
     /**
      * Créer un compte interne
      * @description Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.
      */
-    post: operations['create'];
+    post: operations['create_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -36,7 +36,7 @@ export interface paths {
       cookie?: never;
     };
     /** Fiche d'un compte interne */
-    get: operations['get_1'];
+    get: operations['get_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -136,7 +136,7 @@ export interface paths {
      * Consulter le journal d'audit
      * @description Filtres facultatifs ; période [from, to[ en ISO 8601 UTC.
      */
-    get: operations['search_2'];
+    get: operations['search_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -564,7 +564,7 @@ export interface paths {
      * Rechercher des utilisateurs
      * @description Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.
      */
-    get: operations['search_1'];
+    get: operations['search_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -584,7 +584,7 @@ export interface paths {
      * Fiche d'un utilisateur
      * @description Numéro complet, rôles, historique des statuts.
      */
-    get: operations['get'];
+    get: operations['get_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -794,6 +794,94 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/listings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Rechercher des annonces publiées (tri : publishedAt, priceXof, distance) */
+    get: operations['search'];
+    put?: never;
+    /** Publier une annonce (Idempotency-Key recommandé) */
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/listings/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une annonce (publique si publiée ; toutes les miennes si connecté) */
+    get: operations['get'];
+    /** Modifier mon annonce (prolonge aussi une annonce expirée) */
+    put: operations['update'];
+    post?: never;
+    /** Supprimer mon annonce */
+    delete: operations['delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/listings/{id}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Clôturer (définitif) */
+    post: operations['close'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/listings/{id}/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mettre en pause */
+    post: operations['pause'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/listings/{id}/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reprendre (annonce en pause ou expirée puis prolongée) */
+    post: operations['resume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me': {
     parameters: {
       query?: never;
@@ -810,6 +898,23 @@ export interface paths {
     head?: never;
     /** Modifier mon profil */
     patch: operations['updateMe'];
+    trace?: never;
+  };
+  '/api/v1/me/listings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes annonces (tri : createdAt, updatedAt, priceXof) */
+    get: operations['mine'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/me/password': {
@@ -864,6 +969,57 @@ export interface paths {
      * @description Ex. téléphone perdu. L'access token de cette session reste valable 15 min au plus.
      */
     delete: operations['revokeSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/media/uploads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Obtenir une URL d'envoi (5 min) */
+    post: operations['startUpload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/media/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une de mes photos (URL signées renouvelées) */
+    get: operations['get_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/media/{id}/confirmation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé) */
+    post: operations['confirm'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1008,6 +1164,14 @@ export interface components {
         | 'MODERATOR'
         | 'SUPPORT';
     };
+    CreateListingRequest: {
+      /**
+       * Format: uuid
+       * @description UUID généré par le client (création hors ligne) ; sinon attribué par le serveur
+       */
+      id?: string;
+      listing: components['schemas']['ListingFields'];
+    };
     CreatedAdmin: {
       admin?: components['schemas']['UserDetail'];
       temporaryPassword?: string;
@@ -1020,6 +1184,97 @@ export interface components {
       regionAvailable?: boolean;
       /** Format: int64 */
       totalUsers?: number;
+    };
+    /** @description Point WGS 84 */
+    GeoPointDto: {
+      /**
+       * Format: double
+       * @example 7.5333
+       */
+      latitude: number;
+      /**
+       * Format: double
+       * @example 1.1333
+       */
+      longitude: number;
+    };
+    ListingFields: {
+      /** Format: date */
+      availableFrom: string;
+      /**
+       * Format: date
+       * @description Absent : l'annonce expire après 60 jours
+       */
+      availableUntil?: string;
+      description?: string;
+      /**
+       * @description Village, marché…
+       * @example Atakpamé
+       */
+      locality?: string;
+      /** @description Point exact, jamais montré aux autres utilisateurs */
+      location?: components['schemas']['GeoPointDto'];
+      negotiable: boolean;
+      /** @description Photos confirmées, dans l'ordre d'affichage */
+      photoIds: string[];
+      /**
+       * Format: int64
+       * @description Prix demandé par unité, FCFA
+       * @example 25000
+       */
+      priceXof: number;
+      /** @example MAIZE */
+      productCode: string;
+      /**
+       * @description Quantité, 3 décimales au plus
+       * @example 50
+       */
+      quantity: string;
+      /** @example PLATEAUX */
+      regionCode: string;
+      /** @example BAG_100KG */
+      unitCode: string;
+    };
+    /** @description Annonce. location : seulement pour le vendeur ; distanceKm : seulement si la position de l'acheteur est fournie. */
+    ListingResponse: {
+      /** Format: date */
+      availableFrom?: string;
+      /** Format: date */
+      availableUntil?: string;
+      categoryCode?: string;
+      description?: string;
+      /** Format: int32 */
+      distanceKm?: number;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: uuid */
+      id?: string;
+      locality?: string;
+      location?: components['schemas']['GeoPointDto'];
+      mine?: boolean;
+      negotiable?: boolean;
+      photos?: components['schemas']['PhotoDto'][];
+      /** Format: int64 */
+      priceXof?: number;
+      productCode?: string;
+      /** Format: date-time */
+      publishedAt?: string;
+      /** @example 50.000 */
+      quantity?: string;
+      /**
+       * @description Quantité en kg si l'unité a une conversion fiable
+       * @example 5000.000
+       */
+      quantityBaseKg?: string;
+      regionCode?: string;
+      seller?: components['schemas']['SellerDto'];
+      /** @enum {string} */
+      status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
+      unitCode?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
     };
     LocalizedText: {
       ee?: string;
@@ -1069,6 +1324,23 @@ export interface components {
       )[];
       /** @enum {string} */
       verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
+    /** @description Photo prête : URL de lecture signées, valables jusqu'à expiresAt. */
+    MediaResponse: {
+      /** Format: uri */
+      displayUrl?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: int32 */
+      height?: number;
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      status?: 'PENDING' | 'READY';
+      /** Format: uri */
+      thumbnailUrl?: string;
+      /** Format: int32 */
+      width?: number;
     };
     /** @description Code de l'application d'authentification (6 chiffres) ou code de secours */
     MfaCodeRequest: {
@@ -1127,6 +1399,17 @@ export interface components {
       /** Format: int32 */
       totalPages?: number;
     };
+    PageResponseListingResponse: {
+      items?: components['schemas']['ListingResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     PageResponseUserSummary: {
       items?: components['schemas']['UserSummary'][];
       /** Format: int32 */
@@ -1146,6 +1429,18 @@ export interface components {
       otp: string;
       /** @example +22890123456 */
       phone: string;
+    };
+    PhotoDto: {
+      displayUrl?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: int32 */
+      height?: number;
+      /** Format: uuid */
+      id?: string;
+      thumbnailUrl?: string;
+      /** Format: int32 */
+      width?: number;
     };
     ProductChanges: {
       /** Format: uuid */
@@ -1273,6 +1568,12 @@ export interface components {
         | 'MODERATOR'
         | 'SUPPORT';
     };
+    SellerDto: {
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      verified?: boolean;
+    };
     /** @description Session active sur un appareil */
     SessionResponse: {
       /** Format: date-time */
@@ -1286,6 +1587,19 @@ export interface components {
       /** Format: date-time */
       lastUsedAt?: string;
       userAgent?: string;
+    };
+    StartUploadRequest: {
+      /**
+       * @description Type MIME du fichier
+       * @enum {string}
+       */
+      contentType: 'image/jpeg' | 'image/png';
+      /**
+       * Format: int64
+       * @description Taille exacte en octets (8 Mo au plus)
+       * @example 245760
+       */
+      sizeBytes: number;
     };
     StatusChange: {
       /** Format: date-time */
@@ -1344,10 +1658,28 @@ export interface components {
       /** Format: int64 */
       version?: number;
     };
+    UpdateListingRequest: {
+      listing: components['schemas']['ListingFields'];
+      /** Format: int64 */
+      version: number;
+    };
     /** @description Modification du profil ; un champ absent reste inchangé */
     UpdateProfileRequest: {
       /** @example Kossi Mensah */
       displayName?: string;
+    };
+    /** @description Envoyer le fichier par un PUT sur uploadUrl avec ces en-têtes, puis confirmer. */
+    UploadResponse: {
+      /** Format: date-time */
+      expiresAt?: string;
+      headers?: {
+        [key: string]: string;
+      };
+      /** Format: uuid */
+      mediaId?: string;
+      method?: string;
+      /** Format: uri */
+      uploadUrl?: string;
     };
     UserDetail: {
       /** @enum {string} */
@@ -1406,7 +1738,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  search: {
+  search_1: {
     parameters: {
       query?: {
         /** @description Nom (contient) ou chiffres du numéro */
@@ -1451,7 +1783,7 @@ export interface operations {
       };
     };
   };
-  create: {
+  create_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -1475,7 +1807,7 @@ export interface operations {
       };
     };
   };
-  get_1: {
+  get_3: {
     parameters: {
       query?: never;
       header?: never;
@@ -1597,7 +1929,7 @@ export interface operations {
       };
     };
   };
-  search_2: {
+  search_3: {
     parameters: {
       query?: {
         actorId?: string;
@@ -2180,7 +2512,7 @@ export interface operations {
       };
     };
   };
-  search_1: {
+  search_2: {
     parameters: {
       query?: {
         /** @description Nom (contient) ou chiffres du numéro */
@@ -2226,7 +2558,7 @@ export interface operations {
       };
     };
   };
-  get: {
+  get_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -2522,6 +2854,214 @@ export interface operations {
       };
     };
   };
+  search: {
+    parameters: {
+      query?: {
+        /** @description Texte libre : produit, catégorie, description, lieu (sans accents, tolère les fautes) */
+        q?: string;
+        categoryCode?: string;
+        productCode?: string;
+        regionCode?: string;
+        /** @description Prix demandé minimum par unité, FCFA */
+        minPriceXof?: number;
+        maxPriceXof?: number;
+        /** @description Quantité minimale en kg (annonces avec conversion fiable seulement) */
+        minQuantityKg?: number;
+        /** @description Disponible au plus tard à cette date */
+        availableBy?: string;
+        /** @description Position de l'acheteur (avec longitude) : distance arrondie au km */
+        latitude?: number;
+        longitude?: number;
+        /** @description Rayon autour de la position, en km */
+        radiusKm?: number;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseListingResponse'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Clé unique par création (synchronisation hors ligne) */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateListingRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
+  get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
+  update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateListingRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
+  delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  close: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
+  pause: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
+  resume: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingResponse'];
+        };
+      };
+    };
+  };
   me: {
     parameters: {
       query?: never;
@@ -2562,6 +3102,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MeResponse'];
+        };
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: {
+        status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseListingResponse'];
         };
       };
     };
@@ -2625,6 +3196,74 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  startUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartUploadRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UploadResponse'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MediaResponse'];
+        };
+      };
+    };
+  };
+  confirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MediaResponse'];
+        };
       };
     };
   };
