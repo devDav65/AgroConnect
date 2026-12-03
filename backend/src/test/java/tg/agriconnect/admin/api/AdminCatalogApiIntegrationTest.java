@@ -123,7 +123,8 @@ class AdminCatalogApiIntegrationTest {
                 Arguments.of(HttpMethod.GET, "/products", null),
                 Arguments.of(HttpMethod.POST, "/products/{id}/deactivation", null),
                 Arguments.of(HttpMethod.GET, "/units", null),
-                Arguments.of(HttpMethod.POST, "/units/KG/deactivation", null));
+                // Code inexistant : ce test ne doit modifier aucune donnée partagée (ex. désactiver KG).
+                Arguments.of(HttpMethod.POST, "/units/NO_SUCH_UNIT/deactivation", null));
     }
 
     /** Seuls SUPER_ADMIN et ADMIN ont {@code catalog:manage} ; refus vérifié avant tout traitement. */
