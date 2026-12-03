@@ -7,6 +7,7 @@ import java.util.Set;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
+import tg.agriconnect.common.security.AdminApi;
 import tg.agriconnect.identity.domain.RoleCode;
 import tg.agriconnect.identity.infrastructure.RolePermissionRepository;
 
@@ -19,7 +20,7 @@ import tg.agriconnect.identity.infrastructure.RolePermissionRepository;
 public class PermissionResolver {
 
     /** Autorité exigée sur {@code /api/v1/admin/**} : jeton du back-office d'un compte interne. */
-    public static final String ADMIN_API = "ADMIN_API";
+    public static final String ADMIN_API = AdminApi.AUTHORITY;
 
     private final Map<RoleCode, Set<String>> permissionsByRole;
 

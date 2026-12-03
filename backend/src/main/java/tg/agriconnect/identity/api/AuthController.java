@@ -107,7 +107,7 @@ class AuthController {
         authService.logout(current.userId(), current.sessionId());
     }
 
-    private static ClientInfo clientInfo(HttpServletRequest http) {
+    static ClientInfo clientInfo(HttpServletRequest http) {
         InetAddress ip;
         try {
             ip = InetAddress.ofLiteral(http.getRemoteAddr()); // littéral IP uniquement, jamais de résolution DNS

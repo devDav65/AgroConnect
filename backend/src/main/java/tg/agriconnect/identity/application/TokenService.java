@@ -1,6 +1,7 @@
 package tg.agriconnect.identity.application;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import tg.agriconnect.common.crypto.Hashes;
 import tg.agriconnect.identity.domain.User;
+import tg.agriconnect.identity.domain.UserSession;
 
 /** Émission des access tokens (JWT HS256) et génération des refresh tokens opaques (ADR 0003). */
 @Service
@@ -40,14 +42,21 @@ public class TokenService {
         this.properties = properties;
     }
 
-    IssuedToken issueAccessToken(User user, UUID sessionId, Instant now) {
-        Instant expiresAt = now.plus(properties.accessTokenTtl());
+    /** Access token d'une session : audience et durée selon son type (utilisateur ou back-office). */
+    IssuedToken issueAccessToken(User user, UserSession session, Instant now) {
+        return session.isAdmin()
+                ? issue(user, session.getId(), properties.adminAudience(), properties.adminAccessTokenTtl(), now)
+                : issue(user, session.getId(), properties.audience(), properties.accessTokenTtl(), now);
+    }
+
+    private IssuedToken issue(User user, UUID sessionId, String audience, Duration ttl, Instant now) {
+        Instant expiresAt = now.plus(ttl);
         JwsHeader header =
                 JwsHeader.with(MacAlgorithm.HS256).keyId(properties.jwtKeyId()).build();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(properties.issuer())
-                .audience(List.of(properties.audience()))
+                .audience(List.of(audience))
                 .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(expiresAt)

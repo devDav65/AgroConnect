@@ -94,6 +94,8 @@ class SecurityConfig {
                     publicEndpoints.forEach(endpoint -> auth.requestMatchers(
                                     endpoint.method(), endpoint.patterns().toArray(String[]::new))
                             .permitAll());
+                    // Back-office : jeton admin obligatoire, un jeton utilisateur reçoit 403 (ADR 0005).
+                    auth.requestMatchers(AdminApi.PATH_PATTERN).hasAuthority(AdminApi.AUTHORITY);
                     auth.anyRequest().authenticated();
                 });
         return problemDetailsExceptionHandling(http, jsonMapper).build();

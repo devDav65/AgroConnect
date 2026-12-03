@@ -4,6 +4,143 @@
  */
 
 export interface paths {
+  '/api/v1/admin/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connexion admin : numéro et mot de passe
+     * @description Renvoie l'étape suivante (CHANGE_PASSWORD, ENROLL_MFA ou VERIFY_MFA) et un défi valable 5 min. Aucun jeton de session avant la MFA.
+     */
+    post: operations['login_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Se déconnecter du back-office
+     * @description Révoque la session admin courante.
+     */
+    post: operations['logout_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/enrollment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Commencer l'enrôlement MFA
+     * @description Génère un secret TOTP (QR code et saisie manuelle). Un nouvel appel le remplace.
+     */
+    post: operations['startEnrollment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/enrollment/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmer l'enrôlement MFA avec un premier code
+     * @description Ouvre la session et renvoie 10 codes de secours, affichés une seule fois.
+     */
+    post: operations['confirmEnrollment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/mfa/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Vérifier la MFA
+     * @description Code à 6 chiffres de l'application d'authentification, ou code de secours (usage unique).
+     */
+    post: operations['verifyMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Remplacer le mot de passe temporaire (première connexion) */
+    post: operations['replaceTemporaryPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Renouveler les jetons admin
+     * @description Rotation à chaque usage ; session de 8 h au plus et 30 min d'inactivité au plus.
+     */
+    post: operations['refresh_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -200,6 +337,34 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @description Défi de connexion admin */
+    AdminChallengeRequest: {
+      challengeToken: string;
+    };
+    /** @description Connexion admin : numéro et mot de passe */
+    AdminLoginRequest: {
+      password: string;
+      /** @example +22890123456 */
+      phone: string;
+    };
+    /** @description Étape suivante de la connexion admin et défi à présenter */
+    AdminLoginStepResponse: {
+      /** Format: date-time */
+      challengeExpiresAt?: string;
+      challengeToken?: string;
+      /** @enum {string} */
+      nextStep?: 'CHANGE_PASSWORD' | 'ENROLL_MFA' | 'VERIFY_MFA';
+    };
+    /** @description Remplacement du mot de passe temporaire */
+    AdminPasswordRequest: {
+      challengeToken: string;
+      /** @description 8 à 128 caractères, pas un mot de passe courant */
+      newPassword: string;
+    };
+    /** @description Rotation du refresh token d'une session admin */
+    AdminRefreshRequest: {
+      refreshToken: string;
+    };
     /** @description Changement de mot de passe (les autres sessions sont révoquées) */
     ChangePasswordRequest: {
       currentPassword: string;
@@ -249,6 +414,24 @@ export interface components {
       )[];
       /** @enum {string} */
       verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
+    /** @description Code de l'application d'authentification (6 chiffres) ou code de secours */
+    MfaCodeRequest: {
+      challengeToken: string;
+      /** @example 123456 */
+      code: string;
+    };
+    /** @description Session admin ouverte après l'enrôlement, avec les codes de secours (affichés une fois) */
+    MfaEnrolledResponse: {
+      backupCodes?: string[];
+      tokens?: components['schemas']['TokenResponse'];
+    };
+    /** @description Secret TOTP à enregistrer dans l'application d'authentification */
+    MfaEnrollmentResponse: {
+      /** @description URI otpauth:// à afficher en QR code */
+      otpauthUri?: string;
+      /** @description Secret en Base32, pour une saisie manuelle */
+      secret?: string;
     };
     /** @description Demande d'un code OTP par SMS */
     OtpRequest: {
@@ -354,6 +537,168 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  login_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminLoginStepResponse'];
+        };
+      };
+    };
+  };
+  logout_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  startEnrollment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminChallengeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MfaEnrollmentResponse'];
+        };
+      };
+    };
+  };
+  confirmEnrollment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaCodeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MfaEnrolledResponse'];
+        };
+      };
+    };
+  };
+  verifyMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaCodeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  replaceTemporaryPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminPasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminLoginStepResponse'];
+        };
+      };
+    };
+  };
+  refresh_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminRefreshRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
   login: {
     parameters: {
       query?: never;

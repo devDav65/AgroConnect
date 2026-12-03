@@ -26,6 +26,7 @@ import tg.agriconnect.identity.domain.OtpPurpose;
 import tg.agriconnect.identity.domain.RefreshToken;
 import tg.agriconnect.identity.domain.RoleCode;
 import tg.agriconnect.identity.domain.SessionRevocationReason;
+import tg.agriconnect.identity.domain.SessionType;
 import tg.agriconnect.identity.domain.User;
 import tg.agriconnect.identity.domain.UserCredential;
 import tg.agriconnect.identity.domain.UserSession;
@@ -187,13 +188,26 @@ public class AuthService {
      */
     @Transactional(noRollbackFor = BusinessException.class)
     public AuthTokens refresh(String rawRefreshToken, UUID deviceId, ClientInfo client) {
+        return refresh(rawRefreshToken, deviceId, client, SessionType.USER);
+    }
+
+    /**
+     * Rotation pour un type de session donné : un refresh token d'une session utilisateur n'est
+     * jamais accepté par le back-office, ni l'inverse (ADR 0005). Une session admin expire aussi
+     * après sa durée absolue ou une inactivité trop longue.
+     */
+    @Transactional(noRollbackFor = BusinessException.class)
+    public AuthTokens refresh(String rawRefreshToken, UUID deviceId, ClientInfo client, SessionType expectedType) {
         AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.REFRESH_PER_IP, client.ipAddress());
         Instant now = now();
         RefreshToken token = refreshTokens
                 .findByTokenHash(Hashes.sha256Hex(rawRefreshToken))
                 .orElseThrow(AuthService::invalidRefreshToken);
         UserSession session = sessions.findById(token.getSessionId()).orElseThrow(AuthService::invalidRefreshToken);
-        if (!session.isActive()) {
+        if (!session.isActive() || session.getSessionType() != expectedType) {
+            throw invalidRefreshToken();
+        }
+        if (session.isExpired(now, session.isAdmin() ? properties.adminSessionIdleTimeout() : null)) {
             throw invalidRefreshToken();
         }
         if (token.isUsed() || token.isRevoked()) {
@@ -256,10 +270,13 @@ public class AuthService {
         return new BusinessException(IdentityErrorCode.REFRESH_TOKEN_REUSED, "Refresh token déjà utilisé");
     }
 
-    /** Titulaire de la session, s'il peut encore l'utiliser ; sinon la session est révoquée. */
+    /**
+     * Titulaire de la session, s'il peut encore l'utiliser (actif, et interne si et seulement si la
+     * session est une session du back-office) ; sinon la session est révoquée.
+     */
     private User activeUserOf(UserSession session, Instant now) {
         User user = users.findById(session.getUserId()).orElseThrow(AuthService::invalidRefreshToken);
-        if (!user.isActive() || user.isInternal()) {
+        if (!user.isActive() || user.isInternal() != session.isAdmin()) {
             session.revoke(SessionRevocationReason.ACCOUNT_SUSPENDED, now);
             throw user.getAccountStatus() == AccountStatus.SUSPENDED
                     ? new BusinessException(IdentityErrorCode.ACCOUNT_SUSPENDED, "Compte suspendu")
@@ -319,11 +336,18 @@ public class AuthService {
     /** Jetons renvoyés au client et refresh token enregistré (pour le chaînage de la rotation). */
     private record IssuedTokens(AuthTokens tokens, RefreshToken refreshToken) {}
 
+    /** Ouvre une session du back-office (après MFA) et émet ses jetons (ADR 0005). */
+    AuthTokens openAdminSession(User user, ClientInfo client, Instant now) {
+        UserSession session = sessions.save(UserSession.openAdmin(
+                user.getId(), client.userAgent(), client.ipAddress(), properties.adminSessionAbsoluteTtl(), now));
+        return issueTokens(user, session, now).tokens();
+    }
+
     private IssuedTokens issueTokens(User user, UserSession session, Instant now) {
         TokenService.NewRefreshToken refresh = tokenService.newRefreshToken(now);
         RefreshToken stored =
                 refreshTokens.save(new RefreshToken(session.getId(), refresh.hash(), refresh.expiresAt()));
-        TokenService.IssuedToken access = tokenService.issueAccessToken(user, session.getId(), now);
+        TokenService.IssuedToken access = tokenService.issueAccessToken(user, session, now);
         return new IssuedTokens(
                 new AuthTokens(
                         user.getId(),

@@ -17,4 +17,16 @@ class IdentityPublicEndpoints {
                 AuthController.BASE_PATH + "/refresh",
                 AuthController.BASE_PATH + "/password-reset");
     }
+
+    /** Connexion au back-office (ADR 0005) : toutes les étapes avant l'ouverture de session. */
+    @Bean
+    PublicEndpoint adminAuthPublicEndpoints() {
+        return PublicEndpoint.post(
+                AdminAuthController.BASE_PATH + "/login",
+                AdminAuthController.BASE_PATH + "/password",
+                AdminAuthController.BASE_PATH + "/mfa/enrollment",
+                AdminAuthController.BASE_PATH + "/mfa/enrollment/confirm",
+                AdminAuthController.BASE_PATH + "/mfa/verify",
+                AdminAuthController.BASE_PATH + "/refresh");
+    }
 }

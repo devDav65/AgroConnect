@@ -15,8 +15,206 @@
   }, {
     "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
     "name" : "Mon compte"
+  }, {
+    "description" : "Connexion admin avec MFA TOTP, jetons et déconnexion",
+    "name" : "Back-office — authentification"
   } ],
   "paths" : {
+    "/api/v1/admin/auth/login" : {
+      "post" : {
+        "description" : "Renvoie l'étape suivante (CHANGE_PASSWORD, ENROLL_MFA ou VERIFY_MFA) et un défi valable 5 min. Aucun jeton de session avant la MFA.",
+        "operationId" : "login_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLoginStepResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Connexion admin : numéro et mot de passe",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/logout" : {
+      "post" : {
+        "description" : "Révoque la session admin courante.",
+        "operationId" : "logout_1",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Se déconnecter du back-office",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/enrollment" : {
+      "post" : {
+        "description" : "Génère un secret TOTP (QR code et saisie manuelle). Un nouvel appel le remplace.",
+        "operationId" : "startEnrollment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminChallengeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MfaEnrollmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commencer l'enrôlement MFA",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/enrollment/confirm" : {
+      "post" : {
+        "description" : "Ouvre la session et renvoie 10 codes de secours, affichés une seule fois.",
+        "operationId" : "confirmEnrollment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MfaCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MfaEnrolledResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Confirmer l'enrôlement MFA avec un premier code",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/verify" : {
+      "post" : {
+        "description" : "Code à 6 chiffres de l'application d'authentification, ou code de secours (usage unique).",
+        "operationId" : "verifyMfa",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MfaCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vérifier la MFA",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/password" : {
+      "post" : {
+        "operationId" : "replaceTemporaryPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLoginStepResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remplacer le mot de passe temporaire (première connexion)",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/auth/refresh" : {
+      "post" : {
+        "description" : "Rotation à chaque usage ; session de 8 h au plus et 30 min d'inactivité au plus.",
+        "operationId" : "refresh_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminRefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renouveler les jetons admin",
+        "tags" : [ "Back-office — authentification" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "operationId" : "login",
@@ -299,6 +497,83 @@
   },
   "components" : {
     "schemas" : {
+      "AdminChallengeRequest" : {
+        "type" : "object",
+        "description" : "Défi de connexion admin",
+        "properties" : {
+          "challengeToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "challengeToken" ]
+      },
+      "AdminLoginRequest" : {
+        "type" : "object",
+        "description" : "Connexion admin : numéro et mot de passe",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          }
+        },
+        "required" : [ "password", "phone" ]
+      },
+      "AdminLoginStepResponse" : {
+        "type" : "object",
+        "description" : "Étape suivante de la connexion admin et défi à présenter",
+        "properties" : {
+          "challengeExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "challengeToken" : {
+            "type" : "string"
+          },
+          "nextStep" : {
+            "type" : "string",
+            "enum" : [ "CHANGE_PASSWORD", "ENROLL_MFA", "VERIFY_MFA" ]
+          }
+        }
+      },
+      "AdminPasswordRequest" : {
+        "type" : "object",
+        "description" : "Remplacement du mot de passe temporaire",
+        "properties" : {
+          "challengeToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "challengeToken", "newPassword" ]
+      },
+      "AdminRefreshRequest" : {
+        "type" : "object",
+        "description" : "Rotation du refresh token d'une session admin",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
@@ -386,6 +661,54 @@
           "verificationStatus" : {
             "type" : "string",
             "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
+      "MfaCodeRequest" : {
+        "type" : "object",
+        "description" : "Code de l'application d'authentification (6 chiffres) ou code de secours",
+        "properties" : {
+          "challengeToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "example" : "123456",
+            "maxLength" : 16,
+            "minLength" : 0,
+            "pattern" : "^[0-9A-Za-z\\s-]{6,16}$"
+          }
+        },
+        "required" : [ "challengeToken", "code" ]
+      },
+      "MfaEnrolledResponse" : {
+        "type" : "object",
+        "description" : "Session admin ouverte après l'enrôlement, avec les codes de secours (affichés une fois)",
+        "properties" : {
+          "backupCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tokens" : {
+            "$ref" : "#/components/schemas/TokenResponse"
+          }
+        }
+      },
+      "MfaEnrollmentResponse" : {
+        "type" : "object",
+        "description" : "Secret TOTP à enregistrer dans l'application d'authentification",
+        "properties" : {
+          "otpauthUri" : {
+            "type" : "string",
+            "description" : "URI otpauth:// à afficher en QR code"
+          },
+          "secret" : {
+            "type" : "string",
+            "description" : "Secret en Base32, pour une saisie manuelle"
           }
         }
       },

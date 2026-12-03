@@ -34,7 +34,13 @@ public enum IdentityErrorCode implements ErrorCode {
     /** Session inconnue ou appartenant à un autre utilisateur. */
     SESSION_NOT_FOUND(HttpStatus.NOT_FOUND),
     /** Compte introuvable (ex. supprimé alors que son access token est encore valable). */
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND);
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Connexion admin : défi inconnu, expiré, déjà utilisé ou d'une autre étape. Recommencer. */
+    ADMIN_CHALLENGE_INVALID(HttpStatus.UNAUTHORIZED),
+    /** Code TOTP ou code de secours faux ; {@code remainingAttempts} indique les essais restants. */
+    MFA_CODE_INVALID(HttpStatus.UNAUTHORIZED),
+    /** Nouveau mot de passe identique au mot de passe temporaire. */
+    PASSWORD_UNCHANGED(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 
