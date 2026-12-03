@@ -388,6 +388,35 @@
     "resume": "Continuer",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer le brouillon ?",
-    "deleteMessage": "« {{title}} » et ses photos seront supprimés de ce téléphone."
+    "deleteMessage": "« {{title}} » et ses photos seront supprimés de ce téléphone.",
+    "queuedOnline": "Des annonces attendent d'être envoyées.",
+    "queuedOffline": "Hors connexion : les annonces en attente partiront dès le retour du réseau.",
+    "sendNow": "Envoyer maintenant",
+    "published": "Mes annonces en ligne",
+    "publishedError": "Impossible de charger vos annonces.",
+    "noPublished": "Aucune annonce envoyée pour le moment."
+  },
+  "myListing": {
+    "title": "Mon annonce",
+    "offline": "Hors connexion : les modifications seront possibles au retour du réseau.",
+    "status": "Statut",
+    "statuses": {
+      "PUBLISHED": "En ligne",
+      "PAUSED": "En pause (invisible)",
+      "CLOSED": "Clôturée",
+      "EXPIRED": "Expirée"
+    },
+    "expiresAt": "Visible jusqu'au {{date}}",
+    "edit": "Modifier la quantité ou le prix",
+    "editTitle": "Modifier l'annonce",
+    "editHint": "Pour changer le produit, le lieu ou les photos, clôturez cette annonce et publiez-en une nouvelle.",
+    "pause": "Mettre en pause",
+    "resume": "Remettre en ligne",
+    "close": "Clôturer (vendu)",
+    "closeTitle": "Clôturer l'annonce ?",
+    "closeMessage": "Elle ne sera plus visible par les acheteurs. Vous ne pourrez pas la remettre en ligne.",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer l'annonce ?",
+    "deleteMessage": "Elle disparaîtra définitivement de la plateforme."
   }
 }

@@ -14,10 +14,15 @@ import {
   Screen,
   Text,
 } from '@/components/ui';
+import { ListingCard } from '@/components/listing-card';
+import { useIsOffline } from '@/components/network-banner';
 import { useMe } from '@/lib/account';
 import { catalogLabels, useCatalog } from '@/lib/catalog';
 import { newDraft, type DraftStatus, type ListingDraft } from '@/lib/drafts/draft';
 import { useDraftActions, useDrafts } from '@/lib/drafts/use-drafts';
+import { useMyListings } from '@/lib/listings';
+import { useOutboxStore } from '@/lib/outbox/outbox';
+import { useSyncNow } from '@/lib/outbox/use-outbox';
 import { usePrefsStore } from '@/lib/prefs-store';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -27,14 +32,25 @@ const SECTIONS: { status: DraftStatus; title: string }[] = [
   { status: 'draft', title: 'sell.drafts' },
 ];
 
-/** Onglet « Vendre » : nouvelle annonce, annonces à corriger, en attente d'envoi, brouillons. */
+/**
+ * Onglet « Vendre » : nouvelle annonce, annonces à corriger, en attente d'envoi, brouillons (sur le
+ * téléphone), puis mes annonces publiées (serveur, consultables hors ligne depuis le cache).
+ */
 export default function SellScreen() {
   const { t } = useTranslation();
   const me = useMe();
   const drafts = useDrafts();
   const actions = useDraftActions();
+  const language = usePrefsStore((s) => s.language);
+  const labels = catalogLabels(useCatalog().data, language);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState(false);
+  const offline = useIsOffline();
+  const syncing = useOutboxStore((s) => s.syncing);
+  const syncNow = useSyncNow();
+  const mine = useMyListings();
+  const queuedCount = drafts.data?.filter((draft) => draft.status === 'queued').length ?? 0;
+  const published = mine.data?.items ?? [];
 
   async function create() {
     if (!me.data?.id) return;
@@ -68,7 +84,20 @@ export default function SellScreen() {
           action={{ label: t('common.retry'), onPress: () => void drafts.refetch() }}
         />
       ) : null}
-      {drafts.data && drafts.data.length === 0 ? (
+      {queuedCount > 0 ? (
+        <Card>
+          <Text>{offline ? t('sell.queuedOffline') : t('sell.queuedOnline')}</Text>
+          <Button
+            variant="secondary"
+            label={t('sell.sendNow')}
+            loading={syncing}
+            disabled={offline}
+            accessibilityHint={offline ? t('common.offlineDisabled') : undefined}
+            onPress={() => void syncNow()}
+          />
+        </Card>
+      ) : null}
+      {drafts.data && drafts.data.length === 0 && published.length === 0 && !mine.isPending ? (
         <EmptyState title={t('sell.empty')} message={t('sell.emptyHint')} />
       ) : null}
       {SECTIONS.map(({ status, title }) => {
@@ -89,6 +118,32 @@ export default function SellScreen() {
           </View>
         );
       })}
+      <View style={styles.section}>
+        <Text variant="heading" accessibilityRole="header">
+          {t('sell.published')}
+        </Text>
+        {mine.isPending ? <LoadingState label={t('common.loading')} /> : null}
+        {mine.isError && !mine.data ? (
+          <ErrorState
+            title={t('sell.publishedError')}
+            action={{ label: t('common.retry'), onPress: () => void mine.refetch() }}
+          />
+        ) : null}
+        {mine.data && published.length === 0 ? (
+          <Text color={colors.textMuted}>{t('sell.noPublished')}</Text>
+        ) : null}
+        {published.map((listing) => (
+          <ListingCard
+            key={listing.id}
+            listing={listing}
+            labels={labels}
+            footer={t(`myListing.statuses.${listing.status ?? 'PUBLISHED'}`)}
+            onPress={() =>
+              router.push({ pathname: '/my-listings/[id]', params: { id: listing.id ?? '' } })
+            }
+          />
+        ))}
+      </View>
     </Screen>
   );
 }

@@ -8,6 +8,9 @@ export type StepProps<T> = {
   value: T;
   /** Valide l'étape et passe à la suivante avec les valeurs saisies. */
   onNext: (changes: Partial<T>) => void;
+  /** Libellé du bouton (« Suivant » par défaut). */
+  nextLabel?: string;
+  busy?: boolean;
 };
 
 /** Titre, contenu et bouton « Suivant » communs aux étapes. */
@@ -18,6 +21,7 @@ export function StepLayout({
   onNext,
   nextLabel,
   nextDisabled,
+  busy,
 }: {
   title: string;
   hint?: string;
@@ -25,6 +29,7 @@ export function StepLayout({
   onNext: () => void;
   nextLabel?: string;
   nextDisabled?: boolean;
+  busy?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -34,7 +39,12 @@ export function StepLayout({
       </Text>
       {hint ? <Text color={colors.textMuted}>{hint}</Text> : null}
       {children}
-      <Button label={nextLabel ?? t('wizard.next')} onPress={onNext} disabled={nextDisabled} />
+      <Button
+        label={nextLabel ?? t('wizard.next')}
+        onPress={onNext}
+        disabled={nextDisabled}
+        loading={busy}
+      />
     </View>
   );
 }

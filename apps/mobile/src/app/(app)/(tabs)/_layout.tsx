@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
 import { useMe } from '@/lib/account';
+import { useOutboxTriggers } from '@/lib/outbox/use-outbox';
 import { colors, typography } from '@/theme/tokens';
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -21,6 +22,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const me = useMe();
   const isProducer = me.data?.roles?.includes('PRODUCER') ?? false;
+  useOutboxTriggers();
 
   return (
     <Tabs

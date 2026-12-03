@@ -15,6 +15,8 @@ type Input = z.input<typeof listingQuantitySchema>;
 export function QuantityStep({
   value,
   onNext,
+  nextLabel,
+  busy,
   catalog,
   labels,
 }: StepProps<Value> & { catalog: Catalog | undefined; labels: CatalogLabels }) {
@@ -27,7 +29,12 @@ export function QuantityStep({
   const unit = useWatch({ control, name: 'unitCode' });
 
   return (
-    <StepLayout title={t('wizard.quantity.title')} onNext={() => void handleSubmit(onNext)()}>
+    <StepLayout
+      title={t('wizard.quantity.title')}
+      nextLabel={nextLabel}
+      busy={busy}
+      onNext={() => void handleSubmit(onNext)()}
+    >
       <ChipGroup label={t('wizard.quantity.unit')}>
         {(catalog?.units ?? []).map((u) => (
           <Controller

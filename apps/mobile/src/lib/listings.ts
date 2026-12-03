@@ -35,3 +35,18 @@ export function useListing(id: string) {
     queryFn: () => unwrap(() => api.GET('/api/v1/listings/{id}', { params: { path: { id } } })),
   });
 }
+
+export const myListingsQueryKey = ['my-listings'] as const;
+
+/** Mes annonces publiées, en pause, closes ou expirées (les 100 plus récentes). */
+export function useMyListings() {
+  return useQuery({
+    queryKey: [...myListingsQueryKey, 'all'],
+    queryFn: () =>
+      unwrap(() =>
+        api.GET('/api/v1/me/listings', {
+          params: { query: { page: 0, size: 100, sort: 'updatedAt,desc' } },
+        }),
+      ),
+  });
+}
