@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tg.agriconnect.common.audit.AuditEntry;
 import tg.agriconnect.common.audit.AuditLogger;
 import tg.agriconnect.common.error.BusinessException;
+import tg.agriconnect.common.ratelimit.RateLimiter;
 import tg.agriconnect.identity.domain.SessionRevocationReason;
 import tg.agriconnect.identity.domain.User;
 import tg.agriconnect.identity.domain.UserCredential;
@@ -35,6 +36,7 @@ public class AccountService {
     private final PasswordPolicy passwordPolicy;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogger auditLogger;
+    private final RateLimiter rateLimiter;
 
     AccountService(
             UserRepository users,
@@ -42,13 +44,15 @@ public class AccountService {
             UserSessionRepository sessions,
             PasswordPolicy passwordPolicy,
             PasswordEncoder passwordEncoder,
-            AuditLogger auditLogger) {
+            AuditLogger auditLogger,
+            RateLimiter rateLimiter) {
         this.users = users;
         this.credentials = credentials;
         this.sessions = sessions;
         this.passwordPolicy = passwordPolicy;
         this.passwordEncoder = passwordEncoder;
         this.auditLogger = auditLogger;
+        this.rateLimiter = rateLimiter;
     }
 
     @Transactional(readOnly = true)
@@ -72,6 +76,7 @@ public class AccountService {
      */
     @Transactional
     public void changePassword(UUID userId, UUID currentSessionId, String currentPassword, String newPassword) {
+        rateLimiter.consume(AuthRateLimits.CHANGE_PASSWORD_PER_USER, userId.toString());
         User user = requireUser(userId);
         UserCredential credential = credentials.findByUserId(userId).orElseThrow(() -> userNotFound(userId));
         if (currentPassword == null || !passwordEncoder.matches(currentPassword, credential.getPasswordHash())) {

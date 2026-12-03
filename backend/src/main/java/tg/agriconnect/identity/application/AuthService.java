@@ -17,6 +17,7 @@ import tg.agriconnect.common.audit.AuditLogger;
 import tg.agriconnect.common.crypto.Hashes;
 import tg.agriconnect.common.error.BusinessException;
 import tg.agriconnect.common.logging.PhoneMasker;
+import tg.agriconnect.common.ratelimit.RateLimiter;
 import tg.agriconnect.identity.domain.AccountStatus;
 import tg.agriconnect.identity.domain.Consent;
 import tg.agriconnect.identity.domain.ConsentType;
@@ -53,6 +54,7 @@ public class AuthService {
     private final AuditLogger auditLogger;
     private final AuthProperties properties;
     private final AccountService accountService;
+    private final RateLimiter rateLimiter;
 
     /** Empreinte factice : la vérification d'un numéro inconnu coûte autant qu'un vrai mot de passe. */
     private final String dummyPasswordHash;
@@ -69,7 +71,8 @@ public class AuthService {
             TokenService tokenService,
             AuditLogger auditLogger,
             AuthProperties properties,
-            AccountService accountService) {
+            AccountService accountService,
+            RateLimiter rateLimiter) {
         this.users = users;
         this.credentials = credentials;
         this.sessions = sessions;
@@ -82,6 +85,7 @@ public class AuthService {
         this.auditLogger = auditLogger;
         this.properties = properties;
         this.accountService = accountService;
+        this.rateLimiter = rateLimiter;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -91,6 +95,7 @@ public class AuthService {
      */
     @Transactional
     public AuthTokens register(RegisterCommand command, ClientInfo client) {
+        AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.REGISTER_PER_IP, client.ipAddress());
         if (command.roles().isEmpty() || !command.roles().stream().allMatch(RoleCode::isSelfAssignable)) {
             throw new BusinessException(
                     IdentityErrorCode.ROLE_NOT_SELF_ASSIGNABLE, "Rôles non attribuables : " + command.roles());
@@ -133,6 +138,8 @@ public class AuthService {
      */
     @Transactional
     public AuthTokens login(String phoneE164, String password, String deviceName, ClientInfo client) {
+        AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.LOGIN_PER_IP, client.ipAddress());
+        rateLimiter.consume(AuthRateLimits.LOGIN_PER_PHONE, phoneE164);
         Optional<User> found = users.findByPhoneE164(phoneE164);
         Optional<UserCredential> credential = found.flatMap(user -> credentials.findByUserId(user.getId()));
         boolean passwordMatches = passwordEncoder.matches(
@@ -176,6 +183,7 @@ public class AuthService {
      */
     @Transactional(noRollbackFor = BusinessException.class)
     public AuthTokens refresh(String rawRefreshToken, ClientInfo client) {
+        AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.REFRESH_PER_IP, client.ipAddress());
         Instant now = now();
         RefreshToken token = refreshTokens
                 .findByTokenHash(Hashes.sha256Hex(rawRefreshToken))
@@ -217,7 +225,9 @@ public class AuthService {
      * l'OTP échoue alors avec {@code OTP_EXPIRED}, comme pour un code expiré (anti-énumération).
      */
     @Transactional
-    public void resetPassword(String phoneE164, String otp, String newPassword) {
+    public void resetPassword(String phoneE164, String otp, String newPassword, ClientInfo client) {
+        AuthRateLimits.consumeForIp(rateLimiter, AuthRateLimits.RESET_PER_IP, client.ipAddress());
+        rateLimiter.consume(AuthRateLimits.RESET_PER_PHONE, phoneE164);
         passwordPolicy.check(newPassword, phoneE164);
         otpService.verify(phoneE164, OtpPurpose.PASSWORD_RESET, otp);
         User user = users.findByPhoneE164(phoneE164)

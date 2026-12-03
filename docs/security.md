@@ -35,6 +35,21 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 - `/api/v1/me/**` : l'utilisateur vient toujours du jeton, jamais de l'URL ni du corps (pas d'IDOR possible). Testé : sans jeton → 401, rôle sans la permission → 403.
 - Endpoints publics déclarés par leur module (`PublicEndpoint`) ; un jeton invalide est refusé même sur un endpoint public. 401 avec `WWW-Authenticate: Bearer`.
 
+### Limites de débit de l'authentification (lot 2)
+
+Source : `AuthRateLimits`. Vérifiées avant tout calcul coûteux (Argon2) et avant de consommer un OTP.
+
+| Action                     | Par numéro / utilisateur             | Par IP       |
+| -------------------------- | ------------------------------------ | ------------ |
+| Demande d'OTP              | 5 / heure (+ 60 s entre deux codes)  | 30 / 10 min  |
+| Connexion                  | 10 / 15 min                          | 100 / 10 min |
+| Inscription                | — (essais de code limités par l'OTP) | 30 / 10 min  |
+| Rafraîchissement           | —                                    | 300 / 10 min |
+| Mot de passe oublié        | 10 / 15 min                          | 30 / 10 min  |
+| Changement de mot de passe | 10 / 15 min par utilisateur          | —            |
+
+Limites par IP larges à cause du CGNAT des opérateurs mobiles. Contrepartie assumée de la limite par numéro : un tiers peut bloquer la connexion d'un numéro pendant 15 min au plus. Si Redis est indisponible, les requêtes concernées échouent (refus par défaut). Valeurs à ajuster avec les métriques du pilote.
+
 ### Premier super-admin (lot 2)
 
 `SuperAdminBootstrap` (au démarrage) lit `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` :
@@ -86,15 +101,15 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                  | État                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Rate limiting         | Bucket4j + Redis sur l'authentification, l'OTP, la création de contenu et la messagerie (API4:2023). Socle `RateLimiter` (clés Redis hachées, `429` + `Retry-After`) : lot 2 étape 2                    | ⏳ socle ✅, endpoints lots 2, 6, 9 |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1                            |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1                            |
-| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel                          |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1                            |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1                            |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4                       |
+| Mesure                | Détail                                                                                                                                                                                                  | État                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                | ✅ auth (lot 2) · ⏳ lots 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1                       |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1                       |
+| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel                     |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1                       |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1                       |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4                  |
 
 ## 6. Audit et journalisation
 

@@ -129,7 +129,7 @@ class OtpServiceIntegrationTest {
     @Test
     void perPhoneLimitAppliesEvenAfterTheResendDelay() {
         String phone = randomPhone();
-        for (int i = 0; i < OtpService.PER_PHONE.capacity(); i++) {
+        for (int i = 0; i < AuthRateLimits.OTP_PER_PHONE.capacity(); i++) {
             otpService.request(phone, OtpPurpose.SIGNUP, randomIp());
             redis.delete(OtpService.cooldownKey(phone, OtpPurpose.SIGNUP)); // simule l'attente de 60 s
         }

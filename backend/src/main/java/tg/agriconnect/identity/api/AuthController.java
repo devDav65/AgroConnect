@@ -88,8 +88,8 @@ class AuthController {
     @Operation(
             summary = "Réinitialiser le mot de passe avec un code OTP",
             description = "Demander d'abord un code (purpose PASSWORD_RESET). Toutes les sessions sont révoquées.")
-    void resetPassword(@Valid @RequestBody PasswordResetRequest request) {
-        authService.resetPassword(request.phone(), request.otp(), request.newPassword());
+    void resetPassword(@Valid @RequestBody PasswordResetRequest request, HttpServletRequest http) {
+        authService.resetPassword(request.phone(), request.otp(), request.newPassword(), clientInfo(http));
     }
 
     @PostMapping("/logout")

@@ -1,7 +1,6 @@
 package tg.agriconnect.identity.application;
 
 import java.security.SecureRandom;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,7 +14,6 @@ import tg.agriconnect.common.crypto.Hashes;
 import tg.agriconnect.common.error.BusinessException;
 import tg.agriconnect.common.error.ProblemDetails;
 import tg.agriconnect.common.logging.PhoneMasker;
-import tg.agriconnect.common.ratelimit.RateLimitPolicy;
 import tg.agriconnect.common.ratelimit.RateLimiter;
 import tg.agriconnect.identity.domain.OtpPurpose;
 import tg.agriconnect.identity.domain.User;
@@ -42,15 +40,6 @@ import tg.agriconnect.notification.SmsSender;
 public class OtpService {
 
     private static final Logger log = LoggerFactory.getLogger(OtpService.class);
-
-    /** Par numéro, tous usages confondus. */
-    static final RateLimitPolicy PER_PHONE = new RateLimitPolicy("otp-phone", 5, Duration.ofHours(1));
-
-    /**
-     * Par IP. Large exprès : les opérateurs mobiles partagent souvent une IP entre de nombreux
-     * abonnés (CGNAT). À ajuster avec les métriques du pilote (phase 4).
-     */
-    static final RateLimitPolicy PER_IP = new RateLimitPolicy("otp-ip", 30, Duration.ofMinutes(10));
 
     static final String REMAINING_ATTEMPTS = "remainingAttempts";
 
@@ -103,9 +92,9 @@ public class OtpService {
     public void request(String phoneE164, OtpPurpose purpose, String clientIp) {
         requireTogoPhone(phoneE164);
         enforceResendDelay(phoneE164, purpose);
-        rateLimiter.consume(PER_PHONE, phoneE164);
+        rateLimiter.consume(AuthRateLimits.OTP_PER_PHONE, phoneE164);
         if (clientIp != null) {
-            rateLimiter.consume(PER_IP, clientIp);
+            rateLimiter.consume(AuthRateLimits.OTP_PER_IP, clientIp);
         }
 
         Optional<User> existing = users.findByPhoneE164(phoneE164);
