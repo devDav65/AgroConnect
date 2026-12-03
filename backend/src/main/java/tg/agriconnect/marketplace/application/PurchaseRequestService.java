@@ -209,6 +209,15 @@ public class PurchaseRequestService {
         return expired;
     }
 
+    /**
+     * Demande vue par un acteur qui veut négocier ({@code 404} si elle ne lui est pas visible). Le
+     * module trade décide ensuite si elle permet d'ouvrir une négociation.
+     */
+    @Transactional(readOnly = true)
+    public PurchaseRequest forNegotiation(UUID viewer, UUID id) {
+        return visible(viewer, true, id);
+    }
+
     private PurchaseRequest visible(UUID viewer, boolean canRespond, UUID id) {
         PurchaseRequest request = requests.findById(id).orElseThrow(PurchaseRequestService::notFound);
         if (request.getBuyerId().equals(viewer) || viewer.equals(request.getSellerId())) {

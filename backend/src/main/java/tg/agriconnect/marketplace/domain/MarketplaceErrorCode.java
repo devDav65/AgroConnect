@@ -24,6 +24,10 @@ public enum MarketplaceErrorCode implements ErrorCode {
     LISTING_PHOTOS_INVALID(HttpStatus.BAD_REQUEST),
     /** Photo déjà attachée à une autre annonce. */
     LISTING_PHOTO_IN_USE(HttpStatus.CONFLICT),
+    /** Annonce en pause, close, échue ou d'un compte suspendu : plus de négociation ni de commande. */
+    LISTING_UNAVAILABLE(HttpStatus.CONFLICT),
+    /** Quantité restante de l'annonce inférieure à celle de la commande. */
+    STOCK_INSUFFICIENT(HttpStatus.CONFLICT),
     /** Demande inexistante ou que l'appelant n'a pas le droit de voir. */
     PURCHASE_REQUEST_NOT_FOUND(HttpStatus.NOT_FOUND),
     /** Demande visible mais action réservée à l'autre partie (ex. l'acheteur qui veut accepter). */

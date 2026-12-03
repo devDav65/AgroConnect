@@ -1,5 +1,6 @@
 package tg.agriconnect.marketplace.application;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
@@ -21,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tg.agriconnect.catalog.CatalogLookup;
 import tg.agriconnect.catalog.CatalogLookup.ProductRef;
@@ -152,6 +154,54 @@ public class ListingService {
             throw notFound();
         }
         return toView(listing, viewer.orElse(null), null);
+    }
+
+    /**
+     * Annonce encore ouverte aux commandes : {@code 404} si elle n'existe pas ou est supprimée,
+     * {@code 409 LISTING_UNAVAILABLE} si elle n'est plus publiée ou si son vendeur est suspendu.
+     */
+    @Transactional(readOnly = true)
+    public Listing available(UUID id) {
+        Listing listing =
+                listings.findById(id).filter(found -> !found.isDeleted()).orElseThrow(ListingService::notFound);
+        if (!publiclyVisible(listing)) {
+            throw new BusinessException(MarketplaceErrorCode.LISTING_UNAVAILABLE, "Annonce indisponible");
+        }
+        return listing;
+    }
+
+    /** Réserve la quantité d'une commande ; annonce verrouillée jusqu'à la fin de la transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void reserve(UUID listingId, BigDecimal quantity, UUID actor) {
+        Listing listing = listings.findForUpdate(listingId)
+                .filter(found -> !found.isDeleted())
+                .orElseThrow(
+                        () -> new BusinessException(MarketplaceErrorCode.LISTING_UNAVAILABLE, "Annonce indisponible"));
+        if (!publiclyVisible(listing)) {
+            throw new BusinessException(MarketplaceErrorCode.LISTING_UNAVAILABLE, "Annonce indisponible");
+        }
+        ListingStatus from = listing.reserve(quantity, kgFactor(listing));
+        recordIfChanged(listing, from, actor);
+    }
+
+    /** Rend la quantité d'une commande annulée (republie une annonce épuisée encore valable). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void release(UUID listingId, BigDecimal quantity, UUID actor) {
+        listings.findForUpdate(listingId).ifPresent(listing -> {
+            ListingStatus from = listing.release(quantity, kgFactor(listing), Instant.now());
+            recordIfChanged(listing, from, actor);
+        });
+    }
+
+    private BigDecimal kgFactor(Listing listing) {
+        return catalog.activeUnit(listing.getUnitCode()).map(UnitRef::kgFactor).orElse(null);
+    }
+
+    private void recordIfChanged(Listing listing, ListingStatus from, UUID actor) {
+        if (from != listing.getStatus()) {
+            history.save(ListingStatusChange.of(listing.getId(), from, listing.getStatus(), actor, Instant.now()));
+        }
+        listings.saveAndFlush(listing);
     }
 
     /** Annonce visible du public, à laquelle on peut adresser une demande d'achat ({@code 404} sinon). */

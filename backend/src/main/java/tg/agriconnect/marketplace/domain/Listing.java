@@ -78,6 +78,10 @@ public class Listing extends BaseEntity {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    /** Close parce que des commandes ont épuisé la quantité (ADR 0010). */
+    @Column(name = "sold_out", nullable = false)
+    private boolean soldOut;
+
     @ElementCollection
     @CollectionTable(name = "listing_photos", joinColumns = @JoinColumn(name = "listing_id"))
     @OrderColumn(name = "position")
@@ -158,6 +162,54 @@ public class Listing extends BaseEntity {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Réserve {@code reserved} pour une commande confirmée. À 0, l'annonce est close comme épuisée.
+     *
+     * @return le statut avant la réservation
+     */
+    public ListingStatus reserve(BigDecimal reserved, BigDecimal kgFactor) {
+        if (!isPublished()) {
+            throw new BusinessException(MarketplaceErrorCode.LISTING_UNAVAILABLE, "Annonce indisponible");
+        }
+        if (quantity.compareTo(reserved) < 0) {
+            throw new BusinessException(MarketplaceErrorCode.STOCK_INSUFFICIENT, "Quantité insuffisante");
+        }
+        ListingStatus from = status;
+        setQuantity(quantity.subtract(reserved), kgFactor);
+        if (quantity.signum() == 0) {
+            status = ListingStatus.CLOSED;
+            soldOut = true;
+        }
+        return from;
+    }
+
+    /**
+     * Rend la quantité d'une commande annulée. Une annonce close parce qu'épuisée est republiée si
+     * elle n'est ni supprimée ni échue.
+     *
+     * @return le statut avant la restitution
+     */
+    public ListingStatus release(BigDecimal released, BigDecimal kgFactor, Instant now) {
+        ListingStatus from = status;
+        setQuantity(quantity.add(released), kgFactor);
+        if (soldOut && status == ListingStatus.CLOSED && deletedAt == null && expiresAt.isAfter(now)) {
+            status = ListingStatus.PUBLISHED;
+        }
+        soldOut = false;
+        return from;
+    }
+
+    private void setQuantity(BigDecimal value, BigDecimal kgFactor) {
+        this.quantity = value.setScale(ListingTerms.QUANTITY_SCALE, java.math.RoundingMode.UNNECESSARY);
+        this.quantityBase = kgFactor == null
+                ? null
+                : value.multiply(kgFactor).setScale(ListingTerms.QUANTITY_SCALE, java.math.RoundingMode.HALF_UP);
+    }
+
+    public boolean isSoldOut() {
+        return soldOut;
     }
 
     public void markDeleted(Instant now) {
