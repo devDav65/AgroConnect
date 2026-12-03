@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,6 +35,9 @@ import tg.agriconnect.messaging.domain.Participant;
 import tg.agriconnect.messaging.infrastructure.ConversationRepository;
 import tg.agriconnect.messaging.infrastructure.MessageRepository;
 import tg.agriconnect.messaging.infrastructure.ParticipantRepository;
+import tg.agriconnect.notification.NotificationRequested;
+import tg.agriconnect.notification.NotificationSubject;
+import tg.agriconnect.notification.NotificationType;
 import tg.agriconnect.trade.TradeLookup;
 
 /**
@@ -56,6 +60,7 @@ public class ConversationService {
     private final CatalogLookup catalog;
     private final PublicProfiles profiles;
     private final RateLimiter rateLimiter;
+    private final ApplicationEventPublisher events;
 
     ConversationService(
             ConversationRepository conversations,
@@ -65,7 +70,8 @@ public class ConversationService {
             TradeLookup trade,
             CatalogLookup catalog,
             PublicProfiles profiles,
-            RateLimiter rateLimiter) {
+            RateLimiter rateLimiter,
+            ApplicationEventPublisher events) {
         this.conversations = conversations;
         this.participants = participants;
         this.messages = messages;
@@ -74,6 +80,7 @@ public class ConversationService {
         this.catalog = catalog;
         this.profiles = profiles;
         this.rateLimiter = rateLimiter;
+        this.events = events;
     }
 
     /**
@@ -146,6 +153,16 @@ public class ConversationService {
         Message message = messages.saveAndFlush(new Message(id, actor, body));
         conversations.touch(id, message.getCreatedAt());
         participants.markRead(id, actor, message.getCreatedAt());
+        ProductRef product =
+                catalog.productsById(Set.of(conversation.getProductId())).get(conversation.getProductId());
+        PublicProfile author = profiles.of(Set.of(actor)).get(actor);
+        events.publishEvent(new NotificationRequested(
+                conversation.otherParty(actor),
+                NotificationType.MESSAGE_RECEIVED,
+                NotificationSubject.CONVERSATION,
+                id,
+                product != null ? product.code() : null,
+                author != null ? author.displayName() : null));
         return messageView(conversation, message, actor);
     }
 

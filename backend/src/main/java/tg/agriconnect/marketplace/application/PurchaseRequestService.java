@@ -15,6 +15,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -42,6 +43,9 @@ import tg.agriconnect.marketplace.domain.PurchaseRequestStatusChange;
 import tg.agriconnect.marketplace.infrastructure.OpenNeedsQuery;
 import tg.agriconnect.marketplace.infrastructure.PurchaseRequestRepository;
 import tg.agriconnect.marketplace.infrastructure.PurchaseRequestStatusChangeRepository;
+import tg.agriconnect.notification.NotificationRequested;
+import tg.agriconnect.notification.NotificationSubject;
+import tg.agriconnect.notification.NotificationType;
 
 /**
  * Demandes d'achat (ADR 0009) : création par l'acheteur, réponse du vendeur, besoins ouverts
@@ -68,6 +72,7 @@ public class PurchaseRequestService {
     private final CatalogLookup catalog;
     private final PublicProfiles profiles;
     private final RateLimiter rateLimiter;
+    private final ApplicationEventPublisher events;
 
     PurchaseRequestService(
             PurchaseRequestRepository requests,
@@ -76,7 +81,8 @@ public class PurchaseRequestService {
             ListingService listings,
             CatalogLookup catalog,
             PublicProfiles profiles,
-            RateLimiter rateLimiter) {
+            RateLimiter rateLimiter,
+            ApplicationEventPublisher events) {
         this.requests = requests;
         this.history = history;
         this.openNeeds = openNeeds;
@@ -84,6 +90,7 @@ public class PurchaseRequestService {
         this.catalog = catalog;
         this.profiles = profiles;
         this.rateLimiter = rateLimiter;
+        this.events = events;
     }
 
     @Transactional
@@ -128,7 +135,11 @@ public class PurchaseRequestService {
                     MarketplaceErrorCode.PURCHASE_REQUEST_ALREADY_PENDING, "Demande déjà en attente");
         }
         history.save(new PurchaseRequestStatusChange(request.getId(), null, request.getStatus(), buyerId, now));
-        return toView(request, buyerId);
+        PurchaseRequestView view = toView(request, buyerId);
+        if (view.seller() != null) {
+            notify(view.seller().id(), NotificationType.PURCHASE_REQUEST_RECEIVED, view, view.buyer());
+        }
+        return view;
     }
 
     @Transactional(readOnly = true)
@@ -139,13 +150,17 @@ public class PurchaseRequestService {
     @Transactional
     public PurchaseRequestView accept(UUID actor, boolean canRespond, UUID id) {
         PurchaseRequest request = asSeller(actor, canRespond, id);
-        return record(request, request.accept(), actor);
+        PurchaseRequestView view = record(request, request.accept(), actor);
+        notify(view.buyer().id(), NotificationType.PURCHASE_REQUEST_ACCEPTED, view, view.seller());
+        return view;
     }
 
     @Transactional
     public PurchaseRequestView decline(UUID actor, boolean canRespond, UUID id) {
         PurchaseRequest request = asSeller(actor, canRespond, id);
-        return record(request, request.decline(), actor);
+        PurchaseRequestView view = record(request, request.decline(), actor);
+        notify(view.buyer().id(), NotificationType.PURCHASE_REQUEST_DECLINED, view, view.seller());
+        return view;
     }
 
     @Transactional
@@ -249,6 +264,17 @@ public class PurchaseRequestService {
         requests.saveAndFlush(request);
         history.save(new PurchaseRequestStatusChange(request.getId(), from, request.getStatus(), actor, Instant.now()));
         return toView(request, actor);
+    }
+
+    /** Notification in-app (ADR 0011), créée par le module notification après le commit. */
+    private void notify(UUID recipient, NotificationType type, PurchaseRequestView view, Party actor) {
+        events.publishEvent(new NotificationRequested(
+                recipient,
+                type,
+                NotificationSubject.PURCHASE_REQUEST,
+                view.id(),
+                view.productCode(),
+                actor != null ? actor.displayName() : null));
     }
 
     private static PurchaseRequest.Terms terms(UUID productId, UnitRef unit, PurchaseRequestDraft draft) {

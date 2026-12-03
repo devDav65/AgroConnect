@@ -131,6 +131,11 @@
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-core</artifactId>
         </dependency>
+        <!-- Registre des événements (ADR 0011) : notifications créées après le commit, rejouées en cas d'échec -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-jpa</artifactId>
+        </dependency>
 
         <!-- OpenAPI (Swagger UI en dev uniquement) -->
         <dependency>

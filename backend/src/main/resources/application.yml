@@ -21,6 +21,12 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  # Registre des événements (ADR 0011) : publication supprimée une fois traitée, publications en
+  # attente rejouées au redémarrage.
+  modulith:
+    events:
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
   data:
     redis:
       host: ${REDIS_HOST}
