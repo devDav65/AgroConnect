@@ -23,7 +23,12 @@ export const queryClient = new QueryClient({
 const PERSISTED_ROOTS = new Set(['me', 'catalog', 'listings', 'my-listings']);
 
 export function shouldPersist(query: Pick<Query, 'queryKey' | 'state'>): boolean {
-  return query.state.status === 'success' && PERSISTED_ROOTS.has(String(query.queryKey[0]));
+  if (query.state.status !== 'success' || !PERSISTED_ROOTS.has(String(query.queryKey[0]))) {
+    return false;
+  }
+  // Une recherche « près de moi » contient la position de l'acheteur : jamais écrite sur le disque.
+  const filters = query.queryKey[2] as { near?: unknown } | undefined;
+  return !(query.queryKey[1] === 'search' && filters?.near);
 }
 
 export const queryPersister = createAsyncStoragePersister({

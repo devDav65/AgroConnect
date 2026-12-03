@@ -156,7 +156,16 @@
     "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
     "termsRequired": "Vous devez accepter les conditions d'utilisation pour créer un compte.",
     "rolesRequired": "Choisissez au moins une activité.",
-    "otpInvalid": "Le code contient 6 chiffres."
+    "otpInvalid": "Le code contient 6 chiffres.",
+    "quantityInvalid": "Indiquez une quantité supérieure à 0 (3 décimales au plus).",
+    "priceInvalid": "Indiquez un prix en FCFA, sans décimales.",
+    "dateInvalid": "Date invalide.",
+    "availableFromTooFar": "Le début de disponibilité doit être dans moins d'un an.",
+    "availableUntilBeforeFrom": "La fin doit être après le début.",
+    "availableUntilPast": "La fin de disponibilité est déjà passée.",
+    "availabilityTooLong": "La disponibilité ne peut pas dépasser un an.",
+    "photosRequired": "Ajoutez au moins une photo.",
+    "photosTooMany": "5 photos au plus."
   },
   "errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -218,5 +227,75 @@
     "buy": "Acheter",
     "sell": "Vendre",
     "account": "Compte"
+  },
+  "buy": {
+    "searchLabel": "Que cherchez-vous ?",
+    "searchPlaceholder": "Maïs, igname, tomate…",
+    "search": "Rechercher",
+    "filters": "Filtres",
+    "filtersCount_one": "Filtres ({{count}})",
+    "filtersCount_other": "Filtres ({{count}})",
+    "results_zero": "Aucune annonce",
+    "results_one": "{{count}} annonce",
+    "results_other": "{{count}} annonces",
+    "loadError": "Impossible de charger les annonces.",
+    "empty": "Aucune annonce publiée pour le moment.",
+    "noMatch": "Aucune annonce ne correspond.",
+    "noMatchHint": "Essayez un autre mot ou retirez des filtres.",
+    "clearFilters": "Effacer la recherche",
+    "cachedOffline": "Hors connexion : annonces chargées précédemment."
+  },
+  "filters": {
+    "title": "Filtres",
+    "all": "Tout",
+    "category": "Catégorie",
+    "product": "Produit",
+    "region": "Région",
+    "price": "Prix demandé par unité (FCFA)",
+    "minPrice": "Prix minimum",
+    "maxPrice": "Prix maximum",
+    "priceOrder": "Le prix minimum doit être inférieur au prix maximum.",
+    "nearMe": "Près de moi",
+    "nearMeHint": "Votre position sert seulement à calculer la distance. Elle n'est pas enregistrée.",
+    "useMyPosition": "Utiliser ma position",
+    "forgetPosition": "Ne plus utiliser ma position",
+    "sort": "Trier par",
+    "sorts": {
+      "recent": "Plus récentes",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant",
+      "distance": "Distance"
+    },
+    "apply": "Afficher les annonces",
+    "reset": "Tout effacer"
+  },
+  "location": {
+    "denied": "Accès à la position refusé. Vous pouvez l'autoriser dans les réglages du téléphone.",
+    "unavailable": "Position introuvable. Activez la localisation puis réessayez."
+  },
+  "listing": {
+    "title": "Annonce",
+    "loadError": "Impossible d'afficher cette annonce.",
+    "cachedOffline": "Hors connexion : informations chargées précédemment.",
+    "pricePerUnit": "{{price}} / {{unit}}",
+    "askedPrice": "Prix demandé par le vendeur.",
+    "negotiable": "Négociable.",
+    "fixedPrice": "Non négociable.",
+    "quantity": "Quantité",
+    "quantityKg": "Soit environ",
+    "available": "Disponibilité",
+    "availableFrom": "À partir du {{from}}",
+    "availableBetween": "Du {{from}} au {{until}}",
+    "place": "Lieu",
+    "distance": "Distance",
+    "distanceKm": "à {{km}} km",
+    "distanceUnder1": "à moins d'1 km",
+    "description": "Description",
+    "seller": "Vendeur",
+    "verified": "compte vérifié",
+    "contactSoon": "Le contact avec le vendeur arrive bientôt dans l'application.",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "photoN": "Photo {{n}} sur {{total}}"
   }
 }

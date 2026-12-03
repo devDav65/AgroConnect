@@ -94,6 +94,11 @@ export default function RootLayout() {
 
             <Stack.Protected guard={language !== null && signedIn}>
               <Stack.Screen name="(app)/(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="(app)/search-filters"
+                options={{ title: t('filters.title'), presentation: 'modal' }}
+              />
+              <Stack.Screen name="(app)/listings/[id]" options={{ title: t('listing.title') }} />
               <Stack.Screen name="(app)/edit-name" options={{ title: t('editName.title') }} />
               <Stack.Screen
                 name="(app)/change-password"
