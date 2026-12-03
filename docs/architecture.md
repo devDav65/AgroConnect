@@ -78,6 +78,29 @@ sequenceDiagram
 
 Le mobile appelle directement le backend : les jetons sont stockés dans `expo-secure-store`.
 
+### Authentification (lot 2)
+
+```mermaid
+sequenceDiagram
+    participant C as Client (mobile)
+    participant B as Backend (identity)
+    participant R as Redis
+    participant S as SmsSender
+    participant DB as PostgreSQL
+    C->>B: POST /auth/otp {phone, SIGNUP}
+    B->>R: délai 60 s, limites, HMAC du code (TTL 5 min)
+    B->>S: SMS avec le code (console en dev)
+    B-->>C: 202
+    C->>B: POST /auth/register {phone, otp, password, roles…}
+    B->>R: vérifie et consomme le code
+    B->>DB: users, user_credentials (Argon2id), consents, user_sessions, refresh_tokens (SHA-256)
+    B-->>C: 201 {accessToken (JWT 15 min), refreshToken (opaque, 30 j)}
+    C->>B: requêtes + Authorization: Bearer
+    C->>B: POST /auth/refresh {refreshToken}
+    B->>DB: jeton consommé, nouveau jeton (rotation) ; réutilisation → session révoquée
+    B-->>C: 200 {nouveaux jetons}
+```
+
 ### Contrat d'API
 
 ```mermaid

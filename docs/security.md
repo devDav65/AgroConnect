@@ -8,14 +8,14 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 
 | Exigence            | Détail                                                                                                                                                                                       | Lot | État |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
-| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ⏳   |
-| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ⏳   |
-| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ⏳   |
-| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ⏳   |
-| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ⏳   |
-| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ⏳   |
+| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ✅   |
+| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ✅   |
+| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ✅   |
+| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ✅   |
+| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ✅   |
+| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ✅   |
 | Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription                                                | 3   | ⏳   |
-| Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ⏳   |
+| Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ✅   |
 
 ## 2. Autorisation
 
@@ -25,9 +25,63 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
 - Refus par défaut : toute route non déclarée exige une authentification. ✅ (lot 1, `SecurityConfig`)
 
+### Jetons et mots de passe : détails de mise en œuvre (lot 2)
+
+- Access token JWT HS256 (15 min) : `iss`, `aud`, `exp`, `iat` et la signature vérifiés à chaque requête ; en-tête `kid` ; claims `sub` (utilisateur), `sid` (session), `roles`. Droits = `ROLE_<rôle>` + permissions du référentiel (`PermissionResolver`, chargé au démarrage).
+- Refresh token opaque (256 bits, Base64 URL), stocké en SHA-256, valable 30 jours, renouvelé à chaque usage. Un jeton déjà échangé qui revient révoque toute la session (`TOKEN_REUSE`) et est consigné (`REFRESH_TOKEN_REUSED`).
+- Argon2id (`Argon2PasswordEncoder`, m = 16 Mio, t = 2, p = 1) ; ré-hachage transparent à la connexion si les paramètres changent. Politique : 8 à 128 caractères, refus des 2 087 mots de passe courants de SecLists (MIT) et des mots de passe contenant le numéro.
+- Connexion : numéro inconnu et mot de passe faux → même erreur `INVALID_CREDENTIALS`, au même coût (empreinte factice). Compte interne ou supprimé → `INVALID_CREDENTIALS` ; compte suspendu → `ACCOUNT_SUSPENDED` (seulement si le mot de passe est correct). Tout est consigné (`LOGIN_SUCCEEDED`, `LOGIN_FAILED`, `LOGIN_REFUSED`).
+- Sessions : `GET /api/v1/me/sessions` (appareils actifs, session courante signalée), `DELETE /api/v1/me/sessions/{id}` (session d'un autre utilisateur → `404 SESSION_NOT_FOUND`). Changement de mot de passe → autres sessions révoquées ; mot de passe oublié (OTP) → toutes les sessions révoquées. Actions consignées (`PASSWORD_CHANGED`, `PASSWORD_RESET`, `SESSION_REVOKED`).
+- `/api/v1/me/**` : l'utilisateur vient toujours du jeton, jamais de l'URL ni du corps (pas d'IDOR possible). Testé : sans jeton → 401, rôle sans la permission → 403.
+- Endpoints publics déclarés par leur module (`PublicEndpoint`) ; un jeton invalide est refusé même sur un endpoint public. 401 avec `WWW-Authenticate: Bearer`.
+
+### Limites de débit de l'authentification (lot 2)
+
+Source : `AuthRateLimits`. Vérifiées avant tout calcul coûteux (Argon2) et avant de consommer un OTP.
+
+| Action                     | Par numéro / utilisateur             | Par IP       |
+| -------------------------- | ------------------------------------ | ------------ |
+| Demande d'OTP              | 5 / heure (+ 60 s entre deux codes)  | 30 / 10 min  |
+| Connexion                  | 10 / 15 min                          | 100 / 10 min |
+| Inscription                | — (essais de code limités par l'OTP) | 30 / 10 min  |
+| Rafraîchissement           | —                                    | 300 / 10 min |
+| Mot de passe oublié        | 10 / 15 min                          | 30 / 10 min  |
+| Changement de mot de passe | 10 / 15 min par utilisateur          | —            |
+
+Limites par IP larges à cause du CGNAT des opérateurs mobiles. Contrepartie assumée de la limite par numéro : un tiers peut bloquer la connexion d'un numéro pendant 15 min au plus. Si Redis est indisponible, les requêtes concernées échouent (refus par défaut). Valeurs à ajuster avec les métriques du pilote.
+
+### Premier super-admin (lot 2)
+
+`SuperAdminBootstrap` (au démarrage) lit `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` :
+
+- numéro vide → rien ; numéro déjà super-admin → rien (mot de passe jamais écrasé) ;
+- numéro d'un compte non super-admin → **le démarrage échoue** (jamais d'élévation silencieuse) ;
+- numéro mal formé, mot de passe absent ou refusé par la politique → le démarrage échoue ;
+- sinon création (rôle `SUPER_ADMIN`, Argon2id), consignée (`SUPER_ADMIN_BOOTSTRAPPED`). Le mot de passe n'est jamais journalisé.
+
+Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnement. Le compte ne peut pas utiliser la connexion utilisateur ; il se connectera par le back-office avec MFA TOTP (lot 3). Idempotence par numéro : changer `BOOTSTRAP_ADMIN_PHONE` crée un autre super-admin (action volontaire de l'exploitant).
+
+### OTP : détails de mise en œuvre (lot 2)
+
+- `OtpService` (module `identity`) : HMAC-SHA256 du code lié au numéro et à l'usage (`SIGNUP`, `PASSWORD_RESET`), clé `OTP_PEPPER` ; clés Redis `otp:<usage>:<sha256 du numéro>`. Stockage et décompte des essais par scripts Lua (atomiques) ; usage unique garanti par la suppression de la clé.
+- Limites : délai de renvoi 60 s par numéro et par usage ; 5 demandes par heure et par numéro ; 30 demandes par 10 min et par IP (large à cause du CGNAT des opérateurs mobiles, à ajuster au pilote).
+- Anti-énumération : réponse identique que le numéro ait un compte ou non. Inscription d'un numéro déjà inscrit → SMS « vous avez déjà un compte » sans code ; réinitialisation pour un numéro inconnu, suspendu ou interne → aucun SMS.
+- Fournisseur SMS : port `SmsSender` (module `notification`). `console` en dev, **refusé au démarrage en `prod`** ; aucun fournisseur réel (TODO(verify)), donc la prod ne démarre pas tant qu'il n'est pas choisi.
+
 ### Matrice rôles × permissions
 
-_(Lot 2.)_
+Source : migration V4 (table `role_permissions`), vérifiée par `RolePermissionRepositoryIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+
+| Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
+| ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
+| `profile:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+
+Ces permissions portent uniquement sur **ses propres** profil et sessions (contrôle de propriété en plus).
+
+Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification (lot 3). Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office (lot 3, MFA).
 
 ## 3. Entrées et données
 
@@ -47,19 +101,19 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                  | État            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Rate limiting         | Bucket4j + Redis sur l'authentification, l'OTP, la création de contenu et la messagerie (API4:2023)                                                                                                     | ⏳ lots 2, 6, 9 |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1        |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1        |
-| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel      |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1        |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1        |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4   |
+| Mesure                | Détail                                                                                                                                                                                                  | État                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                | ✅ auth (lot 2) · ⏳ lots 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1                       |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1                       |
+| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel                     |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1                       |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1                       |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4                  |
 
 ## 6. Audit et journalisation
 
-- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Lots 2 et 3. ⏳
+- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions journalisées au fil des lots 2 et 3. ⏳
 - Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
 - En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
 

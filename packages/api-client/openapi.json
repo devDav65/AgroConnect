@@ -9,6 +9,567 @@
     "description" : "Generated server url",
     "url" : "http://localhost"
   } ],
-  "paths" : { },
-  "components" : { }
+  "tags" : [ {
+    "description" : "Inscription, OTP, connexion, jetons et déconnexion",
+    "name" : "Authentification"
+  }, {
+    "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
+    "name" : "Mon compte"
+  } ],
+  "paths" : {
+    "/api/v1/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Se connecter par numéro et mot de passe",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "description" : "Révoque la session courante. L'access token reste valable 15 min au plus.",
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Se déconnecter",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/otp" : {
+      "post" : {
+        "description" : "Réponse identique que le numéro ait un compte ou non. Nouveau code après 60 s.",
+        "operationId" : "requestOtp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Demander un code OTP par SMS",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/password-reset" : {
+      "post" : {
+        "description" : "Demander d'abord un code (purpose PASSWORD_RESET). Toutes les sessions sont révoquées.",
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Réinitialiser le mot de passe avec un code OTP",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "description" : "Le refresh token présenté est consommé. Le réutiliser révoque toute la session.",
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renouveler les jetons",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/auth/register" : {
+      "post" : {
+        "description" : "Renvoie les jetons de la nouvelle session.",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "S'inscrire avec le code OTP reçu",
+        "tags" : [ "Authentification" ]
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire mon profil",
+        "tags" : [ "Mon compte" ]
+      },
+      "patch" : {
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier mon profil",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/password" : {
+      "put" : {
+        "description" : "Mes autres sessions sont révoquées.",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Changer mon mot de passe",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/sessions" : {
+      "get" : {
+        "operationId" : "sessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lister mes sessions actives (appareils)",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/sessions/{sessionId}" : {
+      "delete" : {
+        "description" : "Ex. téléphone perdu. L'access token de cette session reste valable 15 min au plus.",
+        "operationId" : "revokeSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Révoquer une de mes sessions",
+        "tags" : [ "Mon compte" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "description" : "Connexion par numéro et mot de passe",
+        "properties" : {
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          }
+        },
+        "required" : [ "password", "phone" ]
+      },
+      "MeResponse" : {
+        "type" : "object",
+        "description" : "Profil de l'utilisateur connecté",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456"
+          },
+          "phoneVerifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+            },
+            "uniqueItems" : true
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
+      "OtpRequest" : {
+        "type" : "object",
+        "description" : "Demande d'un code OTP par SMS",
+        "properties" : {
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "SIGNUP", "PASSWORD_RESET" ]
+          }
+        },
+        "required" : [ "phone", "purpose" ]
+      },
+      "PasswordResetRequest" : {
+        "type" : "object",
+        "description" : "Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET",
+        "properties" : {
+          "newPassword" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "otp" : {
+            "type" : "string",
+            "example" : "123456",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          }
+        },
+        "required" : [ "newPassword", "otp", "phone" ]
+      },
+      "RefreshRequest" : {
+        "type" : "object",
+        "description" : "Échange d'un refresh token contre de nouveaux jetons (rotation)",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "description" : "Inscription après vérification du numéro par OTP",
+        "properties" : {
+          "acceptTerms" : {
+            "type" : "boolean",
+            "description" : "Acceptation des CGU (obligatoire)"
+          },
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "otp" : {
+            "type" : "string",
+            "example" : "123456",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "Rôles libres : PRODUCER, BUYER, SUPPLIER, TRANSPORTER",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "displayName", "otp", "password", "phone", "roles" ]
+      },
+      "SessionResponse" : {
+        "type" : "object",
+        "description" : "Session active sur un appareil",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "current" : {
+            "type" : "boolean",
+            "description" : "Session de la requête en cours"
+          },
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userAgent" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TokenResponse" : {
+        "type" : "object",
+        "description" : "Jetons de session. Le refresh token n'est utilisable qu'une fois.",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "accessTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "refreshTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tokenType" : {
+            "type" : "string",
+            "example" : "Bearer"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "description" : "Modification du profil ; un champ absent reste inchangé",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah",
+            "maxLength" : 100,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "description" : "Access token (15 min) obtenu par /api/v1/auth/login, /register ou /refresh.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
 }

@@ -38,4 +38,6 @@ make admin               # http://localhost:3001
 make mobile              # QR code à scanner avec Expo Go
 ```
 
+En dev, les SMS ne partent pas : le code OTP est écrit dans les logs du backend (`[SMS console]`). Parcours d'authentification à tester avec `curl` : voir `docs/progress.md`.
+
 Vérifications : `make test`, `make lint`, `make gen-api`. Toutes les commandes sont listées dans `CLAUDE.md` §10 et `docs/progress.md`.

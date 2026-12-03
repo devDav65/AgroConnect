@@ -3,10 +3,331 @@
  * Do not make direct changes to the file.
  */
 
-export type paths = Record<string, never>;
+export interface paths {
+  '/api/v1/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Se connecter par numéro et mot de passe */
+    post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Se déconnecter
+     * @description Révoque la session courante. L'access token reste valable 15 min au plus.
+     */
+    post: operations['logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/otp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Demander un code OTP par SMS
+     * @description Réponse identique que le numéro ait un compte ou non. Nouveau code après 60 s.
+     */
+    post: operations['requestOtp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/password-reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réinitialiser le mot de passe avec un code OTP
+     * @description Demander d'abord un code (purpose PASSWORD_RESET). Toutes les sessions sont révoquées.
+     */
+    post: operations['resetPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Renouveler les jetons
+     * @description Le refresh token présenté est consommé. Le réutiliser révoque toute la session.
+     */
+    post: operations['refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * S'inscrire avec le code OTP reçu
+     * @description Renvoie les jetons de la nouvelle session.
+     */
+    post: operations['register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire mon profil */
+    get: operations['me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Modifier mon profil */
+    patch: operations['updateMe'];
+    trace?: never;
+  };
+  '/api/v1/me/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Changer mon mot de passe
+     * @description Mes autres sessions sont révoquées.
+     */
+    put: operations['changePassword'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lister mes sessions actives (appareils) */
+    get: operations['sessions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/sessions/{sessionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Révoquer une de mes sessions
+     * @description Ex. téléphone perdu. L'access token de cette session reste valable 15 min au plus.
+     */
+    delete: operations['revokeSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+}
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never;
+  schemas: {
+    /** @description Changement de mot de passe (les autres sessions sont révoquées) */
+    ChangePasswordRequest: {
+      currentPassword: string;
+      /** @description 8 à 128 caractères, pas un mot de passe courant */
+      newPassword: string;
+    };
+    /** @description Connexion par numéro et mot de passe */
+    LoginRequest: {
+      /** @example Tecno Spark 10 */
+      deviceName?: string;
+      password: string;
+      /** @example +22890123456 */
+      phone: string;
+    };
+    /** @description Profil de l'utilisateur connecté */
+    MeResponse: {
+      /** @enum {string} */
+      accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      /** Format: date-time */
+      createdAt?: string;
+      /** @example Kossi Mensah */
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** @example +22890123456 */
+      phone?: string;
+      /** Format: date-time */
+      phoneVerifiedAt?: string;
+      roles?: (
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT'
+      )[];
+      /** @enum {string} */
+      verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
+    /** @description Demande d'un code OTP par SMS */
+    OtpRequest: {
+      /** @example +22890123456 */
+      phone: string;
+      /** @enum {string} */
+      purpose: 'SIGNUP' | 'PASSWORD_RESET';
+    };
+    /** @description Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET */
+    PasswordResetRequest: {
+      /** @description 8 à 128 caractères, pas un mot de passe courant */
+      newPassword: string;
+      /** @example 123456 */
+      otp: string;
+      /** @example +22890123456 */
+      phone: string;
+    };
+    /** @description Échange d'un refresh token contre de nouveaux jetons (rotation) */
+    RefreshRequest: {
+      refreshToken: string;
+    };
+    /** @description Inscription après vérification du numéro par OTP */
+    RegisterRequest: {
+      /** @description Acceptation des CGU (obligatoire) */
+      acceptTerms?: boolean;
+      /** @example Tecno Spark 10 */
+      deviceName?: string;
+      /** @example Kossi Mensah */
+      displayName: string;
+      /** @example 123456 */
+      otp: string;
+      /** @description 8 à 128 caractères, pas un mot de passe courant */
+      password: string;
+      /** @example +22890123456 */
+      phone: string;
+      /** @description Rôles libres : PRODUCER, BUYER, SUPPLIER, TRANSPORTER */
+      roles: (
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT'
+      )[];
+    };
+    /** @description Session active sur un appareil */
+    SessionResponse: {
+      /** Format: date-time */
+      createdAt?: string;
+      /** @description Session de la requête en cours */
+      current?: boolean;
+      /** @example Tecno Spark 10 */
+      deviceName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      lastUsedAt?: string;
+      userAgent?: string;
+    };
+    /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
+    TokenResponse: {
+      accessToken?: string;
+      /** Format: date-time */
+      accessTokenExpiresAt?: string;
+      refreshToken?: string;
+      /** Format: date-time */
+      refreshTokenExpiresAt?: string;
+      /** Format: uuid */
+      sessionId?: string;
+      /** @example Bearer */
+      tokenType?: string;
+      /** Format: uuid */
+      userId?: string;
+    };
+    /** @description Modification du profil ; un champ absent reste inchangé */
+    UpdateProfileRequest: {
+      /** @example Kossi Mensah */
+      displayName?: string;
+    };
+  };
   responses: never;
   parameters: never;
   requestBodies: never;
@@ -14,4 +335,245 @@ export interface components {
   pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+  login: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  requestOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OtpRequest'];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  resetPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordResetRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  refresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeResponse'];
+        };
+      };
+    };
+  };
+  updateMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateProfileRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeResponse'];
+        };
+      };
+    };
+  };
+  changePassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangePasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  sessions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionResponse'][];
+        };
+      };
+    };
+  };
+  revokeSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+}
