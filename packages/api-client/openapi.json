@@ -16,6 +16,9 @@
     "description" : "Inscription, OTP, connexion, jetons et déconnexion",
     "name" : "Authentification"
   }, {
+    "description" : "Qui a fait quoi, quand, sur quoi",
+    "name" : "Back-office — journal d'audit"
+  }, {
     "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
     "name" : "Mon compte"
   }, {
@@ -24,6 +27,9 @@
   }, {
     "description" : "Connexion admin avec MFA TOTP, jetons et déconnexion",
     "name" : "Back-office — authentification"
+  }, {
+    "description" : "Statistiques provisoires des comptes",
+    "name" : "Back-office — tableau de bord"
   } ],
   "paths" : {
     "/api/v1/admin/admins" : {
@@ -334,6 +340,116 @@
         "tags" : [ "Back-office — administrateurs" ]
       }
     },
+    "/api/v1/admin/audit-logs" : {
+      "get" : {
+        "description" : "Filtres facultatifs ; période [from, to[ en ISO 8601 UTC.",
+        "operationId" : "search_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "actorId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "action",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z_]{0,63}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z_]{0,63}$"
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAuditLogEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Consulter le journal d'audit",
+        "tags" : [ "Back-office — journal d'audit" ]
+      }
+    },
     "/api/v1/admin/auth/login" : {
       "post" : {
         "description" : "Renvoie l'étape suivante (CHANGE_PASSWORD, ENROLL_MFA ou VERIFY_MFA) et un défi valable 5 min. Aucun jeton de session avant la MFA.",
@@ -527,6 +643,29 @@
         },
         "summary" : "Renouveler les jetons admin",
         "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/dashboard/stats" : {
+      "get" : {
+        "description" : "Un compte à plusieurs rôles compte dans chacun ; comptes internes exclus.",
+        "operationId" : "stats",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardStats"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Statistiques des comptes",
+        "tags" : [ "Back-office — tableau de bord" ]
       }
     },
     "/api/v1/admin/users" : {
@@ -1190,6 +1329,51 @@
         },
         "required" : [ "role" ]
       },
+      "AuditLogEntry" : {
+        "type" : "object",
+        "description" : "Entrée du journal d'audit ; actorName est le nom affiché actuel de l'acteur",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "actorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "actorName" : {
+            "type" : "string"
+          },
+          "after" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "before" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ipAddress" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "targetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string"
+          },
+          "userAgent" : {
+            "type" : "string"
+          }
+        }
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
@@ -1240,6 +1424,32 @@
           },
           "temporaryPassword" : {
             "type" : "string"
+          }
+        }
+      },
+      "DashboardStats" : {
+        "type" : "object",
+        "description" : "Comptes non internes par rôle et par statut",
+        "properties" : {
+          "byRole" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoleCount"
+            }
+          },
+          "byStatus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatusCount"
+            }
+          },
+          "regionAvailable" : {
+            "type" : "boolean",
+            "description" : "Toujours false pour l'instant : la région des comptes arrive avec le référentiel"
+          },
+          "totalUsers" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -1379,6 +1589,33 @@
           }
         },
         "required" : [ "phone", "purpose" ]
+      },
+      "PageResponseAuditLogEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditLogEntry"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "PageResponseUserSummary" : {
         "type" : "object",
@@ -1537,6 +1774,19 @@
           }
         }
       },
+      "RoleCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        }
+      },
       "SessionResponse" : {
         "type" : "object",
         "description" : "Session active sur un appareil",
@@ -1585,6 +1835,19 @@
             "type" : "string"
           },
           "toStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          }
+        }
+      },
+      "StatusCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
             "type" : "string",
             "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
           }

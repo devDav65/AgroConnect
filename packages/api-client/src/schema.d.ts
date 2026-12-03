@@ -125,6 +125,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/audit-logs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Consulter le journal d'audit
+     * @description Filtres facultatifs ; période [from, to[ en ISO 8601 UTC.
+     */
+    get: operations['search_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/auth/login': {
     parameters: {
       query?: never;
@@ -256,6 +276,26 @@ export interface paths {
      * @description Rotation à chaque usage ; session de 8 h au plus et 30 min d'inactivité au plus.
      */
     post: operations['refresh_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/dashboard/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Statistiques des comptes
+     * @description Un compte à plusieurs rôles compte dans chacun ; comptes internes exclus.
+     */
+    get: operations['stats'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -609,6 +649,28 @@ export interface components {
         | 'MODERATOR'
         | 'SUPPORT';
     };
+    /** @description Entrée du journal d'audit ; actorName est le nom affiché actuel de l'acteur */
+    AuditLogEntry: {
+      action?: string;
+      /** Format: uuid */
+      actorId?: string;
+      actorName?: string;
+      after?: {
+        [key: string]: unknown;
+      };
+      before?: {
+        [key: string]: unknown;
+      };
+      /** Format: uuid */
+      id?: string;
+      ipAddress?: string;
+      /** Format: date-time */
+      occurredAt?: string;
+      /** Format: uuid */
+      targetId?: string;
+      targetType?: string;
+      userAgent?: string;
+    };
     /** @description Changement de mot de passe (les autres sessions sont révoquées) */
     ChangePasswordRequest: {
       currentPassword: string;
@@ -641,6 +703,15 @@ export interface components {
     CreatedAdmin: {
       admin?: components['schemas']['UserDetail'];
       temporaryPassword?: string;
+    };
+    /** @description Comptes non internes par rôle et par statut */
+    DashboardStats: {
+      byRole?: components['schemas']['RoleCount'][];
+      byStatus?: components['schemas']['StatusCount'][];
+      /** @description Toujours false pour l'instant : la région des comptes arrive avec le référentiel */
+      regionAvailable?: boolean;
+      /** Format: int64 */
+      totalUsers?: number;
     };
     /** @description Connexion par numéro et mot de passe */
     LoginRequest: {
@@ -710,6 +781,17 @@ export interface components {
       phone: string;
       /** @enum {string} */
       purpose: 'SIGNUP' | 'PASSWORD_RESET';
+    };
+    PageResponseAuditLogEntry: {
+      items?: components['schemas']['AuditLogEntry'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
     };
     PageResponseUserSummary: {
       items?: components['schemas']['UserSummary'][];
@@ -800,6 +882,23 @@ export interface components {
         | 'MODERATOR'
         | 'SUPPORT';
     };
+    RoleCount: {
+      /** Format: int64 */
+      count?: number;
+      /** @enum {string} */
+      role?:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
     /** @description Session active sur un appareil */
     SessionResponse: {
       /** Format: date-time */
@@ -824,6 +923,12 @@ export interface components {
       reason?: string;
       /** @enum {string} */
       toStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+    };
+    StatusCount: {
+      /** Format: int64 */
+      count?: number;
+      /** @enum {string} */
+      status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
     };
     /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
     TokenResponse: {
@@ -1093,6 +1198,42 @@ export interface operations {
       };
     };
   };
+  search_2: {
+    parameters: {
+      query?: {
+        actorId?: string;
+        action?: string;
+        targetType?: string;
+        targetId?: string;
+        from?: string;
+        to?: string;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseAuditLogEntry'];
+        };
+      };
+    };
+  };
   login_1: {
     parameters: {
       query?: never;
@@ -1251,6 +1392,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  stats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardStats'];
         };
       };
     };
