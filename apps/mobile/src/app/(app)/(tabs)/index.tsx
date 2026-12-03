@@ -63,11 +63,23 @@ export default function BuyScreen() {
         />
       </View>
       {isBuyer ? (
-        <Button
-          variant="text"
-          label={t('purchaseRequest.mine')}
-          onPress={() => router.push('/purchase-requests')}
-        />
+        <View style={styles.links}>
+          <Button
+            variant="text"
+            label={t('purchaseRequest.mine')}
+            onPress={() => router.push('/purchase-requests')}
+          />
+          <Button
+            variant="text"
+            label={t('trade.mine')}
+            onPress={() => router.push('/negotiations')}
+          />
+          <Button
+            variant="text"
+            label={t('trade.order.purchasesLink')}
+            onPress={() => router.push({ pathname: '/orders', params: { side: 'BUYER' } })}
+          />
+        </View>
       ) : null}
       {search.data ? (
         <Text variant="small" color={colors.textMuted} accessibilityLiveRegion="polite">
@@ -155,4 +167,5 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg },
   header: { gap: spacing.md, marginBottom: spacing.lg },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  links: { gap: spacing.xs },
 });

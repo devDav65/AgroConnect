@@ -88,6 +88,16 @@ export default function SellScreen() {
           label={t('purchaseRequest.needs')}
           onPress={() => router.push('/purchase-requests/needs')}
         />
+        <Button
+          variant="secondary"
+          label={t('trade.mine')}
+          onPress={() => router.push('/negotiations')}
+        />
+        <Button
+          variant="secondary"
+          label={t('trade.order.salesLink')}
+          onPress={() => router.push({ pathname: '/orders', params: { side: 'SELLER' } })}
+        />
       </View>
       {drafts.isPending ? <LoadingState label={t('common.loading')} /> : null}
       {drafts.isError ? (

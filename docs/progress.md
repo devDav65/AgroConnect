@@ -3,11 +3,45 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 8a — Négociation et commandes (backend) → **terminé sur la branche, PR à ouvrir** ([ADR 0010](adr/0010-negociation-et-commandes.md)). Ensuite : 8b (écrans mobile et web)
-- **Branche** : `phase3/lot8a-trade-backend`, créée depuis `main` à jour (après fusion de la PR #9)
-- **Lot précédent** : 7 — Demandes d'achat → **fusionné via la PR #9** le 2026-12-03 (commit de fusion `2c97bc9`), CI verte. Branche supprimée
-- **Lots antérieurs** : 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 8b — Écrans de négociation et de commandes (mobile et web) → **terminé sur la branche, PR à ouvrir**. Ensuite : lot 9 (messagerie et notifications)
+- **Branche** : `phase3/lot8b-trade-screens`, créée depuis `main` à jour (après fusion de la PR #10)
+- **Lot précédent** : 8a — Négociation et commandes (backend) → **fusionné via la PR #10** le 2026-12-03 (commit de fusion `3603252`), CI verte. Branche supprimée
+- **Lots antérieurs** : 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 8b — fait (écrans de négociation et de commandes)
+
+Plan validé le 2026-12-03. Commits sur `phase3/lot8b-trade-screens` :
+
+1. `docs` : plan.
+2. `feat(shared)` : `offerSchema(today)`, `cancelOrderSchema`, `offerTotalXof` (arrondi comme le serveur), `orderActions` (mêmes règles que le serveur), 12 codes d'erreur du module trade traduits sur mobile et web. `fix(shared)` : pas de littéraux BigInt (l'admin cible une version antérieure à ES2020).
+3. `feat(mobile)` :
+   - fiche d'une demande : « Faire une offre » (demande acceptée), « Proposer mon produit » (besoin, producteur, choix d'une annonce publiée du même produit), « Voir les propositions reçues » (besoin, acheteur), ou « Voir la négociation » ;
+   - écran de négociation : fil des offres, « À vous de répondre », accepter (confirmation avec le total), contre-proposer (prérempli avec la dernière offre), rompre ;
+   - « Mes négociations » (filtre par statut), « Mes achats » / « Mes ventes » ;
+   - fiche d'une commande : prix convenu, paiement « déclaré hors plateforme », historique, actions possibles seulement, annulation avec motif ;
+   - en ligne seulement, même `id` et même `Idempotency-Key` par écran (une clé par contre-offre) ; listes consultables hors ligne depuis le cache.
+4. `feat(web)` : mêmes parcours sous `/account/negotiations`, `/account/negotiations/new`, `/account/negotiations/[id]`, `/account/orders` (achats, ventes), `/account/orders/[id]` ; BFF `/api/me/negotiations` (+ `[id]/offers`, `[id]/break`, `[id]/accept`) et `/api/me/orders/[id]/[action]` (Origin, validation zod) ; menu « Mes négociations » et « Mes commandes » pour les acheteurs et producteurs.
+
+### Décisions du lot 8b
+
+- Une négociation déjà ouverte pour la même demande et la même annonce (`NEGOTIATION_ALREADY_EXISTS`) : le mobile ouvre cette négociation ; le web affiche les négociations de la demande.
+- Les déclarations (livraison, réception, paiement) demandent une confirmation explicite ; l'annulation demande un motif.
+- Le prix de la commande est présenté comme « prix convenu », distinct du prix demandé (annonce) et du prix proposé (offres).
+
+### Tester le lot 8b
+
+- `make up`, `make backend`, `make web`, `make mobile`. Deux comptes : un producteur avec une annonce publiée, un acheteur.
+- Acheteur : demande ciblée ; producteur : l'accepte. Acheteur : fiche de la demande → « Faire une offre ». Producteur : « Mes négociations » → contre-proposer. Acheteur : « Accepter cette offre » → fiche de la commande.
+- Puis « J'ai payé » (acheteur), « J'ai livré » (vendeur), « J'ai reçu la marchandise » (acheteur), « J'ai reçu le paiement » (vendeur) → « Terminée ». Ou « Annuler la commande » avec un motif → quantité rendue à l'annonce.
+- Besoin : acheteur publie un besoin ; producteur : « Besoins des acheteurs » → fiche → « Proposer mon produit ».
+- Mode avion (mobile) : listes visibles depuis le cache, actions désactivées.
+
+### Vérifications faites
+
+- `make test` : backend 292 tests ; JS (shared 81, mobile 51, web 45, admin 18) verts. `make lint` vert ; `make gen-api` sans écart ; bundle Android (`expo export`) construit ; build de production web.
+- Parcours réel par le BFF du build de production web (cookies, Origin) : pages de demande, d'offre, de négociation et de commande ; ouverture, rejeu idempotent, Origin étrangère refusée (`403`), contre-offre, acceptation d'une version périmée refusée (`409`), commande menée jusqu'à « Terminée », `404` pour un tiers, proposition d'un producteur sur un besoin et lien « Voir la proposition reçue » côté acheteur.
+- **À faire de ton côté** : parcours sur téléphone (mobile), comme pour les lots précédents.
 
 ## Lot 8a — fait (négociation et commandes, backend)
 

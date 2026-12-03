@@ -22,6 +22,7 @@ import {
   type PurchaseRequest,
   type PurchaseRequestAction,
 } from '@/lib/purchase-requests';
+import { useMyNegotiations } from '@/lib/trade';
 import { colors, spacing } from '@/theme/tokens';
 
 /**
@@ -158,9 +159,7 @@ export default function PurchaseRequestScreen() {
           }
         />
       ) : null}
-      {data.status === 'ACCEPTED' ? (
-        <Text color={colors.textMuted}>{t('purchaseRequest.nextStepSoon')}</Text>
-      ) : null}
+      <TradeLinks request={data} />
       <ProblemBanner problem={problem} />
       <View style={styles.actions}>
         {actions.map((action) => (
@@ -177,6 +176,50 @@ export default function PurchaseRequestScreen() {
       </View>
     </Screen>
   );
+}
+
+/**
+ * Suite d'une demande : faire une offre (demande acceptée), proposer son produit (besoin, côté
+ * producteur), ou voir les propositions reçues (besoin, côté acheteur).
+ */
+function TradeLinks({ request }: { request: PurchaseRequest }) {
+  const { t } = useTranslation();
+  const id = request.id ?? '';
+  const targeted = request.kind !== 'OPEN';
+  const relevant = targeted ? request.status === 'ACCEPTED' : request.status !== undefined;
+  const negotiations = useMyNegotiations({ purchaseRequestId: id }, relevant);
+  if (!relevant || !negotiations.data) return null;
+  const items = negotiations.data.items ?? [];
+  const existing = items[0];
+  const open = () =>
+    router.push({ pathname: '/negotiations/[id]', params: { id: existing?.id ?? '' } });
+  const start = () =>
+    router.push({ pathname: '/negotiations/new', params: { purchaseRequestId: id } });
+
+  if (!targeted && request.viewerRole === 'BUYER') {
+    return items.length > 0 ? (
+      <Button
+        label={t('trade.viewProposals', { count: items.length })}
+        onPress={() =>
+          router.push({ pathname: '/negotiations', params: { purchaseRequestId: id } })
+        }
+      />
+    ) : (
+      <Text color={colors.textMuted}>{t('trade.noProposals')}</Text>
+    );
+  }
+  if (existing) {
+    return <Button label={t('trade.viewNegotiation')} onPress={open} />;
+  }
+  const canStart = targeted || request.status === 'OPEN';
+  return canStart ? (
+    <View style={styles.actions}>
+      <Text color={colors.textMuted}>
+        {t(targeted ? 'trade.makeOfferHint' : 'trade.proposeHint')}
+      </Text>
+      <Button label={t(targeted ? 'trade.makeOffer' : 'trade.propose')} onPress={start} />
+    </View>
+  ) : null;
 }
 
 const styles = StyleSheet.create({ actions: { gap: spacing.md } });

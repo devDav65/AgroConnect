@@ -44,7 +44,8 @@
     "loading": "Chargement…",
     "stepOf": "Étape {current} sur {total}",
     "offlineDisabled": "Indisponible hors ligne. Reconnectez-vous à Internet pour continuer.",
-    "showPassword": "Afficher le mot de passe"
+    "showPassword": "Afficher le mot de passe",
+    "cancel": "Annuler"
   },
   "Roles": {
     "title": "Créer un compte",
@@ -124,7 +125,9 @@
     "profile": "Profil",
     "requests": "Mes demandes d'achat",
     "received": "Demandes reçues",
-    "needs": "Besoins des acheteurs"
+    "needs": "Besoins des acheteurs",
+    "negotiations": "Mes négociations",
+    "orders": "Mes commandes"
   },
   "ChangePassword": {
     "title": "Changer mon mot de passe",
@@ -160,7 +163,9 @@
     "neededByTooFar": "La date souhaitée doit être dans moins d'un an.",
     "quantityInvalid": "Indiquez une quantité supérieure à 0 (3 décimales au plus).",
     "priceInvalid": "Indiquez un prix en FCFA, sans décimales.",
-    "dateInvalid": "Date invalide."
+    "dateInvalid": "Date invalide.",
+    "deliveryDatePast": "La date de livraison est déjà passée.",
+    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an."
   },
   "Errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -222,7 +227,19 @@
     "PURCHASE_REQUEST_STATUS_CONFLICT": "Cette demande a changé entre-temps. Actualisez pour voir son état.",
     "PURCHASE_REQUEST_ALREADY_PENDING": "Vous avez déjà une demande en attente pour cette annonce.",
     "PURCHASE_REQUEST_OWN_LISTING": "Vous ne pouvez pas faire de demande sur votre propre annonce.",
-    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée."
+    "PURCHASE_REQUEST_INVALID": "Vérifiez le produit, l'unité, la région et la date souhaitée.",
+    "LISTING_UNAVAILABLE": "Cette annonce n'est plus disponible (en pause, clôturée ou expirée).",
+    "STOCK_INSUFFICIENT": "La quantité restante de l'annonce ne suffit plus. Proposez une quantité plus petite.",
+    "NEGOTIATION_NOT_FOUND": "Cette négociation n'existe pas ou n'est plus visible.",
+    "NEGOTIATION_ALREADY_EXISTS": "Une négociation est déjà ouverte pour cette demande et cette annonce.",
+    "NEGOTIATION_SOURCE_INVALID": "Impossible de faire une offre ici : la demande n'est pas acceptée, le besoin est fermé, ou l'annonce ne correspond pas.",
+    "NEGOTIATION_STATUS_CONFLICT": "Cette négociation est terminée (conclue, rompue ou expirée).",
+    "NEGOTIATION_NOT_YOUR_TURN": "C'est à l'autre partie de répondre.",
+    "NEGOTIATION_OFFER_OUTDATED": "Une nouvelle offre est arrivée entre-temps. Actualisez pour la voir.",
+    "OFFER_INVALID": "Vérifiez la date de livraison (aujourd'hui à un an).",
+    "ORDER_NOT_FOUND": "Cette commande n'existe pas ou n'est plus visible.",
+    "ORDER_NOT_ALLOWED": "Cette action revient à l'autre partie.",
+    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande."
   },
   "Listings": {
     "title": "Annonces",
@@ -321,7 +338,6 @@
     "createdAt": "Envoyée le {date}",
     "expiresAt": "Valable jusqu'au {date}",
     "viewListing": "Voir l'annonce",
-    "nextStepSoon": "La suite (offre, commande, messages) arrive bientôt sur AgriConnect.",
     "statuses": {
       "PENDING": "En attente",
       "ACCEPTED": "Acceptée",
@@ -354,5 +370,149 @@
       "cancel": "Retirer cette demande ? Le vendeur ne pourra plus y répondre.",
       "close": "Fermer ce besoin ? Les producteurs ne le verront plus."
     }
+  },
+  "Trade": {
+    "title": "Négociation",
+    "mine": "Mes négociations",
+    "newTitle": "Faire une offre",
+    "newHint": "Proposez une quantité et un prix. L'autre partie peut accepter, faire une contre-offre ou rompre. Rien n'est vendu tant qu'une offre n'est pas acceptée.",
+    "makeOffer": "Faire une offre",
+    "makeOfferHint": "La demande est acceptée : proposez maintenant une quantité et un prix.",
+    "propose": "Proposer mon produit",
+    "proposeHint": "Proposez à cet acheteur une de vos annonces de ce produit, avec votre prix.",
+    "viewNegotiation": "Voir la négociation",
+    "noProposals": "Aucune proposition de producteur pour l'instant.",
+    "proposalsHint": "Propositions des producteurs pour ce besoin.",
+    "chooseListing": "Votre annonce",
+    "noListingForNeed": "Aucune annonce publiée de {product}",
+    "noListingForNeedHint": "Publiez d'abord une annonce de ce produit pour pouvoir le proposer.",
+    "listingFacts": "Annonce : {quantity} × {unit} disponibles, {price} / {unit} demandé",
+    "requestFacts": "Demande : {quantity} × {unit}",
+    "sendOffer": "Envoyer l'offre",
+    "sendCounter": "Envoyer la contre-offre",
+    "counterTitle": "Votre contre-offre",
+    "offerSent": "Offre envoyée.",
+    "offline": "Hors ligne : les offres et les actions seront possibles au retour du réseau.",
+    "loadError": "Impossible d'afficher les négociations.",
+    "negotiationsEmpty": "Aucune négociation",
+    "negotiationsEmptyHint": "Faites une offre depuis une demande acceptée ou un besoin d'acheteur.",
+    "filterStatus": "Statut",
+    "yourTurn": "À vous de répondre",
+    "theirTurn": "En attente de l'autre partie",
+    "withSeller": "Vendeur : {name}",
+    "withBuyer": "Acheteur : {name}",
+    "lastOffer": "Dernière offre : {quantity} × {unit} à {price}",
+    "offerLine": "{quantity} × {unit} à {price} / {unit}",
+    "offerTotal": "Total : {total}",
+    "deliveryOn": "Livraison le {date}",
+    "expiresAt": "Sans réponse, la négociation expire le {date}.",
+    "you": "Vous",
+    "viewOrder": "Voir la commande",
+    "viewRequest": "Voir la demande",
+    "roles": {
+      "BUYER": "Acheteur",
+      "SELLER": "Vendeur"
+    },
+    "negotiationStatuses": {
+      "OPEN": "En cours",
+      "AGREED": "Conclue",
+      "BROKEN": "Rompue",
+      "EXPIRED": "Expirée"
+    },
+    "orderStatuses": {
+      "CONFIRMED": "Confirmée",
+      "DELIVERED": "Livrée",
+      "RECEIVED": "Reçue",
+      "COMPLETED": "Terminée",
+      "CANCELLED": "Annulée"
+    },
+    "paymentStatuses": {
+      "NONE": "non déclaré",
+      "DECLARED": "déclaré par l'acheteur",
+      "CONFIRMED": "confirmé par le vendeur"
+    },
+    "actions": {
+      "accept": "Accepter cette offre",
+      "counter": "Contre-proposer",
+      "break": "Rompre la négociation"
+    },
+    "confirm": {
+      "accept": "Accepter cette offre ? {quantity} × {unit} pour {total}. La commande sera confirmée et la quantité réservée sur l'annonce.",
+      "break": "Rompre la négociation ? Plus aucune offre ne sera possible."
+    },
+    "offer": {
+      "quantity": "Quantité (en {unit})",
+      "price": "Prix par {unit} (FCFA)",
+      "total": "Total de l'offre",
+      "deliveryDate": "Date de livraison",
+      "note": "Précision",
+      "noteHint": "Facultatif, 300 caractères au plus. Ne donnez pas votre numéro.",
+      "commitment": "Si l'autre partie accepte, la commande est confirmée à ces conditions.",
+      "quantityHint": "Exemple : 12,5. Trois décimales au plus.",
+      "deliveryDateHint": "Facultative : laissez vide si la date est à convenir."
+    },
+    "order": {
+      "title": "Commande",
+      "mine": "Mes commandes",
+      "purchasesLink": "Mes achats",
+      "salesLink": "Mes ventes",
+      "side": "Afficher",
+      "purchases": "Achats",
+      "sales": "Ventes",
+      "purchasesEmpty": "Aucun achat",
+      "salesEmpty": "Aucune vente",
+      "emptyHint": "Une commande est créée quand une offre est acceptée.",
+      "loadError": "Impossible d'afficher les commandes.",
+      "created": "Commande confirmée. La quantité est réservée sur l'annonce.",
+      "agreedPrice": "Prix convenu : {price} / {unit}",
+      "payment": "Paiement : {status}",
+      "paymentNote": "Le paiement se fait directement entre vous, hors de l'application (espèces, mobile money…). AgriConnect ne détient pas d'argent : l'acheteur déclare avoir payé, le vendeur confirme l'avoir reçu.",
+      "cancelledBy": "Annulée par : {by}",
+      "cancelReason": "Motif de l'annulation",
+      "cancelReasonHint": "Obligatoire, visible de l'autre partie. 300 caractères au plus.",
+      "history": "Historique",
+      "viewNegotiation": "Voir la négociation",
+      "events": {
+        "CONFIRMED": "Commande confirmée",
+        "DELIVERED": "Livraison déclarée",
+        "RECEIVED": "Réception confirmée",
+        "PAYMENT_DECLARED": "Paiement déclaré",
+        "PAYMENT_CONFIRMED": "Paiement confirmé",
+        "CANCELLED": "Commande annulée"
+      },
+      "actions": {
+        "deliver": "J'ai livré",
+        "receive": "J'ai reçu la marchandise",
+        "declarePayment": "J'ai payé",
+        "confirmPayment": "J'ai reçu le paiement",
+        "cancel": "Annuler la commande"
+      },
+      "confirm": {
+        "deliver": "Déclarer la livraison ? L'acheteur devra confirmer la réception.",
+        "receive": "Confirmer la réception ? Confirmez seulement si vous avez bien reçu la marchandise.",
+        "declarePayment": "Déclarer le paiement ? Déclarez seulement si vous avez payé le vendeur. Il devra confirmer l'avoir reçu.",
+        "confirmPayment": "Confirmer le paiement ? Confirmez seulement si vous avez bien reçu l'argent."
+      },
+      "hints": {
+        "BUYER": {
+          "CONFIRMED": "Le vendeur prépare la livraison.",
+          "DELIVERED": "Le vendeur a déclaré la livraison : confirmez la réception.",
+          "RECEIVED": "En attente de la confirmation du paiement par le vendeur.",
+          "COMPLETED": "Commande terminée."
+        },
+        "SELLER": {
+          "CONFIRMED": "Livrez la marchandise puis déclarez la livraison.",
+          "DELIVERED": "En attente de la confirmation de réception par l'acheteur.",
+          "RECEIVED": "L'acheteur a reçu la marchandise.",
+          "COMPLETED": "Commande terminée."
+        }
+      }
+    },
+    "viewProposals": "{count, plural, one {Voir la proposition reçue} other {Voir les # propositions reçues}}",
+    "all": "Toutes",
+    "thread": "Offres",
+    "waitingHint": "En attente de la réponse de l'autre partie.",
+    "listingUnavailable": "L'annonce de cette demande n'est plus disponible.",
+    "backToAccount": "Retour au compte"
   }
 }
