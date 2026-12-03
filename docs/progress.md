@@ -3,10 +3,10 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 2 — Identité (backend seul) → **terminé côté code** (2026-12-03), en attente de ta validation, puis PR `phase2/lot2-identity` → `main` (fusion quand la CI est verte)
-- **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2), poussée sur `origin` le 2026-12-03 ; PR vers `main` à ouvrir (`gh` absent de la machine de dev)
-- **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → terminé et fusionné (PR #1 et #2)
-- **Prochain lot** : 3 — Back-office : authentification admin séparée avec MFA TOTP, gestion des utilisateurs et des rôles (à confirmer)
+- **Lot en cours** : 3 — Back-office → **en cours** (démarré le 2026-12-03)
+- **Branche** : `phase2/lot3-backoffice`, créée depuis `main` à jour (après fusion de la PR #3)
+- **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (résultat de la CI sur la PR à confirmer : `gh` non authentifié sur la machine de dev). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
+- **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
 ## Lot 2 — fait
 
@@ -120,6 +120,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : relire le lot 2, compléter ton `.env`, tester (section « Tester le lot 2 »), puis me demander de pousser la branche et ouvrir la PR `phase2/lot2-identity` → `main` ; fusion quand la CI est verte.
-2. Décider de la tolérance de réutilisation du refresh token sur réseau instable (voir Problèmes connus).
-3. Lot 3 : back-office (connexion admin séparée + MFA TOTP, gestion des utilisateurs, rôles, suspensions) — `/clear` puis le prompt du lot 3.
+1. Lot 3 : back-office (connexion admin séparée + MFA TOTP, gestion des utilisateurs, rôles, suspensions) — plan à valider.
