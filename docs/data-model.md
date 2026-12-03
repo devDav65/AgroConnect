@@ -98,7 +98,20 @@ _(Lot 6.)_
 
 ### catalog
 
-_(Lot 5.)_
+_(Lot 5, migrations V8 à V10, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md).)_
+
+| Table        | Contenu                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regions`    | Clé = code stable (`MARITIME`, `PLATEAUX`, `CENTRALE`, `KARA`, `SAVANES`), `name_fr`/`name_ee`/`name_kbp`, ordre. Données officielles insérées par migration, **lecture seule**                                                                                                                   |
+| `units`      | Clé = code stable (`KG`, `TONNE`, `BAG_50KG`, `BAG_100KG`, `BASIN`, `HEAP`, `PIECE`, `LITRE`), libellés, `kg_factor NUMERIC(14,3)` **nullable** et **immuable** (kg = 1, tonne = 1000, sacs = 50/100 ; bassine, tas, unité, litre : aucune conversion fiable), ordre, `active`, colonnes communes |
+| `categories` | UUID, `code` unique immuable, libellés, ordre, `active`, colonnes communes                                                                                                                                                                                                                        |
+| `products`   | UUID, `category_id` (FK indexée), `code` unique immuable, libellés, ordre, `active`, colonnes communes                                                                                                                                                                                            |
+
+- Les annonces (lot 6) référenceront `products.id`, `units.code` (`unit_code`) et `regions.code`.
+- Aucune suppression : `active = false`. Un produit actif appartient à une catégorie active ; le catalogue public exclut les produits d'une catégorie désactivée.
+- Libellés : `name_fr` obligatoire, `name_ee` et `name_kbp` facultatifs, aucune traduction inventée.
+- **Pas de préfectures ni de localités** (`TODO(verify)`) : table `localities` créée à l'import d'une source officielle.
+- Historique : chaque modification du back-office est dans `audit_logs` (`CATEGORY_*`, `PRODUCT_*`, `UNIT_*`, avant/après ; pour une unité, le code figure dans l'état faute d'UUID).
 
 ### marketplace
 

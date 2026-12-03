@@ -80,7 +80,7 @@ Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnem
 
 ### Matrice rôles × permissions
 
-Source : migrations V4 et V7 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+Source : migrations V4, V7 et V10 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
 
 | Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
 | ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
@@ -93,7 +93,7 @@ Ces permissions portent uniquement sur **ses propres** profil et sessions (contr
 
 Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification. Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office, avec MFA.
 
-### Permissions du back-office (V7, jetons admin uniquement)
+### Permissions du back-office (V7, V10 ; jetons admin uniquement)
 
 | Permission          | SUPER_ADMIN | ADMIN | MODERATOR | SUPPORT |
 | ------------------- | :---------: | :---: | :-------: | :-----: |
@@ -103,8 +103,11 @@ Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`
 | `user:manage-roles` |     ✅      |  ✅   |           |         |
 | `audit:read`        |     ✅      |  ✅   |           |         |
 | `admin-user:manage` |     ✅      |       |           |         |
+| `catalog:manage`    |     ✅      |  ✅   |           |         |
 
 Règles : la gestion des utilisateurs exclut les comptes internes (`404`) ; un admin n'agit jamais sur son propre compte (`CANNOT_TARGET_SELF`) ; le back-office garde toujours un `SUPER_ADMIN` actif (`LAST_SUPER_ADMIN`, lignes verrouillées par `FOR UPDATE`) ; numéros masqués dans les listes, complets sur la fiche. Chaque endpoint est testé pour les 4 rôles internes, un jeton utilisateur et l'absence de jeton.
+
+Référentiels (lot 5) : `GET /api/v1/catalog` est **public** (données non personnelles, aucun identifiant d'utilisateur) ; un jeton présent mais invalide reste refusé (`401`). Toute modification exige `catalog:manage` et est auditée avec l'état avant et après.
 
 ### Connexion au back-office (ADR 0005)
 
