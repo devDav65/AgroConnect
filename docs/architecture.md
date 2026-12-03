@@ -101,6 +101,52 @@ sequenceDiagram
     B-->>C: 200 {nouveaux jetons}
 ```
 
+### Jetons côté clients (lot 4)
+
+**Mobile** (`apps/mobile/src/auth/token-manager.ts`) :
+
+```mermaid
+sequenceDiagram
+    participant S1 as Requête A
+    participant S2 as Requête B
+    participant TM as token-manager
+    participant SS as expo-secure-store
+    participant B as Backend
+    S1->>B: Bearer (ancien jeton) → 401
+    S2->>B: Bearer (ancien jeton) → 401
+    S1->>TM: refreshOnce()
+    S2->>TM: refreshOnce() (même promesse)
+    TM->>B: POST /auth/refresh {refreshToken, deviceId}
+    B-->>TM: nouvelle paire
+    TM->>SS: enregistre la paire (await)
+    TM-->>S1: jeton
+    TM-->>S2: jeton
+    S1->>B: rejouée une fois
+    S2->>B: rejouée une fois
+```
+
+- Access token expiré d'après `accessTokenExpiresAt` → rafraîchi **avant** l'envoi (évite un aller-retour 401 sur réseau lent).
+- Refresh refusé (`400`/`401`) → jetons effacés, `signOutReason = sessionExpired`, écran de connexion avec message. Échec réseau → jetons conservés, erreur `NETWORK`.
+- `deviceId` : UUID créé au premier lancement (`expo-crypto`), stocké dans SecureStore, envoyé à `register`, `login` et `refresh`.
+
+**Web** (`apps/web`) : le navigateur ne voit jamais de jeton.
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur
+    participant P as proxy.ts (Next)
+    participant H as Route handler / page serveur
+    participant B as Backend
+    N->>P: GET /account (cookies __Host-)
+    P->>B: POST /auth/refresh si l'access token expire (dédupliqué)
+    P-->>N: Set-Cookie (nouvelle paire) + CSP à nonce
+    P->>H: requête avec le nouveau jeton
+    H->>B: GET /me (Bearer)
+    N->>H: POST /api/auth/login (Origin vérifiée, zod)
+    H->>B: POST /auth/login {…, deviceId du cookie}
+    H-->>N: { ok } + Set-Cookie httpOnly
+```
+
 ### Contrat d'API
 
 ```mermaid
