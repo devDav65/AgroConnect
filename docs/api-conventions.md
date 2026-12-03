@@ -84,11 +84,56 @@ L'en-tête `Idempotency-Key` (UUID) est accepté sur les `POST` sensibles : anno
 
 Les entités portent une `version`. Une modification concurrente renvoie `409 CONFLICT` : le client recharge la ressource puis réessaie.
 
-## Sécurité
+## Authentification et sécurité
 
-- `Authorization: Bearer <access token>` (lot 2). Le web et l'admin passent par leur BFF (cookies `httpOnly`).
-- Permissions `ressource:action` vérifiées sur chaque endpoint, plus un contrôle de propriété sur chaque ressource.
+Principes : [ADR 0003](adr/0003-jetons-et-secrets-d-authentification.md) et [`security.md`](security.md).
+
+- En-tête `Authorization: Bearer <access token>`. Le mobile garde ses jetons dans `expo-secure-store` ; le web et l'admin passeront par leur BFF (cookies `httpOnly`, lot 4).
+- **Access token** : JWT de 15 min. **Refresh token** : chaîne opaque de 30 jours, **à usage unique** : chaque `/auth/refresh` en renvoie un nouveau, à conserver à la place de l'ancien. Présenter de nouveau un refresh token déjà utilisé révoque toute la session.
+- Toute route exige un jeton, sauf celles déclarées publiques par leur module. Un jeton invalide est refusé (`401`) même sur une route publique.
+- Permissions `ressource:action` vérifiées sur chaque endpoint (`@PreAuthorize`), plus un contrôle de propriété sur chaque ressource. L'utilisateur courant vient toujours du jeton, jamais de l'URL ni du corps.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
+- Numéros de téléphone : E.164 togolais strict (`+228` + 8 chiffres). La normalisation d'une saisie (`90 12 34 56`) se fait côté client (`@agriconnect/shared`).
+
+### Endpoints du module identity
+
+| Méthode et chemin                  | Accès            | Effet                                                                                        |
+| ---------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/otp`            | public           | Demande d'un code (`SIGNUP` ou `PASSWORD_RESET`) → `202`, que le numéro ait un compte ou non |
+| `POST /api/v1/auth/register`       | public           | Numéro + OTP + mot de passe + nom + rôles libres + CGU → `201` + jetons                      |
+| `POST /api/v1/auth/login`          | public           | Numéro + mot de passe → `200` + jetons (nouvelle session)                                    |
+| `POST /api/v1/auth/refresh`        | public           | Refresh token → `200` + nouveaux jetons (rotation)                                           |
+| `POST /api/v1/auth/password-reset` | public           | Numéro + OTP + nouveau mot de passe → `204`, toutes les sessions révoquées                   |
+| `POST /api/v1/auth/logout`         | authentifié      | Révoque la session courante → `204`                                                          |
+| `GET /api/v1/me`                   | `profile:read`   | Profil                                                                                       |
+| `PATCH /api/v1/me`                 | `profile:update` | Nom affiché (champ absent = inchangé)                                                        |
+| `PUT /api/v1/me/password`          | `profile:update` | Mot de passe actuel + nouveau → `204`, autres sessions révoquées                             |
+| `GET /api/v1/me/sessions`          | `session:read`   | Sessions actives, la courante signalée                                                       |
+| `DELETE /api/v1/me/sessions/{id}`  | `session:revoke` | Révoque une de ses sessions → `204` ; session d'un autre → `404`                             |
+
+### Codes d'erreur du module identity
+
+| Code                       | Statut | Signification pour le client                                                        |
+| -------------------------- | ------ | ----------------------------------------------------------------------------------- |
+| `OTP_INVALID`              | 400    | Code faux ; `remainingAttempts` indique les essais restants                         |
+| `OTP_EXPIRED`              | 400    | Aucun code en cours (expiré, déjà utilisé ou jamais envoyé) : en redemander un      |
+| `OTP_TOO_MANY_ATTEMPTS`    | 400    | 5 essais faux : le code est annulé, en redemander un                                |
+| `OTP_RESEND_TOO_EARLY`     | 429    | Nouveau code trop tôt ; attendre `retryAfterSeconds`                                |
+| `SMS_DELIVERY_FAILED`      | 503    | Le SMS n'a pas pu partir : réessayer                                                |
+| `PASSWORD_TOO_WEAK`        | 400    | `reason` : `TOO_SHORT`, `TOO_LONG`, `TOO_COMMON`, `CONTAINS_PHONE_NUMBER`           |
+| `ROLE_NOT_SELF_ASSIGNABLE` | 400    | Seuls `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER` se choisissent à l'inscription |
+| `PHONE_ALREADY_REGISTERED` | 409    | Numéro déjà inscrit                                                                 |
+| `INVALID_CREDENTIALS`      | 401    | Numéro ou mot de passe incorrect (sans préciser lequel)                             |
+| `ACCOUNT_SUSPENDED`        | 403    | Compte suspendu                                                                     |
+| `INVALID_REFRESH_TOKEN`    | 401    | Session terminée : se reconnecter                                                   |
+| `REFRESH_TOKEN_REUSED`     | 401    | Session révoquée par sécurité : se reconnecter                                      |
+| `CURRENT_PASSWORD_INVALID` | 400    | Mot de passe actuel incorrect (le client reste connecté)                            |
+| `SESSION_NOT_FOUND`        | 404    | Session inconnue                                                                    |
+| `USER_NOT_FOUND`           | 404    | Compte introuvable                                                                  |
+
+### Limitation de débit
+
+Dépassement → `429 TOO_MANY_REQUESTS` avec la propriété `retryAfterSeconds` et l'en-tête standard `Retry-After` (secondes). Valeurs : [`security.md`](security.md#limites-de-débit-de-lauthentification-lot-2).
 
 ## Contrat OpenAPI et client TypeScript
 
