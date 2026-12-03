@@ -25,7 +25,10 @@
     "retry": "Réessayer",
     "loading": "Chargement…",
     "offlineDisabled": "Indisponible hors ligne. Reconnectez-vous à Internet pour continuer.",
-    "stepOf": "Étape {{current}} sur {{total}}"
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "yes": "Oui",
+    "no": "Non",
+    "done": "Terminé"
   },
   "language": {
     "title": "Langue",
@@ -297,5 +300,94 @@
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "photoN": "Photo {{n}} sur {{total}}"
+  },
+  "wizard": {
+    "title": "Nouvelle annonce",
+    "progress": "Étape {{n}} sur {{total}}",
+    "next": "Suivant",
+    "previous": "Étape précédente",
+    "notFound": "Ce brouillon n'existe plus.",
+    "saveError": "Impossible d'enregistrer le brouillon sur le téléphone. Vérifiez l'espace disponible.",
+    "catalogUnavailable": "Liste des produits indisponible hors connexion. Connectez-vous une fois pour la charger.",
+    "needsFix": "Le serveur a refusé cette annonce. Vérifiez les informations puis publiez à nouveau.",
+    "product": {
+      "title": "Quel produit vendez-vous ?",
+      "missing": "Choisissez une catégorie puis un produit."
+    },
+    "quantity": {
+      "title": "Quantité et prix",
+      "unit": "Unité de vente",
+      "unitMissing": "Choisissez une unité.",
+      "units": "unités",
+      "unitWord": "unité",
+      "quantity": "Quantité disponible (en {{unit}})",
+      "quantityHint": "Exemple : 50 ou 12,5",
+      "price": "Prix demandé par {{unit}} (FCFA)",
+      "priceHint": "Montant entier, sans décimales. Exemple : 25000",
+      "negotiable": "Prix négociable ?"
+    },
+    "availability": {
+      "title": "Disponibilité",
+      "from": "Disponible à partir du",
+      "today": "Aujourd'hui",
+      "change": "Changer la date",
+      "until": "Jusqu'au",
+      "noEnd": "Pas de date de fin",
+      "chooseEnd": "Choisir une date",
+      "noEndHint": "Sans date de fin, l'annonce reste visible 60 jours."
+    },
+    "place": {
+      "title": "Où se trouve la marchandise ?",
+      "regionMissing": "Choisissez une région.",
+      "locality": "Village, ville ou marché (facultatif)",
+      "localityHint": "Exemple : Atakpamé",
+      "position": "Position exacte (facultatif)",
+      "positionHint": "Elle n'est jamais montrée aux acheteurs : elle sert seulement à leur indiquer une distance approximative.",
+      "positionAdd": "Ajouter ma position actuelle",
+      "positionSaved": "Position enregistrée (visible par vous seulement).",
+      "positionRemove": "Retirer la position"
+    },
+    "photos": {
+      "title": "Photos",
+      "hint": "De 1 à {{max}} photos nettes de votre produit.",
+      "camera": "Prendre une photo",
+      "library": "Choisir dans la galerie",
+      "preparing": "Préparation des photos…",
+      "prepareError": "Une photo n'a pas pu être préparée. Essayez-en une autre.",
+      "cameraDenied": "Accès à l'appareil photo refusé. Vous pouvez l'autoriser dans les réglages du téléphone.",
+      "libraryDenied": "Accès aux photos refusé. Vous pouvez l'autoriser dans les réglages du téléphone.",
+      "remove": "Retirer la photo {{n}}",
+      "removeShort": "Retirer",
+      "count": "{{count}} photo(s) sur {{max}}"
+    },
+    "review": {
+      "title": "Vérifiez votre annonce",
+      "quantityPrice": "Quantité et prix",
+      "edit": "Modifier",
+      "description": "Description (facultatif)",
+      "descriptionHint": "Qualité, variété, conditionnement…",
+      "offlineNote": "Sans connexion, l'annonce sera envoyée automatiquement dès le retour du réseau.",
+      "publish": "Publier l'annonce",
+      "keepDraft": "Garder en brouillon"
+    }
+  },
+  "sell": {
+    "new": "Nouvelle annonce",
+    "loadError": "Impossible de lire les brouillons.",
+    "empty": "Aucune annonce en préparation.",
+    "emptyHint": "Préparez une annonce, même sans connexion : elle sera envoyée plus tard.",
+    "needsFix_one": "À corriger ({{count}})",
+    "needsFix_other": "À corriger ({{count}})",
+    "queued_one": "En attente d'envoi ({{count}})",
+    "queued_other": "En attente d'envoi ({{count}})",
+    "drafts_one": "Brouillon ({{count}})",
+    "drafts_other": "Brouillons ({{count}})",
+    "untitled": "Annonce sans produit",
+    "updatedAt": "Modifié le {{date}}",
+    "waitingNetwork": "Sera envoyée dès que possible.",
+    "resume": "Continuer",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer le brouillon ?",
+    "deleteMessage": "« {{title}} » et ses photos seront supprimés de ce téléphone."
   }
 }

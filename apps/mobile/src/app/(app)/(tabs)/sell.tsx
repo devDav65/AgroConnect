@@ -1,12 +1,142 @@
+import { formatDateTimeLome } from '@agriconnect/shared';
+import { randomUUID } from 'expo-crypto';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, Screen } from '@/components/ui';
+import { Alert, StyleSheet, View } from 'react-native';
+import {
+  Banner,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen,
+  Text,
+} from '@/components/ui';
+import { useMe } from '@/lib/account';
+import { catalogLabels, useCatalog } from '@/lib/catalog';
+import { newDraft, type DraftStatus, type ListingDraft } from '@/lib/drafts/draft';
+import { useDraftActions, useDrafts } from '@/lib/drafts/use-drafts';
+import { usePrefsStore } from '@/lib/prefs-store';
+import { colors, spacing } from '@/theme/tokens';
 
-/** Mes annonces et publication : écran complet plus loin dans le lot 6b. */
+const SECTIONS: { status: DraftStatus; title: string }[] = [
+  { status: 'needsFix', title: 'sell.needsFix' },
+  { status: 'queued', title: 'sell.queued' },
+  { status: 'draft', title: 'sell.drafts' },
+];
+
+/** Onglet « Vendre » : nouvelle annonce, annonces à corriger, en attente d'envoi, brouillons. */
 export default function SellScreen() {
   const { t } = useTranslation();
+  const me = useMe();
+  const drafts = useDrafts();
+  const actions = useDraftActions();
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState(false);
+
+  async function create() {
+    if (!me.data?.id) return;
+    setCreating(true);
+    setCreateError(false);
+    try {
+      const draft = await actions.save(
+        newDraft({ id: randomUUID(), idempotencyKey: randomUUID(), ownerId: me.data.id }),
+      );
+      router.push({ pathname: '/listing-draft/[id]', params: { id: draft.id } });
+    } catch {
+      setCreateError(true);
+    } finally {
+      setCreating(false);
+    }
+  }
+
   return (
     <Screen>
-      <EmptyState title={t('tabs.sell')} />
+      <Button
+        label={t('sell.new')}
+        loading={creating}
+        disabled={!me.data?.id}
+        onPress={() => void create()}
+      />
+      {createError ? <Banner tone="danger" message={t('wizard.saveError')} /> : null}
+      {drafts.isPending ? <LoadingState label={t('common.loading')} /> : null}
+      {drafts.isError ? (
+        <ErrorState
+          title={t('sell.loadError')}
+          action={{ label: t('common.retry'), onPress: () => void drafts.refetch() }}
+        />
+      ) : null}
+      {drafts.data && drafts.data.length === 0 ? (
+        <EmptyState title={t('sell.empty')} message={t('sell.emptyHint')} />
+      ) : null}
+      {SECTIONS.map(({ status, title }) => {
+        const items = drafts.data?.filter((draft) => draft.status === status) ?? [];
+        if (items.length === 0) return null;
+        return (
+          <View key={status} style={styles.section}>
+            <Text variant="heading" accessibilityRole="header">
+              {t(title, { count: items.length })}
+            </Text>
+            {items.map((draft) => (
+              <DraftCard
+                key={draft.id}
+                draft={draft}
+                onDelete={() => void actions.remove(draft.id)}
+              />
+            ))}
+          </View>
+        );
+      })}
     </Screen>
   );
 }
+
+function DraftCard({ draft, onDelete }: { draft: ListingDraft; onDelete: () => void }) {
+  const { t } = useTranslation();
+  const language = usePrefsStore((s) => s.language);
+  const labels = catalogLabels(useCatalog().data, language);
+  const title = draft.productCode ? labels.product(draft.productCode) : t('sell.untitled');
+
+  function confirmDelete() {
+    Alert.alert(t('sell.deleteTitle'), t('sell.deleteMessage', { title }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('sell.delete'), style: 'destructive', onPress: onDelete },
+    ]);
+  }
+
+  return (
+    <Card>
+      <Text variant="bodyStrong">{title}</Text>
+      <Text variant="small" color={colors.textMuted}>
+        {t('sell.updatedAt', { date: formatDateTimeLome(draft.updatedAt) })}
+      </Text>
+      {draft.status === 'needsFix' ? (
+        <Banner tone="warning" message={t('wizard.needsFix')} />
+      ) : null}
+      {draft.status === 'queued' ? (
+        <Text variant="small" color={colors.secondary}>
+          {t('sell.waitingNetwork')}
+        </Text>
+      ) : null}
+      <View style={styles.actions}>
+        {draft.status !== 'queued' ? (
+          <Button
+            variant="secondary"
+            label={t('sell.resume')}
+            onPress={() =>
+              router.push({ pathname: '/listing-draft/[id]', params: { id: draft.id } })
+            }
+          />
+        ) : null}
+        <Button variant="text" label={t('sell.delete')} onPress={confirmDelete} />
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.md },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});

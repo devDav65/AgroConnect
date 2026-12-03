@@ -99,6 +99,10 @@ export default function RootLayout() {
                 options={{ title: t('filters.title'), presentation: 'modal' }}
               />
               <Stack.Screen name="(app)/listings/[id]" options={{ title: t('listing.title') }} />
+              <Stack.Screen
+                name="(app)/listing-draft/[id]"
+                options={{ title: t('wizard.title') }}
+              />
               <Stack.Screen name="(app)/edit-name" options={{ title: t('editName.title') }} />
               <Stack.Screen
                 name="(app)/change-password"
