@@ -3,17 +3,39 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 8a — Négociation et commandes (backend) → **plan validé le 2026-12-03** ([ADR 0010](adr/0010-negociation-et-commandes.md))
+- **Lot en cours** : 8a — Négociation et commandes (backend) → **terminé sur la branche, PR à ouvrir** ([ADR 0010](adr/0010-negociation-et-commandes.md)). Ensuite : 8b (écrans mobile et web)
 - **Branche** : `phase3/lot8a-trade-backend`, créée depuis `main` à jour (après fusion de la PR #9)
 - **Lot précédent** : 7 — Demandes d'achat → **fusionné via la PR #9** le 2026-12-03 (commit de fusion `2c97bc9`), CI verte. Branche supprimée
 - **Lots antérieurs** : 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 8a — plan (négociation et commandes, backend)
+## Lot 8a — fait (négociation et commandes, backend)
 
-1. Docs : ADR 0010, plan. 2. `feat(trade)` : négociations (V15, offres alternées, rupture, expiration à 14 jours). 3. `feat(trade)` : commandes et réservation du stock (verrou sur l'annonce, `sold_out`, annulation qui rend le stock, paiement déclaré puis confirmé). 4. Vérification, client TS régénéré, docs, PR.
+Plan validé le 2026-12-03. Commits sur `phase3/lot8a-trade-backend` :
 
-Hors lot : écrans (lot 8b) ; messagerie et notifications (lot 9) ; évaluations et litiges.
+1. `docs` : ADR 0010 et plan.
+2. `feat(trade)` : V15 (`negotiations`, `offers`, `orders`, `order_status_history`, `listings.sold_out`, permissions `negotiation:write` et `order:write` pour PRODUCER et BUYER). Négociation ouverte avec une première offre sur une demande ciblée acceptée (acheteur ou vendeur) ou sur un besoin ouvert (producteur avec son annonce du même produit) ; offres alternées ; rupture ; expiration après 14 jours sans offre. `TradeSupport` (racine de marketplace) expose au module trade les faits d'une demande et d'une annonce, et la réservation du stock. 6 tests d'intégration.
+3. `feat(trade)` : acceptation de la dernière offre de l'autre partie → commande `CONFIRMED` et quantité réservée sous verrou de ligne (annonce clôturée et `sold_out` à zéro) ; livraison (vendeur), réception (acheteur), paiement hors plateforme déclaré (acheteur) puis confirmé (vendeur), `COMPLETED` quand la commande est reçue et payée ; annulation avant livraison qui rend le stock et republie l'annonce. 4 tests d'intégration, dont deux acceptations simultanées (une seule commande, jamais de survente).
+4. `docs` : client TS régénéré, `data-model.md`, `api-conventions.md`, `security.md` (matrice des permissions complétée avec celles du lot 7).
+
+### Décisions du lot 8a
+
+- Une seule négociation par couple (demande, annonce) ; un besoin ouvert peut donc recevoir des négociations de plusieurs producteurs.
+- Annonce en pause, clôturée ou expirée : `409 LISTING_UNAVAILABLE` à l'ouverture et à l'acceptation (au lot 7, une demande sur une annonce indisponible renvoyait `404 LISTING_NOT_FOUND`, inchangé).
+- Stock insuffisant à l'acceptation : `409 STOCK_INSUFFICIENT`, rien n'est conclu, la négociation reste ouverte pour une contre-offre.
+- Codes d'erreur du module trade pas encore ajoutés à `KNOWN_ERROR_CODES` ni traduits : ce sera fait avec les écrans (lot 8b).
+
+### Tester le lot 8a
+
+- `make up`, `make backend` (applique V15), Swagger http://localhost:8080/swagger-ui.html, sections « Négociations » et « Commandes ».
+- Producteur : annonce publiée ; acheteur : demande ciblée ; producteur : l'accepte.
+- Acheteur : `POST /api/v1/negotiations` `{ purchaseRequestId, offer: { quantity, unitPriceXof } }` ; producteur : `POST /negotiations/{id}/offers` `{ offer, version }` ; acheteur : `POST /negotiations/{id}/accept` `{ offerId, version }` → commande, quantité de l'annonce diminuée.
+- Puis `/orders/{id}/declare-payment`, `/deliver`, `/receive`, `/confirm-payment` → `COMPLETED` ; ou `/cancel` `{ reason, version }` → quantité rendue.
+
+### Vérifications faites
+
+- `./mvnw verify` : 292 tests verts (dont `ModularityTest`). `make lint` et typecheck JS verts ; `make gen-api` régénère le client (négociations et commandes).
+- Parcours HTTP réel sur le backend `dev` : ouverture et rejeu idempotent (même négociation), contre-offre, acceptation (annonce épuisée → clôturée et absente de la recherche publique), livraison déclarée par l'acheteur refusée (`403 ORDER_NOT_ALLOWED`), annulation par le vendeur (quantité rendue, annonce republiée), `404` pour un tiers.
 
 ## Lot 7 — fait (demandes d'achat)
 

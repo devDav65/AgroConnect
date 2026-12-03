@@ -10,20 +10,8 @@
     "url" : "http://localhost"
   } ],
   "tags" : [ {
-    "description" : "Comptes internes (SUPER_ADMIN uniquement)",
-    "name" : "Back-office — administrateurs"
-  }, {
     "description" : "Régions, unités, catégories et produits actifs",
     "name" : "Référentiels"
-  }, {
-    "description" : "Inscription, OTP, connexion, jetons et déconnexion",
-    "name" : "Authentification"
-  }, {
-    "description" : "Qui a fait quoi, quand, sur quoi",
-    "name" : "Back-office — journal d'audit"
-  }, {
-    "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
-    "name" : "Mon compte"
   }, {
     "description" : "Recherche, fiche, suspension, réactivation, rôles",
     "name" : "Back-office — utilisateurs"
@@ -34,17 +22,35 @@
     "description" : "Demandes ciblées et besoins ouverts des acheteurs",
     "name" : "Demandes d'achat"
   }, {
-    "description" : "Envoi de photos par URL pré-signée",
-    "name" : "Photos"
+    "description" : "Commandes issues d'une offre acceptée ; paiement hors plateforme",
+    "name" : "Commandes"
   }, {
     "description" : "Annonces de vente des producteurs",
     "name" : "Annonces"
   }, {
-    "description" : "Statistiques provisoires des comptes",
-    "name" : "Back-office — tableau de bord"
-  }, {
     "description" : "Catégories, produits et unités",
     "name" : "Back-office — référentiels"
+  }, {
+    "description" : "Comptes internes (SUPER_ADMIN uniquement)",
+    "name" : "Back-office — administrateurs"
+  }, {
+    "description" : "Inscription, OTP, connexion, jetons et déconnexion",
+    "name" : "Authentification"
+  }, {
+    "description" : "Qui a fait quoi, quand, sur quoi",
+    "name" : "Back-office — journal d'audit"
+  }, {
+    "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
+    "name" : "Mon compte"
+  }, {
+    "description" : "Offres et contre-offres sur une demande d'achat",
+    "name" : "Négociations"
+  }, {
+    "description" : "Envoi de photos par URL pré-signée",
+    "name" : "Photos"
+  }, {
+    "description" : "Statistiques provisoires des comptes",
+    "name" : "Back-office — tableau de bord"
   } ],
   "paths" : {
     "/api/v1/admin/admins" : {
@@ -168,7 +174,7 @@
     },
     "/api/v1/admin/admins/{adminId}" : {
       "get" : {
-        "operationId" : "get_4",
+        "operationId" : "get_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "adminId",
@@ -1294,7 +1300,7 @@
     "/api/v1/admin/users/{userId}" : {
       "get" : {
         "description" : "Numéro complet, rôles, historique des statuts.",
-        "operationId" : "get_3",
+        "operationId" : "get_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -2096,7 +2102,7 @@
     },
     "/api/v1/me/listings" : {
       "get" : {
-        "operationId" : "mine",
+        "operationId" : "mine_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2161,6 +2167,161 @@
         } ],
         "summary" : "Mes annonces (tri : createdAt, updatedAt, priceXof)",
         "tags" : [ "Annonces" ]
+      }
+    },
+    "/api/v1/me/negotiations" : {
+      "get" : {
+        "operationId" : "mine_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "AGREED", "BROKEN", "EXPIRED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "purchaseRequestId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseNegotiationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes négociations (tri : updatedAt, createdAt ; dernière offre seulement)",
+        "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/me/orders" : {
+      "get" : {
+        "operationId" : "mine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "side",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "BUYER",
+            "enum" : [ "BUYER", "SELLER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CONFIRMED", "DELIVERED", "RECEIVED", "COMPLETED", "CANCELLED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes commandes comme acheteur (défaut) ou vendeur (tri : createdAt, updatedAt)",
+        "tags" : [ "Commandes" ]
       }
     },
     "/api/v1/me/password" : {
@@ -2411,7 +2572,7 @@
     },
     "/api/v1/media/{id}" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2469,6 +2630,437 @@
         } ],
         "summary" : "Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé)",
         "tags" : [ "Photos" ]
+      }
+    },
+    "/api/v1/negotiations" : {
+      "post" : {
+        "operationId" : "open",
+        "parameters" : [ {
+          "description" : "Clé unique par offre",
+          "in" : "header",
+          "name" : "Idempotency-Key"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenNegotiationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NegotiationResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ouvrir une négociation avec une première offre (Idempotency-Key recommandé)",
+        "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/negotiations/{id}" : {
+      "get" : {
+        "operationId" : "get_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NegotiationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire une négociation et toutes ses offres (parties seulement)",
+        "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/negotiations/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptOfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Accepter la dernière offre de l'autre partie : commande confirmée, stock réservé",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/negotiations/{id}/break" : {
+      "post" : {
+        "operationId" : "breakOff",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NegotiationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Rompre la négociation",
+        "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/negotiations/{id}/offers" : {
+      "post" : {
+        "operationId" : "counter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Clé unique par offre",
+          "in" : "header",
+          "name" : "Idempotency-Key"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CounterOfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NegotiationResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Faire une contre-offre (Idempotency-Key recommandé)",
+        "tags" : [ "Négociations" ]
+      }
+    },
+    "/api/v1/orders/{id}" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire une commande et son historique (parties seulement)",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/orders/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancel_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Annuler (avant livraison) : la quantité revient sur l'annonce",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/orders/{id}/confirm-payment" : {
+      "post" : {
+        "operationId" : "confirmPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Confirmer la réception du paiement (vendeur)",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/orders/{id}/declare-payment" : {
+      "post" : {
+        "operationId" : "declarePayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Déclarer avoir payé hors plateforme (acheteur)",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/orders/{id}/deliver" : {
+      "post" : {
+        "operationId" : "deliver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Déclarer la livraison (vendeur)",
+        "tags" : [ "Commandes" ]
+      }
+    },
+    "/api/v1/orders/{id}/receive" : {
+      "post" : {
+        "operationId" : "receive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Confirmer la réception (acheteur)",
+        "tags" : [ "Commandes" ]
       }
     },
     "/api/v1/purchase-requests" : {
@@ -2718,6 +3310,20 @@
   },
   "components" : {
     "schemas" : {
+      "AcceptOfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "offerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "offerId", "version" ]
+      },
       "AdminChallengeRequest" : {
         "type" : "object",
         "description" : "Défi de connexion admin",
@@ -2877,6 +3483,22 @@
           }
         }
       },
+      "CancelOrderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "description" : "Motif, visible de l'autre partie",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "reason", "version" ]
+      },
       "CategoryChanges" : {
         "type" : "object",
         "properties" : {
@@ -2968,6 +3590,19 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "CounterOfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "offer" : {
+            "$ref" : "#/components/schemas/OfferFields"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "offer", "version" ]
       },
       "CreateAdminRequest" : {
         "type" : "object",
@@ -3418,6 +4053,83 @@
           }
         }
       },
+      "NegotiationResponse" : {
+        "type" : "object",
+        "description" : "Négociation. offers : toutes les offres (fiche) ou vide (liste) ; yourTurn : le lecteur peut répondre ; orderId : commande issue d'une négociation conclue.",
+        "properties" : {
+          "buyer" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastOffer" : {
+            "$ref" : "#/components/schemas/OfferDto"
+          },
+          "listingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "offers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OfferDto"
+            }
+          },
+          "orderId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "purchaseRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "AGREED", "BROKEN", "EXPIRED" ]
+          },
+          "unitCode" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewerRole" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          },
+          "yourTurn" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "NewCategory" : {
         "type" : "object",
         "properties" : {
@@ -3489,6 +4201,194 @@
         },
         "required" : [ "code", "names", "sortOrder" ]
       },
+      "OfferDto" : {
+        "type" : "object",
+        "description" : "Offre. author : BUYER ou SELLER. totalXof : quantité × prix, arrondi au franc.",
+        "properties" : {
+          "author" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deliveryDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "string",
+            "example" : "20.000"
+          },
+          "quantityBaseKg" : {
+            "type" : "string"
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitPriceXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "OfferFields" : {
+        "type" : "object",
+        "description" : "Offre : quantité dans l'unité de l'annonce, prix proposé par unité",
+        "properties" : {
+          "deliveryDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Date de livraison (aujourd'hui à un an), facultative"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "quantity" : {
+            "type" : "string",
+            "description" : "Quantité, 3 décimales au plus",
+            "example" : "20",
+            "pattern" : "^(?!0+(\\.0+)?$)\\d{1,11}(\\.\\d{1,3})?$"
+          },
+          "unitPriceXof" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Prix proposé par unité, FCFA",
+            "example" : 23500,
+            "maximum" : 1000000000000,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "quantity", "unitPriceXof" ]
+      },
+      "OpenNegotiationRequest" : {
+        "type" : "object",
+        "description" : "Ouvrir une négociation : sur une demande ciblée acceptée (listingId facultatif), ou sur un besoin ouvert (listingId : une annonce de l'appelant du même produit).",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID généré par le client ; sinon attribué par le serveur"
+          },
+          "listingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "offer" : {
+            "$ref" : "#/components/schemas/OfferFields"
+          },
+          "purchaseRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "offer", "purchaseRequestId" ]
+      },
+      "OrderResponse" : {
+        "type" : "object",
+        "description" : "Commande. unitPriceXof et totalXof : prix OBTENU (distinct du prix demandé et du prix proposé). Paiement hors plateforme : déclaré par l'acheteur, confirmé par le vendeur.",
+        "properties" : {
+          "buyer" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "cancelReason" : {
+            "type" : "string"
+          },
+          "cancelledBy" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deliveryDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "history" : {
+            "type" : "array",
+            "description" : "Événements (fiche seulement)",
+            "items" : {
+              "$ref" : "#/components/schemas/StepDto"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "listingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "negotiationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentStatus" : {
+            "type" : "string",
+            "enum" : [ "NONE", "DECLARED", "CONFIRMED" ]
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "string",
+            "example" : "20.000"
+          },
+          "quantityBaseKg" : {
+            "type" : "string"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/PartyDto"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CONFIRMED", "DELIVERED", "RECEIVED", "COMPLETED", "CANCELLED" ]
+          },
+          "totalXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitCode" : {
+            "type" : "string"
+          },
+          "unitPriceXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewerRole" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          }
+        }
+      },
       "OtpRequest" : {
         "type" : "object",
         "description" : "Demande d'un code OTP par SMS",
@@ -3540,6 +4440,60 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ListingResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseNegotiationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NegotiationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseOrderResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderResponse"
             }
           },
           "page" : {
@@ -4143,6 +5097,23 @@
           }
         }
       },
+      "StepDto" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "by" : {
+            "type" : "string",
+            "enum" : [ "BUYER", "SELLER" ]
+          },
+          "event" : {
+            "type" : "string",
+            "enum" : [ "CONFIRMED", "DELIVERED", "RECEIVED", "PAYMENT_DECLARED", "PAYMENT_CONFIRMED", "CANCELLED" ]
+          }
+        }
+      },
       "TokenResponse" : {
         "type" : "object",
         "description" : "Jetons de session. Le refresh token n'est utilisable qu'une fois.",
@@ -4381,6 +5352,16 @@
             "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
           }
         }
+      },
+      "VersionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
       }
     },
     "securitySchemes" : {
