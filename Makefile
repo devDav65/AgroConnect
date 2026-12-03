@@ -34,7 +34,7 @@ logs: ## Suit les journaux de l'infrastructure
 	$(COMPOSE) logs -f --tail=100
 
 backend: env ## Lance le backend en profil dev (http://localhost:8080, Swagger : /swagger-ui.html)
-	$(MVNW) spring-boot:run -Dspring-boot.run.profiles=dev
+	set -a && source .env && set +a && $(MVNW) spring-boot:run -Dspring-boot.run.profiles=dev
 
 web: env ## Lance l'application web (http://localhost:3000)
 	set -a && source .env && set +a && pnpm --filter @agriconnect/web dev
