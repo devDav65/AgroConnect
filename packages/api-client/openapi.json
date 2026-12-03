@@ -16,6 +16,9 @@
     "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
     "name" : "Mon compte"
   }, {
+    "description" : "Recherche, fiche, suspension, réactivation, rôles",
+    "name" : "Back-office — utilisateurs"
+  }, {
     "description" : "Connexion admin avec MFA TOTP, jetons et déconnexion",
     "name" : "Back-office — authentification"
   } ],
@@ -213,6 +216,296 @@
         },
         "summary" : "Renouveler les jetons admin",
         "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/users" : {
+      "get" : {
+        "description" : "Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.",
+        "operationId" : "search",
+        "parameters" : [ {
+          "description" : "Nom (contient) ou chiffres du numéro",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "verification",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseUserSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Rechercher des utilisateurs",
+        "tags" : [ "Back-office — utilisateurs" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}" : {
+      "get" : {
+        "description" : "Numéro complet, rôles, historique des statuts.",
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Fiche d'un utilisateur",
+        "tags" : [ "Back-office — utilisateurs" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/reactivation" : {
+      "post" : {
+        "description" : "Motif obligatoire.",
+        "operationId" : "reactivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Réactiver un compte suspendu",
+        "tags" : [ "Back-office — utilisateurs" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/roles/{role}" : {
+      "delete" : {
+        "description" : "Le dernier rôle d'un compte ne se retire pas.",
+        "operationId" : "revokeRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Retirer un rôle",
+        "tags" : [ "Back-office — utilisateurs" ]
+      },
+      "put" : {
+        "description" : "Rôles utilisateurs seulement (libres ou attribués par un admin). Sans effet s'il est présent.",
+        "operationId" : "grantRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ajouter un rôle",
+        "tags" : [ "Back-office — utilisateurs" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/suspension" : {
+      "post" : {
+        "description" : "Motif obligatoire ; toutes ses sessions sont révoquées.",
+        "operationId" : "suspend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Suspendre un compte",
+        "tags" : [ "Back-office — utilisateurs" ]
       }
     },
     "/api/v1/auth/login" : {
@@ -729,6 +1022,33 @@
         },
         "required" : [ "phone", "purpose" ]
       },
+      "PageResponseUserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PasswordResetRequest" : {
         "type" : "object",
         "description" : "Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET",
@@ -753,6 +1073,19 @@
           }
         },
         "required" : [ "newPassword", "otp", "phone" ]
+      },
+      "ReasonRequest" : {
+        "type" : "object",
+        "description" : "Motif obligatoire d'une suspension, réactivation ou désactivation (consigné)",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "example" : "Annonces frauduleuses signalées par plusieurs acheteurs",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "reason" ]
       },
       "RefreshRequest" : {
         "type" : "object",
@@ -829,6 +1162,23 @@
         },
         "required" : [ "displayName", "otp", "password", "phone", "roles" ]
       },
+      "Role" : {
+        "type" : "object",
+        "properties" : {
+          "grantedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "grantedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+          }
+        }
+      },
       "SessionResponse" : {
         "type" : "object",
         "description" : "Session active sur un appareil",
@@ -855,6 +1205,30 @@
           },
           "userAgent" : {
             "type" : "string"
+          }
+        }
+      },
+      "StatusChange" : {
+        "type" : "object",
+        "properties" : {
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fromStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "toStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
           }
         }
       },
@@ -900,6 +1274,98 @@
             "maxLength" : 100,
             "minLength" : 1,
             "pattern" : ".*\\S.*"
+          }
+        }
+      },
+      "UserDetail" : {
+        "type" : "object",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          },
+          "activeSessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastLoginAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mfaEnrolled" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "phoneVerifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Role"
+            }
+          },
+          "statusHistory" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatusChange"
+            }
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
+      "UserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastLoginAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maskedPhone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+            }
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
           }
         }
       }

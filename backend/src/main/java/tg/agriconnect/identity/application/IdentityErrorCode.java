@@ -40,7 +40,20 @@ public enum IdentityErrorCode implements ErrorCode {
     /** Code TOTP ou code de secours faux ; {@code remainingAttempts} indique les essais restants. */
     MFA_CODE_INVALID(HttpStatus.UNAUTHORIZED),
     /** Nouveau mot de passe identique au mot de passe temporaire. */
-    PASSWORD_UNCHANGED(HttpStatus.BAD_REQUEST);
+    PASSWORD_UNCHANGED(HttpStatus.BAD_REQUEST),
+    // Back-office (lot 3)
+    /** Action impossible dans le statut actuel du compte (ex. suspendre un compte déjà suspendu). */
+    ACCOUNT_STATUS_CONFLICT(HttpStatus.CONFLICT),
+    /** Rôle non attribuable par cette action (rôle interne côté utilisateurs, ou l'inverse). */
+    ROLE_NOT_ASSIGNABLE(HttpStatus.BAD_REQUEST),
+    /** Un compte garde toujours au moins un rôle. */
+    LAST_ROLE(HttpStatus.CONFLICT),
+    /** Un admin ne peut pas agir ainsi sur son propre compte (se suspendre, se rétrograder…). */
+    CANNOT_TARGET_SELF(HttpStatus.FORBIDDEN),
+    /** L'action laisserait le back-office sans SUPER_ADMIN actif. */
+    LAST_SUPER_ADMIN(HttpStatus.CONFLICT),
+    /** Numéro déjà utilisé par un autre compte (création d'un compte interne). */
+    PHONE_ALREADY_USED(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

@@ -119,7 +119,7 @@ public class AccountService {
      * Révoque toutes les sessions actives de l'utilisateur, sauf {@code keptSessionId} ({@code
      * null} = toutes). Renvoie le nombre de sessions révoquées.
      */
-    int revokeSessions(UUID userId, UUID keptSessionId, SessionRevocationReason reason, Instant now) {
+    public int revokeSessions(UUID userId, UUID keptSessionId, SessionRevocationReason reason, Instant now) {
         int count = 0;
         for (UserSession session : sessions.findByUserIdAndRevokedAtIsNullOrderByLastUsedAtDesc(userId)) {
             if (!session.getId().equals(keptSessionId)) {

@@ -141,6 +141,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Rechercher des utilisateurs
+     * @description Numéros partiellement masqués. Tri : createdAt (défaut, décroissant), displayName, lastLoginAt.
+     */
+    get: operations['search'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fiche d'un utilisateur
+     * @description Numéro complet, rôles, historique des statuts.
+     */
+    get: operations['get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/reactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Réactiver un compte suspendu
+     * @description Motif obligatoire.
+     */
+    post: operations['reactivate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/roles/{role}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Ajouter un rôle
+     * @description Rôles utilisateurs seulement (libres ou attribués par un admin). Sans effet s'il est présent.
+     */
+    put: operations['grantRole'];
+    post?: never;
+    /**
+     * Retirer un rôle
+     * @description Le dernier rôle d'un compte ne se retire pas.
+     */
+    delete: operations['revokeRole'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{userId}/suspension': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspendre un compte
+     * @description Motif obligatoire ; toutes ses sessions sont révoquées.
+     */
+    post: operations['suspend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -440,6 +544,17 @@ export interface components {
       /** @enum {string} */
       purpose: 'SIGNUP' | 'PASSWORD_RESET';
     };
+    PageResponseUserSummary: {
+      items?: components['schemas']['UserSummary'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     /** @description Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET */
     PasswordResetRequest: {
       /** @description 8 à 128 caractères, pas un mot de passe courant */
@@ -448,6 +563,11 @@ export interface components {
       otp: string;
       /** @example +22890123456 */
       phone: string;
+    };
+    /** @description Motif obligatoire d'une suspension, réactivation ou désactivation (consigné) */
+    ReasonRequest: {
+      /** @example Annonces frauduleuses signalées par plusieurs acheteurs */
+      reason: string;
     };
     /** @description Échange d'un refresh token contre de nouveaux jetons (rotation) */
     RefreshRequest: {
@@ -494,6 +614,25 @@ export interface components {
         | 'SUPPORT'
       )[];
     };
+    Role: {
+      /** Format: date-time */
+      grantedAt?: string;
+      /** Format: uuid */
+      grantedBy?: string;
+      /** @enum {string} */
+      role?:
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT';
+    };
     /** @description Session active sur un appareil */
     SessionResponse: {
       /** Format: date-time */
@@ -507,6 +646,17 @@ export interface components {
       /** Format: date-time */
       lastUsedAt?: string;
       userAgent?: string;
+    };
+    StatusChange: {
+      /** Format: date-time */
+      changedAt?: string;
+      /** Format: uuid */
+      changedBy?: string;
+      /** @enum {string} */
+      fromStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      reason?: string;
+      /** @enum {string} */
+      toStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
     };
     /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
     TokenResponse: {
@@ -527,6 +677,54 @@ export interface components {
     UpdateProfileRequest: {
       /** @example Kossi Mensah */
       displayName?: string;
+    };
+    UserDetail: {
+      /** @enum {string} */
+      accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      /** Format: int32 */
+      activeSessions?: number;
+      /** Format: date-time */
+      createdAt?: string;
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
+      mfaEnrolled?: boolean;
+      phone?: string;
+      /** Format: date-time */
+      phoneVerifiedAt?: string;
+      roles?: components['schemas']['Role'][];
+      statusHistory?: components['schemas']['StatusChange'][];
+      /** @enum {string} */
+      verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    };
+    UserSummary: {
+      /** @enum {string} */
+      accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+      /** Format: date-time */
+      createdAt?: string;
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
+      maskedPhone?: string;
+      roles?: (
+        | 'PRODUCER'
+        | 'BUYER'
+        | 'SUPPLIER'
+        | 'TRANSPORTER'
+        | 'COOPERATIVE_MANAGER'
+        | 'EXPERT'
+        | 'FINANCIAL_PARTNER'
+        | 'SUPER_ADMIN'
+        | 'ADMIN'
+        | 'MODERATOR'
+        | 'SUPPORT'
+      )[];
+      /** @enum {string} */
+      verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
     };
   };
   responses: never;
@@ -695,6 +893,194 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  search: {
+    parameters: {
+      query?: {
+        /** @description Nom (contient) ou chiffres du numéro */
+        q?: string;
+        role?:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+        status?: 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+        verification?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseUserSummary'];
+        };
+      };
+    };
+  };
+  get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  reactivate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  grantRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+        role:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  revokeRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+        role:
+          | 'PRODUCER'
+          | 'BUYER'
+          | 'SUPPLIER'
+          | 'TRANSPORTER'
+          | 'COOPERATIVE_MANAGER'
+          | 'EXPERT'
+          | 'FINANCIAL_PARTNER'
+          | 'SUPER_ADMIN'
+          | 'ADMIN'
+          | 'MODERATOR'
+          | 'SUPPORT';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  suspend: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDetail'];
         };
       };
     };
