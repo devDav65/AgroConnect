@@ -48,6 +48,19 @@ export function tokenCookies(tokens: TokenPair, now: number) {
   ];
 }
 
+/**
+ * Effacement d'un cookie `__Host-` : le navigateur n'accepte le Set-Cookie que s'il porte les
+ * mêmes attributs (Secure, Path=/). `cookies.delete(name)` ne les pose pas : ne pas l'utiliser.
+ */
+export function expiredCookie(name: string) {
+  return { name, value: '', ...baseCookie, maxAge: 0 };
+}
+
+/** Cookies à poser pour fermer la session dans le navigateur (le deviceId est conservé). */
+export function clearedSessionCookies() {
+  return [expiredCookie(ACCESS_COOKIE), expiredCookie(REFRESH_COOKIE)];
+}
+
 export function deviceCookie(deviceId: string) {
   return { name: DEVICE_COOKIE, value: deviceId, ...baseCookie, maxAge: DEVICE_MAX_AGE_SECONDS };
 }

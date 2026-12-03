@@ -4,6 +4,7 @@ import { needsRefresh } from '@/lib/jwt';
 import { createRefreshDeduplicator } from '@/lib/refresh';
 import {
   ACCESS_COOKIE,
+  clearedSessionCookies,
   DEVICE_COOKIE,
   REFRESH_COOKIE,
   tokenCookies,
@@ -70,8 +71,7 @@ export async function proxy(request: NextRequest) {
     return response;
   };
   const clearSession = (response: NextResponse) => {
-    response.cookies.delete(ACCESS_COOKIE);
-    response.cookies.delete(REFRESH_COOKIE);
+    for (const cookie of clearedSessionCookies()) response.cookies.set(cookie);
     return withHeaders(response);
   };
   const signedOut = (expired: boolean) => {

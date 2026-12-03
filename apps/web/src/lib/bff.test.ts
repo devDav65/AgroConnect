@@ -9,6 +9,7 @@ import {
   ACCESS_COOKIE,
   DEVICE_COOKIE,
   REFRESH_COOKIE,
+  clearedSessionCookies,
   deviceCookie,
   tokenCookies,
   validDeviceId,
@@ -170,6 +171,19 @@ describe('session cookies', () => {
     expect(access).toMatchObject({ name: ACCESS_COOKIE, value: 'at', maxAge: 900 });
     expect(refresh).toMatchObject({ name: REFRESH_COOKIE, value: 'rt', maxAge: 30 * 24 * 3600 });
     expect(deviceCookie('x').name).toBe(DEVICE_COOKIE);
+  });
+
+  it('are cleared with the same attributes, otherwise browsers ignore the deletion', () => {
+    for (const cookie of clearedSessionCookies()) {
+      expect(cookie).toMatchObject({
+        value: '',
+        maxAge: 0,
+        secure: true,
+        path: '/',
+        httpOnly: true,
+      });
+    }
+    expect(clearedSessionCookies().map((c) => c.name)).toEqual([ACCESS_COOKIE, REFRESH_COOKIE]);
   });
 
   it('accept only a UUID as deviceId', () => {
