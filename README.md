@@ -34,10 +34,12 @@ pnpm install             # dépendances JS
 make up                  # PostgreSQL/PostGIS, Redis, stockage S3, Mailpit
 make backend             # API sur http://localhost:8080 (Swagger : /swagger-ui.html)
 make web                 # http://localhost:3000
-make admin               # http://localhost:3001
+make admin               # http://localhost:3001/login (back-office, MFA TOTP)
 make mobile              # QR code à scanner avec Expo Go
 ```
 
 En dev, les SMS ne partent pas : le code OTP est écrit dans les logs du backend (`[SMS console]`). Parcours d'authentification à tester avec `curl` : voir `docs/progress.md`.
+
+Back-office : le premier super-admin est créé au démarrage du backend à partir de `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` ; à sa première connexion, il enrôle une application d'authentification (Aegis, FreeOTP…). `MFA_ENCRYPTION_KEY` est obligatoire ([ADR 0005](docs/adr/0005-authentification-du-back-office.md)).
 
 Vérifications : `make test`, `make lint`, `make gen-api`. Toutes les commandes sont listées dans `CLAUDE.md` §10 et `docs/progress.md`.

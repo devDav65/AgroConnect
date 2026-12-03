@@ -3,10 +3,68 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 3 — Back-office → **en cours** (démarré le 2026-12-03)
+- **Lot en cours** : 3 — Back-office → **terminé côté code** (2026-12-03), en attente de ta validation, puis PR `phase2/lot3-backoffice` → `main` (fusion quand la CI est verte)
 - **Branche** : `phase2/lot3-backoffice`, créée depuis `main` à jour (après fusion de la PR #3)
 - **Lot précédent** : 2 — Identité (backend seul) → terminé et **fusionné via la PR #3** (CI de la PR **verte**, vérifiée par `gh pr checks 3` le 2026-12-03 : Backend (build + tests), JS (lint + typecheck + tests), Security (gitleaks, Trivy, audit) — [run 47068346349](https://github.com/devDav65/AgroConnect/actions/runs/47068346349)). Branches `phase2/lot1-foundations` et `phase2/lot2-identity` supprimées en local et sur `origin` (2026-12-03)
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 3 — fait
+
+Préalables (validés le 2026-12-03) : CI de la PR #3 notée ; doc Spring Modulith écrite dans `backend/target` (`/build/` ignoré) ; **période de grâce du refresh token** ([ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md)) avec `deviceId` facultatif (UUID), audit `REFRESH_TOKEN_GRACE_REPLAYED`.
+
+Choix validés : e-mail et région **reportés** (pas de colonne : filtre et statistique « région » affichés désactivés, pas de recherche par e-mail) ; création d'admin par **mot de passe temporaire** affiché une fois. Authentification du back-office : [ADR 0005](adr/0005-authentification-du-back-office.md).
+
+| Étape | Contenu                                                                                                                                                | Vérification                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| 1     | ADR 0005, `MFA_ENCRYPTION_KEY`                                                                                                                         | gitleaks : clé de dev tolérée, vraie clé détectée              |
+| 2     | `common` : `PageQuery`/`PageResponse` (tri en liste blanche), `AuditLogReader`                                                                         | tests unitaires + Testcontainers                               |
+| 3     | V6 (sessions admin, MFA, codes de secours, mot de passe temporaire, `user_status_history`), V7 (6 permissions) ; permissions selon l'audience du jeton | `ddl-auto=validate`, matrice testée                            |
+| 4     | TOTP (`java-otp` 1.0.0), AES-256-GCM, codes de secours                                                                                                 | vecteurs RFC 6238 et RFC 4648                                  |
+| 5     | `/api/v1/admin/auth/**` : défi Redis, mot de passe temporaire, enrôlement, vérification, refresh, logout ; `/admin/**` réservé aux jetons admin        | 11 tests d'intégration                                         |
+| 6     | `/admin/users` : recherche, fiche, suspension/réactivation (motif, historique, sessions révoquées), rôles                                              | autorisations × 4 rôles internes + jeton utilisateur + anonyme |
+| 7     | `/admin/admins` : création, désactivation, rôle interne, réinitialisation MFA ; ni soi-même ni dernier `SUPER_ADMIN`                                   | idem + `FOR UPDATE`                                            |
+| 8     | `/admin/audit-logs`, `/admin/dashboard/stats`, `/admin/me`                                                                                             | idem                                                           |
+| 9     | `apps/admin` : `proxy.ts` (CSP à nonce, rafraîchissement dédupliqué), cookies `__Host-`, écrans de connexion et MFA                                    | Vitest ; build de production                                   |
+| 10    | Barre latérale (8 entrées, 4 désactivées), tableau de bord (Recharts + tableau), Utilisateurs, Administrateurs, Journal d'audit                        | parcours HTTP réel (voir ci-dessous)                           |
+| 11    | Docs (security, api-conventions, data-model, architecture, ADR), journal                                                                               | —                                                              |
+
+**Vérification finale (2026-12-03)** :
+
+- `make test` : 210 tests backend (Testcontainers) et tests JS verts (shared 3 fichiers, admin 2 fichiers / 10 tests) ;
+- `make lint` vert ; `make gen-api` sans écart ;
+- gitleaks sans fuite sur tout l'historique ; `pnpm audit --audit-level high` vert (2 modérées connues, `minimatch`) ;
+- **Trivy non lancé localement** : le téléchargement de sa base a échoué deux fois (réseau). La CI le lancera sur la PR.
+- **Parcours de bout en bout au niveau HTTP**, sur le vrai backend `dev` et le build de production du back-office : connexion réelle (mot de passe + enrôlement TOTP, puis vérification), rendu de chaque page avec les cookies de session, 21/21 scripts portant le nonce CSP, redirection vers `/login` sans session, rafraîchissement par le proxy (nouveaux cookies httpOnly/SameSite=Strict), ancien refresh token rejoué après la fenêtre de déduplication → session révoquée (`REFRESH_TOKEN_REUSED`).
+- **Non testé dans un vrai navigateur** : les clics (formulaires et server actions, boîtes de dialogue, QR code scanné par une application). Playwright n'est pas installé ; à tester à la main (section ci-dessous).
+
+### Décisions du lot 3
+
+- **API publique d'`identity`** pour le back-office : package `identity.admin` (`@NamedInterface("admin")`) et énumérations de codes (`@NamedInterface("codes")`) ; le module `admin` ne porte que les controllers. Vérifié par `ModularityTest`.
+- **Permissions selon l'audience** : un jeton utilisateur portant un rôle interne n'ouvre rien ; corrigé dès l'étape 3 (sinon un jeton utilisateur `SUPPORT` aurait reçu `user:read`).
+- **Réactivation** : `POST …/reactivation` avec motif (au lieu d'un `DELETE` avec corps, mal géré par beaucoup de clients).
+- **`deviceId` non UUID** → `400 MALFORMED_REQUEST` (erreur de type JSON, comme pour un rôle inconnu), pas `VALIDATION_FAILED`.
+- **`cacheComponents` désactivé dans `apps/admin`** : incompatible avec une CSP à nonce d'après la documentation de Next.js 16 (amendement de l'ADR 0005). `style-src 'unsafe-inline'` (attributs `style` de Base UI et Recharts).
+- **Dépendances** (versions vérifiées le 2026-12-03) : backend `com.eatthepath:java-otp` 1.0.0 (MIT, sans dépendance) ; admin `@tanstack/react-table` 9.3.1, `recharts` 3.11.3, `zod` 4.6.7, `react-hook-form` 7.92.0, `@hookform/resolvers` 7.0.10, `qrcode` 1.5.4, `vitest` 5.1.2. TanStack Query **non ajouté** : lectures en server components, écritures en server actions.
+- **Historique des statuts** : `changedByName` renvoyé par le backend (un `SUPPORT` n'a pas accès au journal d'audit pour retrouver l'auteur).
+
+### Tester le lot 3
+
+```bash
+# .env : ajouter MFA_ENCRYPTION_KEY (voir .env.example) et, si besoin, JWT_SECRET, OTP_PEPPER,
+# BOOTSTRAP_ADMIN_PHONE / BOOTSTRAP_ADMIN_PASSWORD (premier super-admin)
+make up && make backend          # migrations V5 à V7
+make admin                       # http://localhost:3001 → /login
+# 1. Se connecter avec le super-admin, scanner le QR code (Aegis, FreeOTP…), saisir le code, noter les codes de secours.
+# 2. Administrateurs → Créer un compte (rôle SUPPORT) → noter le mot de passe temporaire.
+# 3. Dans une fenêtre privée : se connecter avec ce compte → nouveau mot de passe → enrôlement MFA ;
+#    vérifier que le menu n'affiche ni Administrateurs ni Journal d'audit.
+# 4. Utilisateurs : rechercher, ouvrir une fiche, suspendre (motif), réactiver, ajouter/retirer un rôle.
+# 5. Journal d'audit : retrouver ces actions ; tenter de se désactiver soi-même (refusé).
+# 6. DevTools → Application → Cookies : jetons __Host-… en HttpOnly (illisibles en JavaScript).
+make test && make lint && make gen-api && git status   # rien à committer après gen-api
+```
+
+Hors lot : e-mail et région des comptes (référentiels), vérification d'identité, modération, statistiques avancées, écrans mobiles (lot 4).
 
 ## Lot 2 — fait
 
@@ -107,6 +165,13 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **`.env` local à compléter (lot 3)** : `MFA_ENCRYPTION_KEY` est requise ; ton `.env` local ne contient pas non plus `JWT_SECRET`, `OTP_PEPPER` ni `BOOTSTRAP_ADMIN_*` (le test de bout en bout les a passés à part, sans modifier `.env`). Le backend ne démarre pas sans elles.
+- **Base locale** : le test du lot 3 a créé dans la base `dev` un super-admin de test (`+228 99 •• •• 01`, MFA enrôlée) ; sans conséquence pour le code.
+- **Déduplication du rafraîchissement admin** : elle vit dans le processus Node du back-office. Avec plusieurs instances, il faudra un verrou partagé (Redis) ou un `deviceId` de navigateur pour la période de grâce (ADR 0004).
+- **Fiche d'un compte inexistant** (UUID valide) : contenu « Page introuvable » mais statut HTTP `200` (rendu en streaming dans un `<Suspense>`). Identifiant invalide et route inconnue : `404`.
+- **Dernier super-admin sans MFA** (téléphone et codes de secours perdus) : réinitialisation en base uniquement (procédure dans `security.md`).
+- **Région et e-mail** : absents des comptes ; filtre et statistique « région » affichés désactivés jusqu'au référentiel des régions.
+
 - **Refresh sur réseau instable** : résolu par l'[ADR 0004](adr/0004-periode-de-grace-du-refresh-token.md) (période de grâce de 60 s, même appareil, successeur inutilisé).
 
 - **`.env` local à compléter** : le backend ne démarre plus en `dev` sans `JWT_SECRET` et `OTP_PEPPER`. Copier les nouvelles variables de `.env.example`.
@@ -125,4 +190,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 3 : back-office (connexion admin séparée + MFA TOTP, gestion des utilisateurs, rôles, suspensions) — plan à valider.
+1. Toi : relire le lot 3, compléter ton `.env`, tester (section « Tester le lot 3 »), puis me demander de pousser la branche et d'ouvrir la PR `phase2/lot3-backoffice` → `main` ; fusion quand la CI est verte (Trivy compris).
+2. Lot 4 : écrans mobiles et web de l'identité (`deviceId`, mutex de rafraîchissement, BFF de `apps/web` avec CSP à nonce) — `/clear` puis le prompt du lot 4.

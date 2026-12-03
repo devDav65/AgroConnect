@@ -6,21 +6,22 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 
 ## 1. Authentification
 
-| Exigence            | Détail                                                                                                                                                                                       | Lot | État |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
-| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                  | 2   | ✅   |
-| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant | 2   | ✅   |
-| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ✅   |
-| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ✅   |
-| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille, sauf rejeu par le même appareil pendant 60 s (ADR 0004)                         | 2   | ✅   |
-| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ✅   |
-| Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription                                                | 3   | ⏳   |
-| Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ✅   |
+| Exigence            | Détail                                                                                                                                                                                                  | Lot | État |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- |
+| Mots de passe       | Argon2id (ou bcrypt coût ≥ 12). Longueur minimale raisonnable, sans règles de composition absurdes. Vérification contre une liste de mots de passe courants                                             | 2   | ✅   |
+| OTP                 | 6 chiffres via `SecureRandom`, stocké **haché** dans Redis (TTL 5 min), 5 tentatives au maximum puis blocage, renvoi après 60 s, limites par numéro et par IP, comparaison en temps constant            | 2   | ✅   |
+| OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                                    | 2   | ✅   |
+| Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                           | 2   | ✅   |
+| Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille, sauf rejeu par le même appareil pendant 60 s (ADR 0004)                                    | 2   | ✅   |
+| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                                     | 2   | ✅   |
+| Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription ([ADR 0005](adr/0005-authentification-du-back-office.md)) | 3   | ✅   |
+| Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                            | 2   | ✅   |
 
 ## 2. Autorisation
 
-- RBAC : rôles → permissions `ressource:action`, vérifiées côté serveur sur chaque endpoint (`@PreAuthorize`). La matrice rôles × permissions arrive au lot 2. ⏳
-- **Contrôle de propriété** sur chaque ressource (anti-IDOR/BOLA, API1:2023). Testé pour chaque endpoint : accès refusé à un autre utilisateur et à un rôle non autorisé. ⏳
+- RBAC : rôles → permissions `ressource:action`, vérifiées côté serveur sur chaque endpoint (`@PreAuthorize`). Matrice ci-dessous. ✅
+- **Contrôle de propriété** sur chaque ressource (anti-IDOR/BOLA, API1:2023). Testé pour chaque endpoint : accès refusé à un autre utilisateur et à un rôle non autorisé. ✅ lots 2–3, à poursuivre à chaque lot.
+- **Séparation des audiences** (ADR 0005) : un jeton utilisateur (`agriconnect-api`) ne porte que les permissions des rôles utilisateurs ; un jeton admin (`agriconnect-admin`) ne porte que celles des rôles internes, plus l'autorité `ADMIN_API` exigée sur `/api/v1/admin/**`. ✅
 - Pas d'affectation en masse (API3:2023) : les DTO d'entrée ne contiennent que les champs modifiables par l'appelant.
 - Ne jamais faire confiance à un rôle, un identifiant d'utilisateur ou un prix envoyé par le client.
 - Refus par défaut : toute route non déclarée exige une authentification. ✅ (lot 1, `SecurityConfig`)
@@ -60,7 +61,7 @@ Limites par IP larges à cause du CGNAT des opérateurs mobiles. Contrepartie as
 - numéro mal formé, mot de passe absent ou refusé par la politique → le démarrage échoue ;
 - sinon création (rôle `SUPER_ADMIN`, Argon2id), consignée (`SUPER_ADMIN_BOOTSTRAPPED`). Le mot de passe n'est jamais journalisé.
 
-Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnement. Le compte ne peut pas utiliser la connexion utilisateur ; il se connectera par le back-office avec MFA TOTP (lot 3). Idempotence par numéro : changer `BOOTSTRAP_ADMIN_PHONE` crée un autre super-admin (action volontaire de l'exploitant).
+Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnement. Le compte ne peut pas utiliser la connexion utilisateur ; il se connecte par le back-office et enrôle sa MFA TOTP à la première connexion. Idempotence par numéro : changer `BOOTSTRAP_ADMIN_PHONE` crée un autre super-admin (action volontaire de l'exploitant).
 
 ### OTP : détails de mise en œuvre (lot 2)
 
@@ -71,18 +72,39 @@ Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnem
 
 ### Matrice rôles × permissions
 
-Source : migration V4 (table `role_permissions`), vérifiée par `RolePermissionRepositoryIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+Source : migrations V4 et V7 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
 
 | Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
 | ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
-| `profile:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
-| `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
-| `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
-| `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |   — (lot 3)    |
+| `profile:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
 
 Ces permissions portent uniquement sur **ses propres** profil et sessions (contrôle de propriété en plus).
 
-Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification (lot 3). Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office (lot 3, MFA).
+Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification. Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office, avec MFA.
+
+### Permissions du back-office (V7, jetons admin uniquement)
+
+| Permission          | SUPER_ADMIN | ADMIN | MODERATOR | SUPPORT |
+| ------------------- | :---------: | :---: | :-------: | :-----: |
+| `dashboard:read`    |     ✅      |  ✅   |    ✅     |   ✅    |
+| `user:read`         |     ✅      |  ✅   |    ✅     |   ✅    |
+| `user:suspend`      |     ✅      |  ✅   |    ✅     |         |
+| `user:manage-roles` |     ✅      |  ✅   |           |         |
+| `audit:read`        |     ✅      |  ✅   |           |         |
+| `admin-user:manage` |     ✅      |       |           |         |
+
+Règles : la gestion des utilisateurs exclut les comptes internes (`404`) ; un admin n'agit jamais sur son propre compte (`CANNOT_TARGET_SELF`) ; le back-office garde toujours un `SUPER_ADMIN` actif (`LAST_SUPER_ADMIN`, lignes verrouillées par `FOR UPDATE`) ; numéros masqués dans les listes, complets sur la fiche. Chaque endpoint est testé pour les 4 rôles internes, un jeton utilisateur et l'absence de jeton.
+
+### Connexion au back-office (ADR 0005)
+
+- Mot de passe, puis défi Redis (empreinte SHA-256, 5 min, usage unique, 5 codes faux) ; remplacement du mot de passe temporaire ; MFA TOTP (RFC 6238, `java-otp`, ±1 pas, anti-rejeu par `last_used_step`).
+- Secret TOTP chiffré AES-256-GCM (`MFA_ENCRYPTION_KEY`, identifiant du compte en données associées) ; 10 codes de secours Argon2id à usage unique.
+- Jeton admin : audience `agriconnect-admin`, 10 min ; session admin : 8 h au plus, 30 min d'inactivité au plus ; refresh avec rotation, règle stricte (pas de `deviceId`).
+- BFF `apps/admin` : cookies `__Host-` httpOnly/Secure/SameSite=Strict, aucun jeton lisible en JavaScript ; rafraîchissement par `src/proxy.ts`, dédupliqué par refresh token (un seul processus Node : voir Problèmes connus de `progress.md`).
+- **Dernier super-admin sans MFA** (téléphone et codes de secours perdus) : aucun autre compte ne peut réinitialiser sa MFA. Procédure d'exploitation, en base, tracée à la main : `DELETE FROM admin_backup_codes WHERE user_id = '<id>'; DELETE FROM admin_mfa WHERE user_id = '<id>';` puis nouvel enrôlement à la connexion suivante.
 
 ## 3. Entrées et données
 
@@ -102,19 +124,19 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                  | État                           |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                | ✅ auth (lot 2) · ⏳ lots 6, 9 |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                               | ✅ lot 1                       |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | ✅ lot 1                       |
-| En-têtes web          | Next.js : nosniff, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. Une CSP complète avec nonce viendra au lot 4                                                                          | ✅ partiel                     |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                               | ✅ lot 1                       |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                 | ✅ lot 1                       |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict`                                                         | ✅ / ⏳ lot 4                  |
+| Mesure                | Détail                                                                                                                                                                                                                                                                                       | État                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu et messagerie : lots 6 et 9                                                                                                     | ✅ auth (lot 2) · ⏳ lots 6, 9 |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                    | ✅ lot 1                       |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                      | ✅ lot 1                       |
+| En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : CSP avec nonce au lot 4 | ✅ admin · ⏳ web lot 4        |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                                                                                                                    | ✅ lot 1                       |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                                                                                                      | ✅ lot 1                       |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict` et des server actions (contrôle d'origine de Next.js)                                                                                        | ✅ admin · ⏳ web lot 4        |
 
 ## 6. Audit et journalisation
 
-- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions journalisées au fil des lots 2 et 3. ⏳
+- `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions du back-office journalisées et consultables (`AuditLogReader`, `GET /api/v1/admin/audit-logs`) ✅ (lot 3).
 - Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
 - En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
 
