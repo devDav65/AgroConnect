@@ -14,6 +14,7 @@ class IdentityPublicEndpoints {
                 AuthController.BASE_PATH + "/otp",
                 AuthController.BASE_PATH + "/register",
                 AuthController.BASE_PATH + "/login",
-                AuthController.BASE_PATH + "/refresh");
+                AuthController.BASE_PATH + "/refresh",
+                AuthController.BASE_PATH + "/password-reset");
     }
 }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -18,7 +19,10 @@ import tools.jackson.databind.json.JsonMapper;
 /** Appels de l'API d'authentification pour les tests (comme le ferait un client). */
 final class AuthApiTestSupport {
 
-    static final String STRONG_PASSWORD = "igname-de-kara-2026";
+    // Mots de passe fictifs des tests (pas des secrets) : exemptés ligne par ligne de gitleaks.
+    static final String STRONG_PASSWORD = "igname-de-kara-2026"; // gitleaks:allow
+    static final String CHANGED_PASSWORD = "manioc-de-tsevie-2027"; // gitleaks:allow
+    static final String RESET_PASSWORD = "sorgho-de-dapaong-2027"; // gitleaks:allow
 
     private final MockMvcTester mvc;
     private final JsonMapper json;
@@ -62,6 +66,24 @@ final class AuthApiTestSupport {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body))
                 .exchange();
+    }
+
+    /** Requête authentifiée quelconque ({@code body} {@code null} = sans corps). */
+    MvcTestResult call(HttpMethod method, String path, Map<String, ?> body, String accessToken) {
+        var request = mvc.method(method).uri(path).with(fromClient());
+        if (accessToken != null) {
+            request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        }
+        if (body != null) {
+            request = request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+        }
+        return request.exchange();
+    }
+
+    String requestOtp(String phone, String purpose) {
+        assertThat(post("/api/v1/auth/otp", Map.of("phone", phone, "purpose", purpose)))
+                .hasStatus(202);
+        return sms.lastOtpFor(phone).orElseThrow();
     }
 
     String requestSignupOtp(String phone) {

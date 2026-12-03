@@ -13,7 +13,7 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 | OTP en dev          | Fournisseur `console` : l'OTP est écrit dans les logs. **Interdit en `prod`** (vérifié au démarrage)                                                                                         | 2   | ✅   |
 | Access token        | JWT court (15 min), signé, avec émetteur et audience vérifiés                                                                                                                                | 2   | ✅   |
 | Refresh token       | Opaque et haché en base. Rotation à chaque usage ; la **réutilisation** d'un jeton révoque toute la famille                                                                                  | 2   | ✅   |
-| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ⏳   |
+| Sessions            | Une par appareil, listables et révocables. Déconnexion = révocation                                                                                                                          | 2   | ✅   |
 | Back-office         | Authentification séparée, **MFA TOTP obligatoire** (enrôlement au premier login, codes de secours), sessions courtes, aucune auto-inscription                                                | 3   | ⏳   |
 | Premier super-admin | Créé au démarrage depuis des variables d'environnement, de façon idempotente                                                                                                                 | 2   | ⏳   |
 
@@ -31,6 +31,8 @@ Légende : ✅ en place · ⏳ prévu (lot indiqué)
 - Refresh token opaque (256 bits, Base64 URL), stocké en SHA-256, valable 30 jours, renouvelé à chaque usage. Un jeton déjà échangé qui revient révoque toute la session (`TOKEN_REUSE`) et est consigné (`REFRESH_TOKEN_REUSED`).
 - Argon2id (`Argon2PasswordEncoder`, m = 16 Mio, t = 2, p = 1) ; ré-hachage transparent à la connexion si les paramètres changent. Politique : 8 à 128 caractères, refus des 2 087 mots de passe courants de SecLists (MIT) et des mots de passe contenant le numéro.
 - Connexion : numéro inconnu et mot de passe faux → même erreur `INVALID_CREDENTIALS`, au même coût (empreinte factice). Compte interne ou supprimé → `INVALID_CREDENTIALS` ; compte suspendu → `ACCOUNT_SUSPENDED` (seulement si le mot de passe est correct). Tout est consigné (`LOGIN_SUCCEEDED`, `LOGIN_FAILED`, `LOGIN_REFUSED`).
+- Sessions : `GET /api/v1/me/sessions` (appareils actifs, session courante signalée), `DELETE /api/v1/me/sessions/{id}` (session d'un autre utilisateur → `404 SESSION_NOT_FOUND`). Changement de mot de passe → autres sessions révoquées ; mot de passe oublié (OTP) → toutes les sessions révoquées. Actions consignées (`PASSWORD_CHANGED`, `PASSWORD_RESET`, `SESSION_REVOKED`).
+- `/api/v1/me/**` : l'utilisateur vient toujours du jeton, jamais de l'URL ni du corps (pas d'IDOR possible). Testé : sans jeton → 401, rôle sans la permission → 403.
 - Endpoints publics déclarés par leur module (`PublicEndpoint`) ; un jeton invalide est refusé même sur un endpoint public. 401 avec `WWW-Authenticate: Bearer`.
 
 ### OTP : détails de mise en œuvre (lot 2)

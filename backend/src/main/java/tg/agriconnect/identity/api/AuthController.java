@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.InetAddress;
 import java.net.URI;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tg.agriconnect.common.infrastructure.OpenApiConfig;
 import tg.agriconnect.identity.api.AuthDtos.LoginRequest;
 import tg.agriconnect.identity.api.AuthDtos.OtpRequest;
+import tg.agriconnect.identity.api.AuthDtos.PasswordResetRequest;
 import tg.agriconnect.identity.api.AuthDtos.RefreshRequest;
 import tg.agriconnect.identity.api.AuthDtos.RegisterRequest;
 import tg.agriconnect.identity.api.AuthDtos.TokenResponse;
@@ -28,7 +28,6 @@ import tg.agriconnect.identity.application.AuthService;
 import tg.agriconnect.identity.application.ClientInfo;
 import tg.agriconnect.identity.application.OtpService;
 import tg.agriconnect.identity.application.RegisterCommand;
-import tg.agriconnect.identity.application.TokenService;
 
 @RestController
 @RequestMapping(AuthController.BASE_PATH)
@@ -84,6 +83,15 @@ class AuthController {
         return TokenResponse.from(authService.refresh(request.refreshToken(), clientInfo(http)));
     }
 
+    @PostMapping("/password-reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            summary = "Réinitialiser le mot de passe avec un code OTP",
+            description = "Demander d'abord un code (purpose PASSWORD_RESET). Toutes les sessions sont révoquées.")
+    void resetPassword(@Valid @RequestBody PasswordResetRequest request) {
+        authService.resetPassword(request.phone(), request.otp(), request.newPassword());
+    }
+
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("isAuthenticated()")
@@ -92,8 +100,8 @@ class AuthController {
             summary = "Se déconnecter",
             description = "Révoque la session courante. L'access token reste valable 15 min au plus.")
     void logout(@AuthenticationPrincipal Jwt jwt) {
-        authService.logout(
-                UUID.fromString(jwt.getSubject()), UUID.fromString(jwt.getClaimAsString(TokenService.SESSION_CLAIM)));
+        CurrentSession current = CurrentSession.of(jwt);
+        authService.logout(current.userId(), current.sessionId());
     }
 
     private static ClientInfo clientInfo(HttpServletRequest http) {

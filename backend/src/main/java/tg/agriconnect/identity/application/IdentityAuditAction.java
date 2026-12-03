@@ -12,7 +12,13 @@ enum IdentityAuditAction implements AuditAction {
     LOGIN_REFUSED,
     /** Refresh token déjà échangé présenté de nouveau : session révoquée. */
     REFRESH_TOKEN_REUSED,
-    LOGOUT;
+    LOGOUT,
+    /** Mot de passe réinitialisé par OTP : toutes les sessions sont révoquées. */
+    PASSWORD_RESET,
+    /** Mot de passe changé par l'utilisateur connecté : ses autres sessions sont révoquées. */
+    PASSWORD_CHANGED,
+    /** Session révoquée par l'utilisateur depuis la liste de ses appareils. */
+    SESSION_REVOKED;
 
     @Override
     public String code() {

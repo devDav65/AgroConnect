@@ -28,7 +28,13 @@ public enum IdentityErrorCode implements ErrorCode {
     /** Refresh token inconnu, expiré ou de session révoquée : se reconnecter. */
     INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED),
     /** Refresh token déjà utilisé : la session est révoquée par sécurité, se reconnecter. */
-    REFRESH_TOKEN_REUSED(HttpStatus.UNAUTHORIZED);
+    REFRESH_TOKEN_REUSED(HttpStatus.UNAUTHORIZED),
+    /** Mot de passe actuel incorrect lors d'un changement de mot de passe. */
+    CURRENT_PASSWORD_INVALID(HttpStatus.BAD_REQUEST),
+    /** Session inconnue ou appartenant à un autre utilisateur. */
+    SESSION_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Compte introuvable (ex. supprimé alors que son access token est encore valable). */
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 

@@ -12,6 +12,9 @@
   "tags" : [ {
     "description" : "Inscription, OTP, connexion, jetons et déconnexion",
     "name" : "Authentification"
+  }, {
+    "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
+    "name" : "Mon compte"
   } ],
   "paths" : {
     "/api/v1/auth/login" : {
@@ -82,6 +85,29 @@
         "tags" : [ "Authentification" ]
       }
     },
+    "/api/v1/auth/password-reset" : {
+      "post" : {
+        "description" : "Demander d'abord un code (purpose PASSWORD_RESET). Toutes les sessions sont révoquées.",
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Réinitialiser le mot de passe avec un code OTP",
+        "tags" : [ "Authentification" ]
+      }
+    },
     "/api/v1/auth/refresh" : {
       "post" : {
         "description" : "Le refresh token présenté est consommé. Le réutiliser révoque toute la session.",
@@ -141,10 +167,156 @@
         "summary" : "S'inscrire avec le code OTP reçu",
         "tags" : [ "Authentification" ]
       }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lire mon profil",
+        "tags" : [ "Mon compte" ]
+      },
+      "patch" : {
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier mon profil",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/password" : {
+      "put" : {
+        "description" : "Mes autres sessions sont révoquées.",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Changer mon mot de passe",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/sessions" : {
+      "get" : {
+        "operationId" : "sessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Lister mes sessions actives (appareils)",
+        "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/sessions/{sessionId}" : {
+      "delete" : {
+        "description" : "Ex. téléphone perdu. L'access token de cette session reste valable 15 min au plus.",
+        "operationId" : "revokeSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Révoquer une de mes sessions",
+        "tags" : [ "Mon compte" ]
+      }
     }
   },
   "components" : {
     "schemas" : {
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
       "LoginRequest" : {
         "type" : "object",
         "description" : "Connexion par numéro et mot de passe",
@@ -169,6 +341,48 @@
         },
         "required" : [ "password", "phone" ]
       },
+      "MeResponse" : {
+        "type" : "object",
+        "description" : "Profil de l'utilisateur connecté",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456"
+          },
+          "phoneVerifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRODUCER", "BUYER", "SUPPLIER", "TRANSPORTER", "COOPERATIVE_MANAGER", "EXPERT", "FINANCIAL_PARTNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "SUPPORT" ]
+            },
+            "uniqueItems" : true
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
       "OtpRequest" : {
         "type" : "object",
         "description" : "Demande d'un code OTP par SMS",
@@ -185,6 +399,31 @@
           }
         },
         "required" : [ "phone", "purpose" ]
+      },
+      "PasswordResetRequest" : {
+        "type" : "object",
+        "description" : "Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET",
+        "properties" : {
+          "newPassword" : {
+            "type" : "string",
+            "description" : "8 à 128 caractères, pas un mot de passe courant",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "otp" : {
+            "type" : "string",
+            "example" : "123456",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+22890123456",
+            "minLength" : 1,
+            "pattern" : "^\\+228\\d{8}$"
+          }
+        },
+        "required" : [ "newPassword", "otp", "phone" ]
       },
       "RefreshRequest" : {
         "type" : "object",
@@ -249,6 +488,35 @@
         },
         "required" : [ "displayName", "otp", "password", "phone", "roles" ]
       },
+      "SessionResponse" : {
+        "type" : "object",
+        "description" : "Session active sur un appareil",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "current" : {
+            "type" : "boolean",
+            "description" : "Session de la requête en cours"
+          },
+          "deviceName" : {
+            "type" : "string",
+            "example" : "Tecno Spark 10"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userAgent" : {
+            "type" : "string"
+          }
+        }
+      },
       "TokenResponse" : {
         "type" : "object",
         "description" : "Jetons de session. Le refresh token n'est utilisable qu'une fois.",
@@ -278,6 +546,19 @@
           "userId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "description" : "Modification du profil ; un champ absent reste inchangé",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "example" : "Kossi Mensah",
+            "maxLength" : 100,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
           }
         }
       }

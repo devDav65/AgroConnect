@@ -76,6 +76,25 @@ final class AuthDtos {
         }
     }
 
+    @Schema(description = "Mot de passe oublié : nouveau mot de passe avec un code OTP PASSWORD_RESET")
+    record PasswordResetRequest(
+            @Schema(example = "+22890123456") @NotBlank @Pattern(regexp = User.TOGO_PHONE_E164_REGEX)
+            String phone,
+
+            @Schema(example = "123456") @NotBlank @Pattern(regexp = "^\\d{6}$")
+            String otp,
+
+            @Schema(description = "8 à 128 caractères, pas un mot de passe courant", minLength = 8, maxLength = 128)
+            @NotNull
+            @Size(max = PasswordPolicy.MAX_LENGTH)
+            String newPassword) {
+
+        @Override
+        public String toString() {
+            return "PasswordResetRequest[]";
+        }
+    }
+
     @Schema(description = "Échange d'un refresh token contre de nouveaux jetons (rotation)")
     record RefreshRequest(@NotBlank @Size(max = 128) String refreshToken) {
 

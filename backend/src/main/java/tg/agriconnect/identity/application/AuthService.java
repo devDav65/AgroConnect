@@ -52,6 +52,7 @@ public class AuthService {
     private final TokenService tokenService;
     private final AuditLogger auditLogger;
     private final AuthProperties properties;
+    private final AccountService accountService;
 
     /** Empreinte factice : la vérification d'un numéro inconnu coûte autant qu'un vrai mot de passe. */
     private final String dummyPasswordHash;
@@ -67,7 +68,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             TokenService tokenService,
             AuditLogger auditLogger,
-            AuthProperties properties) {
+            AuthProperties properties,
+            AccountService accountService) {
         this.users = users;
         this.credentials = credentials;
         this.sessions = sessions;
@@ -79,6 +81,7 @@ public class AuthService {
         this.tokenService = tokenService;
         this.auditLogger = auditLogger;
         this.properties = properties;
+        this.accountService = accountService;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -204,6 +207,33 @@ public class AuthService {
         token.markUsed(now);
         session.touch(client.ipAddress(), now);
         return issueTokens(user, session, now);
+    }
+
+    /**
+     * Mot de passe oublié : nouveau mot de passe après vérification d'un OTP {@code
+     * PASSWORD_RESET}. Toutes les sessions sont révoquées ; l'utilisateur se reconnecte ensuite.
+     *
+     * <p>Aucun code n'est envoyé pour un numéro inconnu, suspendu ou interne : la vérification de
+     * l'OTP échoue alors avec {@code OTP_EXPIRED}, comme pour un code expiré (anti-énumération).
+     */
+    @Transactional
+    public void resetPassword(String phoneE164, String otp, String newPassword) {
+        passwordPolicy.check(newPassword, phoneE164);
+        otpService.verify(phoneE164, OtpPurpose.PASSWORD_RESET, otp);
+        User user = users.findByPhoneE164(phoneE164)
+                .filter(u -> u.isActive() && !u.isInternal())
+                .orElseThrow(() -> new BusinessException(IdentityErrorCode.OTP_EXPIRED, "Aucun code en cours"));
+        UserCredential credential = credentials
+                .findByUserId(user.getId())
+                .orElseThrow(() -> new BusinessException(IdentityErrorCode.OTP_EXPIRED, "Aucun code en cours"));
+
+        Instant now = now();
+        credential.changePassword(passwordEncoder.encode(newPassword), now);
+        int revoked = accountService.revokeSessions(user.getId(), null, SessionRevocationReason.PASSWORD_RESET, now);
+        auditLogger.record(AuditEntry.of(IdentityAuditAction.PASSWORD_RESET)
+                .actor(user.getId())
+                .target(TARGET_USER, user.getId())
+                .after(Map.of("revokedSessions", revoked)));
     }
 
     /** Déconnexion de la session courante (sans effet si elle est déjà révoquée). */
