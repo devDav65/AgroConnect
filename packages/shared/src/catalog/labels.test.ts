@@ -1,4 +1,5 @@
-import { catalogLabels, localized } from './catalog-labels';
+import { describe, expect, it } from 'vitest';
+import { catalogLabels, localized } from './labels';
 
 const catalog = {
   categories: [

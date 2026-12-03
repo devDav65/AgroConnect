@@ -19,6 +19,9 @@ export async function SiteHeader() {
           <span>AgriConnect</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-1">
+          <Link href="/annonces" className={linkClass}>
+            {t('listings')}
+          </Link>
           <LanguageSelect />
           {hasSession ? (
             <Link href="/account" className={linkClass}>

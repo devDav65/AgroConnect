@@ -19,4 +19,4 @@ export function useCatalog() {
   });
 }
 
-export { catalogLabels, localized, type CatalogLabels } from '@/lib/catalog-labels';
+export { catalogLabels, localized, type CatalogLabels } from '@agriconnect/shared';

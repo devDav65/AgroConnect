@@ -33,7 +33,8 @@
     "language": "Langue",
     "fr": "Français",
     "ee": "Éwé (bientôt disponible)",
-    "kbp": "Kabiyè (bientôt disponible)"
+    "kbp": "Kabiyè (bientôt disponible)",
+    "listings": "Annonces"
   },
   "Common": {
     "continue": "Continuer",
@@ -207,5 +208,52 @@
     "IDEMPOTENCY_KEY_REUSED": "Cet envoi entre en conflit avec un envoi précédent. Recommencez l'annonce.",
     "IDEMPOTENCY_REQUEST_IN_PROGRESS": "L'envoi est déjà en cours. Patientez un instant.",
     "CONFLICT": "Les informations ont changé entre-temps. Rechargez puis recommencez."
+  },
+  "Listings": {
+    "title": "Annonces",
+    "intro": "Produits agricoles proposés par les producteurs du Togo. Prix demandés par les vendeurs.",
+    "resultsTitle": "Résultats",
+    "search": "Que cherchez-vous ?",
+    "searchPlaceholder": "Maïs, igname, tomate…",
+    "category": "Catégorie",
+    "product": "Produit",
+    "region": "Région",
+    "all": "Toutes",
+    "price": "Prix demandé par unité (FCFA)",
+    "minPrice": "Minimum",
+    "maxPrice": "Maximum",
+    "sort": "Trier par",
+    "sorts": {
+      "recent": "Plus récentes",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant"
+    },
+    "apply": "Rechercher",
+    "clear": "Effacer les filtres",
+    "results": "{count, plural, =0 {Aucune annonce} one {# annonce} other {# annonces}}",
+    "empty": "Aucune annonce ne correspond à votre recherche.",
+    "loadError": "Impossible de charger les annonces.",
+    "detailError": "Impossible d'afficher cette annonce.",
+    "pagination": "Pages de résultats",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {page} sur {total}",
+    "back": "← Retour aux annonces",
+    "pricePerUnit": "{price} / {unit}",
+    "askedPrice": "Prix demandé par le vendeur.",
+    "negotiable": "Négociable.",
+    "fixedPrice": "Non négociable.",
+    "quantity": "Quantité",
+    "quantityKg": "Soit environ",
+    "available": "Disponibilité",
+    "availableFrom": "À partir du {from}",
+    "availableBetween": "Du {from} au {until}",
+    "place": "Lieu",
+    "description": "Description",
+    "seller": "Vendeur",
+    "verified": "Compte vérifié",
+    "contactSoon": "Le contact avec le vendeur arrive bientôt sur AgriConnect.",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "photoN": "Photo {n} sur {total}"
   }
 }

@@ -1,10 +1,22 @@
-import type { components } from '@agriconnect/api-client';
+/**
+ * Libellés du catalogue (catégories, produits, unités, régions) pour le mobile et le web. Types
+ * structurels compatibles avec `PublicCatalog` du client généré, sans en dépendre.
+ */
+export type LocalizedNames = { fr: string; ee?: string; kbp?: string };
 
-type Catalog = components['schemas']['PublicCatalog'];
-type Names = components['schemas']['LocalizedText'];
+type Coded = { code?: string; names?: LocalizedNames };
+
+export type CatalogLike = {
+  categories?: (Coded & { products?: Coded[] })[];
+  units?: Coded[];
+  regions?: Coded[];
+};
 
 /** Libellé dans la langue choisie, ou en français (jamais de traduction inventée). */
-export function localized(names: Names | undefined, language: string | null | undefined): string {
+export function localized(
+  names: LocalizedNames | undefined,
+  language: string | null | undefined,
+): string {
   if (!names) return '';
   const value = language === 'ee' ? names.ee : language === 'kbp' ? names.kbp : undefined;
   return value?.trim() ? value : names.fr;
@@ -19,7 +31,7 @@ export type CatalogLabels = {
 
 /** Code → libellé ; un code inconnu (référentiel pas encore chargé) s'affiche tel quel. */
 export function catalogLabels(
-  catalog: Catalog | undefined,
+  catalog: CatalogLike | undefined,
   language?: string | null,
 ): CatalogLabels {
   const categories = new Map<string, string>();
