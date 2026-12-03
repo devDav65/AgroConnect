@@ -49,8 +49,10 @@ const API_QUANTITY = /^(\d{1,11})(?:\.(\d{1,3}))?$/;
 export function offerTotalXof(quantity: string, unitPriceXof: number): number | null {
   const match = API_QUANTITY.exec(quantity);
   if (!match || !Number.isSafeInteger(unitPriceXof)) return null;
-  const milli = BigInt(match[1] ?? '0') * 1000n + BigInt((match[2] ?? '').padEnd(3, '0'));
-  const total = (milli * BigInt(unitPriceXof) + 500n) / 1000n;
+  // BigInt() plutôt que des littéraux `1000n` : certaines applications ciblent < ES2020.
+  const thousand = BigInt(1000);
+  const milli = BigInt(match[1] ?? '0') * thousand + BigInt((match[2] ?? '').padEnd(3, '0'));
+  const total = (milli * BigInt(unitPriceXof) + BigInt(500)) / thousand;
   return total <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(total) : null;
 }
 
