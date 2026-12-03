@@ -80,6 +80,15 @@ app:
   mfa:
     # Clé AES-256-GCM des secrets TOTP du back-office (Base64, 32 octets) : ADR 0005. Aucune valeur par défaut.
     encryption-key: ${MFA_ENCRYPTION_KEY}
+  storage:
+    # Stockage S3 (SeaweedFS en dev). Bucket privé ; lecture par URL signée (ADR 0007).
+    endpoint: ${S3_ENDPOINT}
+    # URL vue par les clients dans les URL pré-signées (téléphone sur le Wi-Fi en dev). Défaut : endpoint.
+    public-endpoint: ${S3_PUBLIC_ENDPOINT:}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY}
+    secret-key: ${S3_SECRET_KEY}
+    bucket: ${S3_BUCKET}
   security:
     # Rend /v3/api-docs et Swagger UI accessibles sans authentification (dev uniquement).
     expose-api-docs: false

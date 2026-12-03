@@ -67,7 +67,8 @@ services:
           "$${S3_ACCESS_KEY}" "$${S3_SECRET_KEY}" > /tmp/s3.json
         exec weed mini -dir=/data -s3.config=/tmp/s3.json -bucket="$${S3_BUCKET}" -webdav=false -admin.ui=false
     ports:
-      - '127.0.0.1:${S3_PORT:-8333}:8333'
+      # S3_BIND=0.0.0.0 pour un téléphone sur le Wi-Fi (dev uniquement, voir .env.example).
+      - '${S3_BIND:-127.0.0.1}:${S3_PORT:-8333}:8333'
     volumes:
       - storage-data:/data
     healthcheck:

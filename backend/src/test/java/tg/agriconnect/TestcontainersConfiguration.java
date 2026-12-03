@@ -1,10 +1,13 @@
 package tg.agriconnect;
 
+import java.time.Duration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -19,6 +22,11 @@ public class TestcontainersConfiguration {
     static final String REDIS_IMAGE = "redis:8.8.4-alpine";
     static final String REDIS_PASSWORD = "test-only-redis-password";
     static final int REDIS_PORT = 6379;
+    static final String SEAWEEDFS_IMAGE = "chrislusf/seaweedfs:4.55";
+    static final int S3_PORT = 8333;
+    static final String S3_ACCESS_KEY = "test-only-access";
+    static final String S3_SECRET_KEY = "test-only-secret";
+    static final String S3_BUCKET = "agriconnect-test";
 
     @Bean
     @ServiceConnection
@@ -31,6 +39,38 @@ public class TestcontainersConfiguration {
         return new GenericContainer<>(DockerImageName.parse(REDIS_IMAGE))
                 .withExposedPorts(REDIS_PORT)
                 .withCommand("redis-server", "--requirepass", REDIS_PASSWORD);
+    }
+
+    /** Stockage S3 : même lancement que infra/docker-compose.yml (bucket privé créé au démarrage). */
+    @Bean
+    GenericContainer<?> storageContainer() {
+        String config = "{\"identities\":[{\"name\":\"test\",\"credentials\":[{\"accessKey\":\""
+                + S3_ACCESS_KEY + "\",\"secretKey\":\"" + S3_SECRET_KEY
+                + "\"}],\"actions\":[\"Admin\",\"Read\",\"Write\",\"List\",\"Tagging\"]}]}";
+        return new GenericContainer<>(DockerImageName.parse(SEAWEEDFS_IMAGE))
+                .withExposedPorts(S3_PORT)
+                .withCopyToContainer(Transferable.of(config), "/etc/seaweedfs/s3.json")
+                .withCommand(
+                        "mini",
+                        "-dir=/data",
+                        "-s3.config=/etc/seaweedfs/s3.json",
+                        "-bucket=" + S3_BUCKET,
+                        "-webdav=false",
+                        "-admin.ui=false")
+                .waitingFor(Wait.forHttp("/healthz").forPort(S3_PORT).forStatusCode(200))
+                .withStartupTimeout(Duration.ofMinutes(2));
+    }
+
+    @Bean
+    DynamicPropertyRegistrar storageProperties(GenericContainer<?> storageContainer) {
+        return registry -> {
+            registry.add(
+                    "app.storage.endpoint",
+                    () -> "http://" + storageContainer.getHost() + ":" + storageContainer.getMappedPort(S3_PORT));
+            registry.add("app.storage.access-key", () -> S3_ACCESS_KEY);
+            registry.add("app.storage.secret-key", () -> S3_SECRET_KEY);
+            registry.add("app.storage.bucket", () -> S3_BUCKET);
+        };
     }
 
     /** {@code @ServiceConnection} ne transmet pas de mot de passe pour un conteneur Redis générique. */
