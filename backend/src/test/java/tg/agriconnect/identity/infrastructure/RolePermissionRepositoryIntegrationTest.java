@@ -19,7 +19,8 @@ class RolePermissionRepositoryIntegrationTest {
             Set.of("profile:read", "profile:update", "session:read", "session:revoke");
 
     /** Permissions métier propres à certains rôles utilisateurs (lot 6 : publication par les producteurs). */
-    private static final Map<RoleCode, Set<String>> ROLE_SPECIFIC = Map.of(RoleCode.PRODUCER, Set.of("media:upload"));
+    private static final Map<RoleCode, Set<String>> ROLE_SPECIFIC =
+            Map.of(RoleCode.PRODUCER, Set.of("media:upload", "listing:create", "listing:update"));
 
     @Autowired
     RolePermissionRepository rolePermissions;
