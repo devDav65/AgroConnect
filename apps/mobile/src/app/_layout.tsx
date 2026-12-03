@@ -100,6 +100,26 @@ export default function RootLayout() {
               />
               <Stack.Screen name="(app)/listings/[id]" options={{ title: t('listing.title') }} />
               <Stack.Screen
+                name="(app)/purchase-requests/index"
+                options={{ title: t('purchaseRequest.mine') }}
+              />
+              <Stack.Screen
+                name="(app)/purchase-requests/new"
+                options={{ title: t('purchaseRequest.newTitle') }}
+              />
+              <Stack.Screen
+                name="(app)/purchase-requests/received"
+                options={{ title: t('purchaseRequest.received') }}
+              />
+              <Stack.Screen
+                name="(app)/purchase-requests/needs"
+                options={{ title: t('purchaseRequest.needs') }}
+              />
+              <Stack.Screen
+                name="(app)/purchase-requests/[id]"
+                options={{ title: t('purchaseRequest.title') }}
+              />
+              <Stack.Screen
                 name="(app)/listing-draft/[id]"
                 options={{ title: t('wizard.title') }}
               />

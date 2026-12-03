@@ -77,6 +77,18 @@ export default function SellScreen() {
         onPress={() => void create()}
       />
       {createError ? <Banner tone="danger" message={t('wizard.saveError')} /> : null}
+      <View style={styles.actions}>
+        <Button
+          variant="secondary"
+          label={t('purchaseRequest.received')}
+          onPress={() => router.push('/purchase-requests/received')}
+        />
+        <Button
+          variant="secondary"
+          label={t('purchaseRequest.needs')}
+          onPress={() => router.push('/purchase-requests/needs')}
+        />
+      </View>
       {drafts.isPending ? <LoadingState label={t('common.loading')} /> : null}
       {drafts.isError ? (
         <ErrorState

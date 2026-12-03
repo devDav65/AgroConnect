@@ -1,11 +1,11 @@
 import { formatDateLome, formatQuantity, formatXof } from '@agriconnect/shared';
 import { Image } from 'expo-image';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useIsOffline } from '@/components/network-banner';
-import { Banner, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
-import { problemOf } from '@/lib/account';
+import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
+import { problemOf, useMe } from '@/lib/account';
 import { catalogLabels, useCatalog } from '@/lib/catalog';
 import { useListing, type Listing } from '@/lib/listings';
 import { usePrefsStore } from '@/lib/prefs-store';
@@ -111,11 +111,38 @@ export default function ListingScreen() {
           {data.seller?.displayName}
           {data.seller?.verified ? ` · ${t('listing.verified')}` : ''}
         </Text>
-        <Text variant="small" color={colors.textMuted}>
-          {t('listing.contactSoon')}
-        </Text>
       </Card>
+      <RequestAction listing={data} />
     </Screen>
+  );
+}
+
+/** « Demander ce produit » : acheteurs, sur l'annonce publiée d'un autre. En ligne seulement. */
+function RequestAction({ listing }: { listing: Listing }) {
+  const { t } = useTranslation();
+  const offline = useIsOffline();
+  const me = useMe();
+  if (listing.mine || listing.status !== 'PUBLISHED') return null;
+  if (!me.data?.roles?.includes('BUYER')) {
+    return <Text color={colors.textMuted}>{t('purchaseRequest.buyersOnly')}</Text>;
+  }
+  return (
+    <View style={styles.fact}>
+      <Button
+        label={t('purchaseRequest.requestThis')}
+        disabled={offline}
+        accessibilityHint={offline ? t('common.offlineDisabled') : undefined}
+        onPress={() =>
+          router.push({
+            pathname: '/purchase-requests/new',
+            params: { listingId: listing.id ?? '' },
+          })
+        }
+      />
+      <Text variant="small" color={colors.textMuted}>
+        {t('purchaseRequest.requestThisHint')}
+      </Text>
+    </View>
   );
 }
 

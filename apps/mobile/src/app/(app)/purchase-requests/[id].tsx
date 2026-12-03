@@ -1,0 +1,182 @@
+import { formatDateLome, formatDateTimeLome, type Problem } from '@agriconnect/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, StyleSheet, View } from 'react-native';
+import { call } from '@/api/client';
+import { useIsOffline } from '@/components/network-banner';
+import { ProblemBanner } from '@/components/problem-banner';
+import { requestLines } from '@/components/purchase-request-card';
+import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
+import { problemOf } from '@/lib/account';
+import { catalogLabels, useCatalog } from '@/lib/catalog';
+import { usePrefsStore } from '@/lib/prefs-store';
+import { useProblemMessage } from '@/lib/problem-message';
+import {
+  availableActions,
+  purchaseRequestQueryKey,
+  purchaseRequestsKey,
+  respond,
+  usePurchaseRequest,
+  type PurchaseRequest,
+  type PurchaseRequestAction,
+} from '@/lib/purchase-requests';
+import { colors, spacing } from '@/theme/tokens';
+
+/**
+ * Fiche d'une demande : détail, statut et actions de la partie concernée (accepter, refuser,
+ * retirer). En ligne seulement ; le statut affiché est celui renvoyé par le serveur.
+ */
+export default function PurchaseRequestScreen() {
+  const { id, sent } = useLocalSearchParams<{ id: string; sent?: string }>();
+  const { t } = useTranslation();
+  const message = useProblemMessage();
+  const offline = useIsOffline();
+  const queryClient = useQueryClient();
+  const language = usePrefsStore((s) => s.language);
+  const labels = catalogLabels(useCatalog().data, language);
+  const request = usePurchaseRequest(id);
+  const [busy, setBusy] = useState<PurchaseRequestAction | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+
+  if (request.isPending) {
+    return (
+      <Screen>
+        <LoadingState label={t('common.loading')} />
+      </Screen>
+    );
+  }
+  if (request.isError && !request.data) {
+    return (
+      <Screen>
+        <ErrorState
+          title={t('purchaseRequest.loadError')}
+          message={message(problemOf(request.error))}
+          action={{ label: t('common.retry'), onPress: () => void request.refetch() }}
+        />
+      </Screen>
+    );
+  }
+
+  const data = request.data;
+  const lines = requestLines(data, labels, t);
+
+  async function run(action: PurchaseRequestAction) {
+    setBusy(action);
+    setProblem(null);
+    const result = await call(() => respond(id, action));
+    setBusy(null);
+    if (!result.ok) {
+      setProblem(result.problem);
+      // Changée entre-temps (expirée, retirée…) : on affiche son état réel.
+      if (result.problem.code === 'PURCHASE_REQUEST_STATUS_CONFLICT') void request.refetch();
+      return;
+    }
+    queryClient.setQueryData(purchaseRequestQueryKey(id), result.data as PurchaseRequest);
+    await queryClient.invalidateQueries({ queryKey: purchaseRequestsKey });
+  }
+
+  // Retirer un besoin ouvert = le fermer : libellés dédiés.
+  const labelOf = (action: PurchaseRequestAction) =>
+    action === 'cancel' && data.kind === 'OPEN' ? 'close' : action;
+
+  function confirm(action: PurchaseRequestAction) {
+    if (action === 'accept') {
+      void run(action);
+      return;
+    }
+    const key = labelOf(action);
+    Alert.alert(
+      t(`purchaseRequest.confirm.${key}.title`),
+      t(`purchaseRequest.confirm.${key}.message`),
+      [
+        { text: t('common.back'), style: 'cancel' },
+        {
+          text: t(`purchaseRequest.actions.${key}`),
+          style: 'destructive',
+          onPress: () => void run(action),
+        },
+      ],
+    );
+  }
+
+  const actions = availableActions(data);
+  return (
+    <Screen>
+      {sent ? (
+        <Banner
+          tone="success"
+          message={t(data.kind === 'OPEN' ? 'purchaseRequest.published' : 'purchaseRequest.sent')}
+        />
+      ) : null}
+      {offline ? <Banner tone="offline" message={t('purchaseRequest.offline')} /> : null}
+      <Card>
+        <Text variant="title">{lines.title}</Text>
+        <Text variant="bodyStrong" color={colors.primary}>
+          {t(`purchaseRequest.statuses.${data.status ?? 'PENDING'}`)}
+        </Text>
+        <Text variant="small" color={colors.textMuted}>
+          {t(
+            `purchaseRequest.statusHints.${data.viewerRole ?? 'BUYER'}.${data.status ?? 'PENDING'}`,
+            {
+              defaultValue: '',
+            },
+          )}
+        </Text>
+      </Card>
+      <Card>
+        {lines.facts.map((fact) => (
+          <Text key={fact}>{fact}</Text>
+        ))}
+        {data.proposedPriceXof != null ? (
+          <Text variant="small" color={colors.textMuted}>
+            {t('purchaseRequest.proposedPriceNote')}
+          </Text>
+        ) : null}
+        <Text variant="small" color={colors.textMuted}>
+          {t('purchaseRequest.createdAt', { date: formatDateTimeLome(data.createdAt ?? '') })}
+        </Text>
+        {data.status === 'PENDING' || data.status === 'OPEN' ? (
+          <Text variant="small" color={colors.textMuted}>
+            {t('purchaseRequest.expiresAt', { date: formatDateLome(data.expiresAt ?? '') })}
+          </Text>
+        ) : null}
+      </Card>
+      {data.message ? (
+        <Card>
+          <Text variant="bodyStrong">{t('purchaseRequest.messageLabel')}</Text>
+          <Text>{data.message}</Text>
+        </Card>
+      ) : null}
+      {data.listingId ? (
+        <Button
+          variant="secondary"
+          label={t('purchaseRequest.viewListing')}
+          onPress={() =>
+            router.push({ pathname: '/listings/[id]', params: { id: data.listingId ?? '' } })
+          }
+        />
+      ) : null}
+      {data.status === 'ACCEPTED' ? (
+        <Text color={colors.textMuted}>{t('purchaseRequest.nextStepSoon')}</Text>
+      ) : null}
+      <ProblemBanner problem={problem} />
+      <View style={styles.actions}>
+        {actions.map((action) => (
+          <Button
+            key={action}
+            variant={action === 'accept' ? 'primary' : 'secondary'}
+            label={t(`purchaseRequest.actions.${labelOf(action)}`)}
+            loading={busy === action}
+            disabled={offline || (busy !== null && busy !== action)}
+            accessibilityHint={offline ? t('common.offlineDisabled') : undefined}
+            onPress={() => confirm(action)}
+          />
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({ actions: { gap: spacing.md } });
