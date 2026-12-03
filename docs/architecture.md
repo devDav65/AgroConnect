@@ -163,6 +163,23 @@ La CI échoue si `openapi.json` ou `schema.d.ts` ne sont pas à jour.
 
 Brouillons et file d'envoi (outbox) dans `expo-sqlite`. Chaque élément porte un UUID généré par le client et un en-tête `Idempotency-Key`. Une commande, une réservation de stock ou un paiement n'est jamais confirmé localement : seulement après la réponse du serveur.
 
+Côté serveur (lot 6a) : `IdempotencyFilter` (module `common`), placé après Spring Security, mémorise dans Redis pendant 24 h la réponse d'un `POST` réussi par utilisateur et par clé, et la rejoue. Les modules déclarent leurs endpoints idempotents par un bean `IdempotentEndpoint`. Écrans mobiles (brouillons, outbox) : lot 6b.
+
+### Photos (lot 6)
+
+1. Le client demande une URL d'envoi : `POST /api/v1/media/uploads` crée un média `PENDING` et signe un `PUT` (type et taille inclus dans la signature).
+2. Le client envoie le fichier **directement au stockage S3**, sans passer par le backend.
+3. `POST /api/v1/media/{id}/confirmation` : le backend lit l'objet, vérifie le type réel, réencode l'image en deux JPEG sans métadonnées, supprime l'original et passe le média en `READY`.
+4. Les annonces attachent des médias `READY` par leur identifiant (`MediaAttachments`, API publique de `storage`) et renvoient des URL de lecture signées de 15 min.
+
+Port `ObjectStorage` (implémentation S3, AWS SDK v2 avec le client HTTP du JDK). Le présigneur utilise `S3_PUBLIC_ENDPOINT`, l'URL vue par les clients. Tests : SeaweedFS réel par Testcontainers.
+
+### Recherche d'annonces (lot 6)
+
+Requête SQL paramétrée (`ListingSearchQuery`) : PostGIS (`ST_DWithin`, `ST_Distance`) et `pg_trgm` ne s'expriment pas en JPQL. Fragments SQL fixes, valeurs uniquement en paramètres, tri par liste blanche. C'est une **requête de lecture** qui joint les tables du catalogue (noms des produits et catégories) et le statut du compte du vendeur : exception assumée à la règle « pas d'accès aux données d'un autre module », limitée à la lecture SQL ; les écritures passent par les API publiques (`CatalogLookup`, `PublicProfiles`, `MediaAttachments`). Les annonces trouvées sont ensuite chargées et présentées par le service (une requête par source, pas de N+1).
+
+Tâches planifiées (`@EnableScheduling`, module `common`) : purge des envois de photos abandonnés (toutes les heures), expiration des annonces (toutes les 15 min). Idempotentes, elles peuvent tourner sur plusieurs instances.
+
 ## Backend : modules
 
 Un package par module sous `tg.agriconnect`. Les frontières sont vérifiées par Spring Modulith (`ModularityTest`).

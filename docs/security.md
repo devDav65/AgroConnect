@@ -58,6 +58,14 @@ Source : `AuthRateLimits`. Vérifiées avant tout calcul coûteux (Argon2) et av
 | Mot de passe oublié        | 10 / 15 min                          | 30 / 10 min  |
 | Changement de mot de passe | 10 / 15 min par utilisateur          | —            |
 
+Contenus (lot 6) : `MediaService`, `ListingService`, `ListingReadLimits`.
+
+| Action                                 | Par utilisateur | Par IP      |
+| -------------------------------------- | --------------- | ----------- |
+| Demande d'URL d'envoi de photo         | 60 / heure      | —           |
+| Création d'annonce                     | 30 / heure      | —           |
+| Recherche et fiche d'annonce (anonyme) | —               | 300 / 5 min |
+
 Limites par IP larges à cause du CGNAT des opérateurs mobiles. Contrepartie assumée de la limite par numéro : un tiers peut bloquer la connexion d'un numéro pendant 15 min au plus. Si Redis est indisponible, les requêtes concernées échouent (refus par défaut). Valeurs à ajuster avec les métriques du pilote.
 
 ### Premier super-admin (lot 2)
@@ -80,7 +88,7 @@ Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnem
 
 ### Matrice rôles × permissions
 
-Source : migrations V4, V7 et V10 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+Source : migrations V4, V7, V10, V11 et V12 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
 
 | Permission       | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
 | ---------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
@@ -88,8 +96,11 @@ Source : migrations V4, V7 et V10 (table `role_permissions`), vérifiées par `R
 | `profile:update` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
 | `session:read`   |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
 | `session:revoke` |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `media:upload`   |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `listing:create` |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `listing:update` |    ✅    |   —   |    —     |      —      |          —          |   —    |         —         |       —        |
 
-Ces permissions portent uniquement sur **ses propres** profil et sessions (contrôle de propriété en plus).
+Ces permissions portent uniquement sur **ses propres** profil, sessions, photos et annonces (contrôle de propriété en plus : photo ou annonce invisible → `404`, annonce publiée d'un autre → `403`). Publication réservée aux producteurs pour l'instant ([ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)). La recherche et la fiche d'une annonce publiée sont **publiques**, limitées par IP, sans téléphone ni point GPS exact.
 
 Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification. Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office, avec MFA.
 
@@ -130,6 +141,14 @@ Référentiels (lot 5) : `GET /api/v1/catalog` est **public** (données non pers
 ## 4. Fichiers
 
 Upload par URL pré-signée. Type MIME réel (détection du contenu) et taille vérifiés côté serveur. Noms de fichiers générés, bucket privé, lecture par URL signée de courte durée. Les documents de vérification d'identité vont dans un **bucket séparé** à accès restreint et audité, avec une durée de conservation définie. Côté mobile, les métadonnées EXIF (dont le GPS) sont supprimées avant l'envoi. Lots 6 et 10. ⏳
+
+Lot 6 (photos des annonces, [ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)) ✅ :
+
+- URL d'envoi pré-signée de 5 min, signée **avec le type et la taille déclarés** (un autre type ou une autre taille est refusé par le stockage) ; clé d'objet dérivée de l'UUID.
+- À la confirmation : type réel par les octets de signature (JPEG, PNG), 8 Mo au plus, dimensions lues **avant** décodage (12 000 px par côté et 50 Mpx au plus, contre les bombes de décompression), orientation EXIF appliquée, puis **réencodage** en JPEG sans aucune métadonnée (affichage 1280 px, miniature 320 px). L'EXIF et le GPS disparaissent donc quel que soit le client ; l'original est supprimé. Fichier refusé : effacé.
+- Bucket privé ; lecture par URL signée de 15 min. Envois non confirmés purgés après 24 h.
+- `S3_PUBLIC_ENDPOINT` / `S3_BIND` : exposer le stockage de dev au Wi-Fi pour un téléphone (dev uniquement ; sans signature, tout accès reste refusé).
+- Documents de vérification d'identité (bucket séparé) : lot 10. ⏳
 
 Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalides sont refusés (403). ✅
 
