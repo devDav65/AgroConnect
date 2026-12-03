@@ -137,6 +137,46 @@ public class User extends BaseEntity {
         return roles.stream().anyMatch(grant -> grant.getRole().isInternal());
     }
 
+    /** Suspend le compte actif (motif et historique gérés par le service). */
+    public void suspend() {
+        if (accountStatus != AccountStatus.ACTIVE) {
+            throw new IllegalStateException("Seul un compte actif peut être suspendu");
+        }
+        this.accountStatus = AccountStatus.SUSPENDED;
+    }
+
+    /** Réactive un compte suspendu. */
+    public void reactivate() {
+        if (accountStatus != AccountStatus.SUSPENDED) {
+            throw new IllegalStateException("Seul un compte suspendu peut être réactivé");
+        }
+        this.accountStatus = AccountStatus.ACTIVE;
+    }
+
+    public boolean hasRole(RoleCode role) {
+        return roles.stream().anyMatch(grant -> grant.getRole() == role);
+    }
+
+    /** Retire un rôle. Le compte garde toujours au moins un rôle. */
+    public void revokeRole(RoleCode role) {
+        if (!hasRole(role)) {
+            throw new IllegalArgumentException("Rôle absent : " + role);
+        }
+        if (roles.size() == 1) {
+            throw new IllegalStateException("Un compte garde au moins un rôle");
+        }
+        roles.removeIf(grant -> grant.getRole() == role);
+    }
+
+    /** Remplace le rôle interne d'un compte des équipes AgriConnect (un seul rôle interne à la fois). */
+    public void replaceInternalRole(RoleCode role, UUID grantedBy, Instant now) {
+        if (!role.isInternal() || !isInternal()) {
+            throw new IllegalArgumentException("Rôle interne et compte interne attendus");
+        }
+        roles.removeIf(grant -> grant.getRole().isInternal());
+        roles.add(new RoleGrant(role, Objects.requireNonNull(now, "now"), grantedBy));
+    }
+
     /** Attribue un rôle (sans effet s'il est déjà présent). */
     public void grantRole(RoleCode role, UUID grantedBy, Instant now) {
         roles.add(new RoleGrant(role, now, grantedBy));

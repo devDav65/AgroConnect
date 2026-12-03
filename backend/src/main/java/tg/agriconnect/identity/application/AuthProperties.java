@@ -17,6 +17,10 @@ import org.springframework.validation.annotation.Validated;
  * @param accessTokenTtl durée de vie d'un access token
  * @param refreshTokenTtl durée de vie d'un refresh token (renouvelée à chaque rotation)
  * @param refreshGracePeriod rejeu toléré d'un refresh token après sa rotation (ADR 0004)
+ * @param adminAudience audience des jetons du back-office (ADR 0005)
+ * @param adminAccessTokenTtl durée de vie d'un access token admin
+ * @param adminSessionAbsoluteTtl durée maximale d'une session admin
+ * @param adminSessionIdleTimeout inactivité maximale d'une session admin (contrôlée au rafraîchissement)
  * @param termsVersion version des CGU acceptées à l'inscription (enregistrée dans {@code consents})
  */
 @Validated
@@ -29,6 +33,10 @@ public record AuthProperties(
         @DefaultValue("15m") Duration accessTokenTtl,
         @DefaultValue("30d") Duration refreshTokenTtl,
         @DefaultValue("60s") Duration refreshGracePeriod,
+        @DefaultValue("agriconnect-admin") String adminAudience,
+        @DefaultValue("10m") Duration adminAccessTokenTtl,
+        @DefaultValue("8h") Duration adminSessionAbsoluteTtl,
+        @DefaultValue("30m") Duration adminSessionIdleTimeout,
         @NotBlank String termsVersion) {
 
     /** Clé décodée ; le démarrage échoue si elle est mal encodée ou trop courte. */

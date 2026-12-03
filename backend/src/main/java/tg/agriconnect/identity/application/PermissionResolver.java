@@ -18,14 +18,21 @@ import tg.agriconnect.identity.infrastructure.RolePermissionRepository;
 @Service
 public class PermissionResolver {
 
+    /** Autorité exigée sur {@code /api/v1/admin/**} : jeton du back-office d'un compte interne. */
+    public static final String ADMIN_API = "ADMIN_API";
+
     private final Map<RoleCode, Set<String>> permissionsByRole;
 
     PermissionResolver(RolePermissionRepository rolePermissions) {
         this.permissionsByRole = rolePermissions.findAll();
     }
 
-    /** Droits des rôles donnés ; un code de rôle inconnu est ignoré. */
-    public Set<GrantedAuthority> authorities(Collection<String> roleCodes) {
+    /**
+     * Droits portés par un jeton. Jeton utilisateur : rôles utilisateurs seulement. Jeton du
+     * back-office ({@code adminToken}) : rôles internes seulement, plus {@link #ADMIN_API} (ADR
+     * 0005). Un rôle qui ne correspond pas au type de jeton, ou un code inconnu, est ignoré.
+     */
+    public Set<GrantedAuthority> authorities(Collection<String> roleCodes, boolean adminToken) {
         Set<GrantedAuthority> authorities = new HashSet<>();
         for (String code : roleCodes) {
             RoleCode role;
@@ -34,8 +41,14 @@ public class PermissionResolver {
             } catch (IllegalArgumentException unknown) {
                 continue;
             }
+            if (role.isInternal() != adminToken) {
+                continue;
+            }
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
             permissionsByRole.get(role).forEach(p -> authorities.add(new SimpleGrantedAuthority(p)));
+        }
+        if (adminToken && !authorities.isEmpty()) {
+            authorities.add(new SimpleGrantedAuthority(ADMIN_API));
         }
         return authorities;
     }

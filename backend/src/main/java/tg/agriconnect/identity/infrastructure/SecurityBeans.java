@@ -54,17 +54,26 @@ class SecurityBeans {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(properties.issuer()),
                 new JwtClaimValidator<List<String>>(
-                        JwtClaimNames.AUD, audience -> audience != null && audience.contains(properties.audience()))));
+                        JwtClaimNames.AUD,
+                        audience -> audience != null
+                                && (audience.contains(properties.audience())
+                                        || audience.contains(properties.adminAudience())))));
         return decoder;
     }
 
-    /** Nom de l'authentification = {@code sub} (identifiant de l'utilisateur, lu par {@code CurrentActor}). */
+    /**
+     * Nom de l'authentification = {@code sub} (lu par {@code CurrentActor}). Les droits dépendent de l'audience : un jeton
+     * utilisateur n'ouvre jamais le back-office, un jeton admin jamais l'API utilisateur (ADR 0005).
+     */
     @Bean
-    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(PermissionResolver permissions) {
+    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(
+            PermissionResolver permissions, AuthProperties properties) {
         return jwt -> {
             List<String> roles = jwt.getClaimAsStringList(TokenService.ROLES_CLAIM);
+            List<String> audience = jwt.getAudience();
+            boolean adminToken = audience != null && audience.contains(properties.adminAudience());
             return new JwtAuthenticationToken(
-                    jwt, permissions.authorities(roles == null ? List.of() : roles), jwt.getSubject());
+                    jwt, permissions.authorities(roles == null ? List.of() : roles, adminToken), jwt.getSubject());
         };
     }
 

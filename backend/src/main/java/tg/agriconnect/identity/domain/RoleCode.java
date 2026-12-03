@@ -36,6 +36,11 @@ public enum RoleCode {
         return kind == Kind.SELF_ASSIGNABLE;
     }
 
+    /** Attribué par un admin depuis le back-office (vérification préalable hors plateforme). */
+    public boolean isAdminGranted() {
+        return kind == Kind.ADMIN_GRANTED;
+    }
+
     /** Rôle des équipes AgriConnect (connexion par le back-office seulement). */
     public boolean isInternal() {
         return kind == Kind.INTERNAL;
