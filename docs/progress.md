@@ -3,11 +3,17 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 7 — Demandes d'achat → **fait, en attente de PR** (option A et choix recommandés de l'[ADR 0009](adr/0009-demandes-d-achat.md))
-- **Branche** : `phase3/lot7-purchase-requests`, créée depuis `main` à jour (après fusion de la PR #8)
-- **Lot précédent** : 6b — Écrans des annonces (mobile et web) → **fusionné via la PR #8** le 2026-12-03 (commit de fusion `8508f44`), CI verte. Branche supprimée
-- **Lots antérieurs** : 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 8a — Négociation et commandes (backend) → **plan validé le 2026-12-03** ([ADR 0010](adr/0010-negociation-et-commandes.md))
+- **Branche** : `phase3/lot8a-trade-backend`, créée depuis `main` à jour (après fusion de la PR #9)
+- **Lot précédent** : 7 — Demandes d'achat → **fusionné via la PR #9** le 2026-12-03 (commit de fusion `2c97bc9`), CI verte. Branche supprimée
+- **Lots antérieurs** : 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 8a — plan (négociation et commandes, backend)
+
+1. Docs : ADR 0010, plan. 2. `feat(trade)` : négociations (V15, offres alternées, rupture, expiration à 14 jours). 3. `feat(trade)` : commandes et réservation du stock (verrou sur l'annonce, `sold_out`, annulation qui rend le stock, paiement déclaré puis confirmé). 4. Vérification, client TS régénéré, docs, PR.
+
+Hors lot : écrans (lot 8b) ; messagerie et notifications (lot 9) ; évaluations et litiges.
 
 ## Lot 7 — fait (demandes d'achat)
 
@@ -411,5 +417,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 ## Prochaine étape
 
 2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
-3. Moi, à ta demande : `git push` de `phase3/lot7-purchase-requests` et PR vers `main`, fusionnée quand la CI est verte.
-4. Puis lot 8 : offres, négociation et commandes (plan présenté avant tout code).
+3. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).
