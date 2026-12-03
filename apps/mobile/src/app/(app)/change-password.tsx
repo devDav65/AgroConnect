@@ -39,7 +39,7 @@ export default function ChangePasswordScreen() {
     }
     // Le serveur a fermé les autres sessions.
     void queryClient.invalidateQueries({ queryKey: sessionsQueryKey });
-    router.dismissTo({ pathname: '/', params: { saved: 'password' } });
+    router.dismissTo({ pathname: '/account', params: { saved: 'password' } });
   });
 
   return (
