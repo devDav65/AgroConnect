@@ -3,11 +3,78 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 5 — Référentiels (module `catalog`) → **terminé, tests verts** (plan validé le 2026-12-03 : options A, A et endpoint unique, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md)) ; reste la PR vers `main`, à ta demande
-- **Branche** : `phase3/lot5-catalog`, créée depuis `main` à jour (après fusion de la PR #5)
-- **Lot précédent** : 4 — Écrans de l'identité → **fusionné via la PR #5** le 2026-12-03 (commit de fusion `0d8d9a9`). CI verte (Backend, JS, Security) — [run 47112896135](https://github.com/devDav65/AgroConnect/actions/runs/47112896135). **Test Android non fait** au moment de la fusion (voir Problèmes connus). Branche supprimée en local et sur `origin`
-- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3) et 3 (PR #4) fusionnés ; branches supprimées
+- **Lot en cours** : 6 — Annonces, photos et recherche → **plan validé le 2026-12-03**, découpé en **6a (backend)** puis **6b (clients)** ; options de l'[ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md). **6a (backend) fait** sur la branche ; reste la PR 6a, puis 6b (clients)
+- **Branche** : `phase3/lot6-listings`, créée depuis `main` à jour (après fusion de la PR #6)
+- **Lot précédent** : 5 — Référentiels → **fusionné via la PR #6** le 2026-12-03 (commit de fusion `0096068`). CI verte (Backend, JS, Security) — [run 47183851496](https://github.com/devDav65/AgroConnect/actions/runs/47183851496), après correction de deux tests dépendants de l'ordre d'exécution (`0dacc70`, `dd29976`). Branche supprimée
+- **Lots antérieurs** : 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4) et 4 (PR #5) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 6a — fait (backend)
+
+Plan validé le 2026-12-03 (découpage 6a/6b, options recommandées de l'[ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)). Commits sur `phase3/lot6-listings` :
+
+1. `docs` : PR #6 fusionnée, plan du lot 6, ADR 0007.
+2. `feat(common)` : **`Idempotency-Key`** (`IdempotencyFilter`, Redis, 24 h). Même clé et même corps : réponse rejouée (`Idempotent-Replayed: true`). Autre corps : `422`. Requête encore en cours : `409`. Les échecs ne sont pas mémorisés. Les modules déclarent leurs endpoints idempotents (`IdempotentEndpoint`).
+3. `fix(common)` : **client Redis dédié pour Bucket4j**. Spring Data Redis recrée son client quand sa fabrique est arrêtée puis redémarrée, ce qui arrive aux contextes de test mis en pause par Spring Framework 7. Bucket4j gardait alors une connexion fermée. Le défaut a été révélé par le nouvel ordre des tests.
+4. `feat(storage)` : **photos** (V11).
+   - AWS SDK v2 2.59.16, vérifié sur Maven Central, avec le client HTTP du JDK.
+   - URL `PUT` pré-signée de 5 min, signée avec le type et la taille.
+   - Confirmation : type réel (JPEG/PNG), 8 Mo au plus, dimensions bornées avant décodage, orientation EXIF appliquée.
+   - Réencodage en 1280 px et en miniature de 320 px, **sans EXIF ni GPS**. L'original est supprimé.
+   - Lecture par URL signée de 15 min. Purge des envois abandonnés après 24 h.
+   - Permission `media:upload` (producteur).
+   - Options de dev `S3_BIND` et `S3_PUBLIC_ENDPOINT`.
+   - Tests sur SeaweedFS réel (Testcontainers).
+5. `feat(marketplace)` : **annonces** (V12).
+   - Codes du catalogue résolus par `CatalogLookup` ; `quantity_base` en kg seulement si l'unité a un facteur ; prix demandé en FCFA entiers.
+   - 1 à 5 photos `READY` du vendeur, jamais partagées entre annonces.
+   - UUID fourni par le client ; `Idempotency-Key`.
+   - Statuts `PUBLISHED` / `PAUSED` / `CLOSED` / `EXPIRED`, avec historique dans `listing_status_history`, suppression comprise. Expiration planifiée ; une annonce expirée peut être prolongée puis reprise.
+   - Annonce cachée → `404` ; annonce publiée d'un autre → `403`.
+   - Point GPS exact visible du vendeur seul ; téléphone jamais exposé (`PublicProfiles`) ; compte suspendu → annonces invisibles.
+   - Permissions `listing:create` et `listing:update` (producteur). Limite de 30 créations par heure.
+6. `feat(marketplace)` : **recherche publique** (V13).
+   - `unaccent` et `pg_trgm` : sans accents, tolérante aux fautes.
+   - Filtres catégorie, produit, région, prix, quantité en kg et disponibilité.
+   - Position de l'acheteur : rayon, tri par distance, distance arrondie au km.
+   - SQL paramétré avec tri en liste blanche.
+   - Lecture anonyme limitée à 300 requêtes par 5 min et par IP.
+7. `chore(api-client)` : client régénéré.
+8. `docs` : `api-conventions.md` (endpoints, codes d'erreur, idempotence), `data-model.md`, `security.md` (matrice, fichiers, limites), `architecture.md` (photos, recherche, tâches planifiées), journal.
+
+Vérifications :
+
+- `./mvnw verify` : **271 tests verts** ;
+- `make lint` vert ; tests JS verts (shared 57, admin 18, mobile 23, web 28).
+- Parcours réel en profil `dev` avec SeaweedFS de docker compose : inscription (OTP dans les logs), URL signée, `PUT`, confirmation, lecture de la photo, création rejouée avec la même clé (même id), recherche « mais » à 155 km de Lomé, sans point GPS dans la réponse.
+
+Choix de mise en œuvre à connaître :
+
+- La recherche joint en lecture SQL les tables du catalogue et le statut du compte (exception documentée dans `architecture.md`).
+- Les codes d'erreur des annonces seront ajoutés à `packages/shared` et traduits au lot 6b, avec les écrans.
+
+### Tester le lot 6a
+
+```bash
+make up && make backend   # migrations V11 à V13 au démarrage
+# Swagger : http://localhost:8080/swagger-ui.html, sections « Photos » et « Annonces »
+curl -s "http://localhost:8080/api/v1/listings?q=mais&latitude=6.1319&longitude=1.2228&sort=distance"
+cd backend && ./mvnw verify   # dont MediaApiIntegrationTest, ListingApiIntegrationTest, ListingSearchIntegrationTest
+```
+
+## Lot 6b — à venir (clients)
+
+Mobile :
+
+- catalogue en cache persisté ;
+- « Mes annonces » ;
+- création en étapes avec photos compressées ;
+- brouillons dans `expo-sqlite` et outbox avec `Idempotency-Key` ;
+- recherche et fiche d'une annonce.
+
+Web : recherche et fiche.
+
+Plan détaillé présenté après la fusion de 6a. Point à prévoir : l'envoi depuis un navigateur exigera une règle CORS sur le bucket.
 
 ## Lot 5 — fait
 
@@ -246,6 +313,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Base locale (lot 6a)** : le test de bout en bout a créé un producteur de test (« Smoke Producteur », `+228 97 …`), une photo et une annonce de maïs dans la base `dev` ; sans conséquence pour le code.
+- **Envoi de photos depuis le navigateur (lot 6b)** : le bucket n'a pas encore de règle CORS ; à ajouter avec les écrans web.
 - **Base locale (lot 5)** : le test de bout en bout a créé un super-admin de test (`+228 96 •• •• 47`, MFA enrôlée), une catégorie `SPICES` (désactivée) et un produit `GINGER` dans la base `dev` ; sans conséquence pour le code.
 - **Pas de compression HTTP** : le catalogue (5,2 Ko) est servi sans gzip. À activer au déploiement (proxy inverse ou `server.compression`), lot 11 ; l'`ETag` évite déjà de le retélécharger.
 
@@ -278,6 +347,6 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Toi : tester les écrans « Référentiels » dans un navigateur (section « Tester le lot 5 ») et, toujours en attente, l'application mobile sur un téléphone Android.
-2. Moi, à ta demande : `git push` de `phase3/lot5-catalog` et PR vers `main`, fusionnée quand la CI est verte.
-3. Lot 6 : annonces (stockage des photos, `marketplace`, recherche) — m'envoyer le prompt ou me dire de passer au lot 6 ; je présenterai le plan avant d'écrire du code.
+1. Moi, à ta demande : `git push` de `phase3/lot6-listings` et PR 6a vers `main`, fusionnée quand la CI est verte.
+2. Puis lot 6b (écrans mobile et web) : plan détaillé présenté avant tout code.
+3. Toi, toujours en attente : test de l'application mobile sur un téléphone Android (lot 4) et clics dans les écrans « Référentiels » de l'admin (lot 5).

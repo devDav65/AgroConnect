@@ -94,7 +94,13 @@ _(Lots 2–3.)_
 
 ### storage
 
-_(Lot 6.)_
+_(Lot 6, migration V11, [ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md).)_
+
+| Table   | Contenu                                                                                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `media` | UUID, `owner_id` (FK `users`, indexée), `status` (`PENDING` / `READY`), type et taille déclarés, dimensions et tailles après réencodage, `confirmed_at`, colonnes communes. Index partiel sur les `PENDING` (purge après 24 h) |
+
+- Objets S3 dérivés de l'identifiant, jamais d'un nom fourni par le client : `uploads/{id}` (fichier envoyé, supprimé après traitement), `media/{id}/display.jpg`, `media/{id}/thumbnail.jpg`.
 
 ### catalog
 
@@ -107,7 +113,7 @@ _(Lot 5, migrations V8 à V10, [ADR 0006](adr/0006-referentiels-geographiques-et
 | `categories` | UUID, `code` unique immuable, libellés, ordre, `active`, colonnes communes                                                                                                                                                                                                                        |
 | `products`   | UUID, `category_id` (FK indexée), `code` unique immuable, libellés, ordre, `active`, colonnes communes                                                                                                                                                                                            |
 
-- Les annonces (lot 6) référenceront `products.id`, `units.code` (`unit_code`) et `regions.code`.
+- Les annonces (lot 6) référencent `products.id`, `units.code` (`unit_code`) et `regions.code`.
 - Aucune suppression : `active = false`. Un produit actif appartient à une catégorie active ; le catalogue public exclut les produits d'une catégorie désactivée.
 - Libellés : `name_fr` obligatoire, `name_ee` et `name_kbp` facultatifs, aucune traduction inventée.
 - **Pas de préfectures ni de localités** (`TODO(verify)`) : table `localities` créée à l'import d'une source officielle.
@@ -115,7 +121,18 @@ _(Lot 5, migrations V8 à V10, [ADR 0006](adr/0006-referentiels-geographiques-et
 
 ### marketplace
 
-_(Lots 6–7.)_
+_(Lot 6, migrations V12 et V13.)_
+
+| Table                    | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listings`               | UUID (fourni par le client hors ligne ou généré), `seller_id`, `product_id`, `description`, `quantity NUMERIC(14,3)`, `unit_code`, `quantity_base NUMERIC(20,3)` (kg, NULL sans conversion fiable), `price_xof BIGINT` (prix **demandé** par unité), `negotiable`, `available_from`/`available_until`, `region_code`, `locality`, `location geography(Point,4326)` (GIST), `status`, `published_at`, `expires_at`, `deleted_at`, colonnes communes |
+| `listing_photos`         | `(listing_id, position)` → `media_id` ; 1 à 5 photos ; `media_id` unique (contrainte différée, pour réordonner)                                                                                                                                                                                                                                                                                                                                    |
+| `listing_status_history` | De quel statut vers lequel, par qui (NULL : expiration automatique), quand ; `DELETED` pour la suppression logique                                                                                                                                                                                                                                                                                                                                 |
+
+- Index : clés étrangères, index partiels des annonces publiées (date, prix, quantité en kg), index d'expiration, GIST sur `location`, GIN trigrammes sur le texte propre à l'annonce (`f_unaccent(lower(description || locality))`).
+- V13 : extensions `unaccent` et `pg_trgm` (prévues au V1) ; `f_unaccent(text)`, enveloppe `IMMUTABLE` d'`unaccent` à dictionnaire fixe.
+- Expiration : tâche planifiée (toutes les 15 min) qui passe en `EXPIRED` les annonces publiées ou en pause dont `expires_at` est dépassé (fin du jour `available_until`, ou 60 jours sans date de fin).
+- Demandes d'achat : lot 7.
 
 ### trade
 

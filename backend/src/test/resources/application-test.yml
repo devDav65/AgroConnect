@@ -15,3 +15,8 @@ MFA_ENCRYPTION_KEY: ZGV2LW9ubHktdGVzdC1tZmEtZW5jcnlwdC1rZXktMDA=
 app:
   cors:
     allowed-origins: http://localhost:3000
+# Stockage : fourni par le conteneur SeaweedFS (TestcontainersConfiguration).
+S3_ENDPOINT: http://unused
+S3_ACCESS_KEY: unused
+S3_SECRET_KEY: unused
+S3_BUCKET: unused

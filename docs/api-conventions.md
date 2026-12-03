@@ -78,7 +78,13 @@ Les filtres sont des paramètres nommés explicitement (`?regionCode=MARITIME&mi
 
 ## Idempotence
 
-L'en-tête `Idempotency-Key` (UUID) est accepté sur les `POST` sensibles : annonce, offre, commande, message. Pour une même clé et un même utilisateur, le serveur renvoie la réponse initiale au lieu de créer un doublon. C'est indispensable à la synchronisation hors ligne du mobile.
+L'en-tête `Idempotency-Key` (UUID recommandé ; 1 à 100 caractères parmi lettres, chiffres, `-` et `_`) est accepté sur les `POST` sensibles déclarés par chaque module (lot 6 : `POST /api/v1/listings` ; plus tard offre, commande, message). C'est indispensable à la synchronisation hors ligne du mobile.
+
+- Même utilisateur, même clé, **même corps** : la réponse d'origine (statut et corps) est rejouée pendant 24 h, avec l'en-tête `Idempotent-Replayed: true`, sans nouvelle création.
+- Même clé, **autre corps** → `422 IDEMPOTENCY_KEY_REUSED`. Première requête encore en cours → `409 IDEMPOTENCY_REQUEST_IN_PROGRESS` (réessayer). Clé mal formée → `400 IDEMPOTENCY_KEY_INVALID`.
+- Seuls les succès (2xx) sont mémorisés : après une erreur, le client peut réessayer avec la même clé.
+- Redis ne contient ni la clé en clair (hachée) ni de donnée personnelle hors de la réponse elle-même.
+- Le client peut aussi fournir l'UUID de la ressource créée hors ligne (`id`) : un UUID déjà utilisé → `409`.
 
 ## Concurrence
 
@@ -189,6 +195,62 @@ Règles : **codes immuables** (`^[A-Z][A-Z0-9_]*$`, 48 caractères, 32 pour une 
 | `CATALOG_CODE_TAKEN` | 409    | Code déjà utilisé dans ce référentiel               |
 | `CATEGORY_INACTIVE`  | 409    | Produit actif demandé dans une catégorie désactivée |
 | `CONFLICT`           | 409    | `version` périmée : recharger puis recommencer      |
+
+### Photos (module storage, lot 6, [ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md))
+
+| Méthode et chemin                      | Permission     | Effet                                                                                                              |
+| -------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/v1/media/uploads`           | `media:upload` | `{ contentType, sizeBytes }` → `201 { mediaId, uploadUrl, method: "PUT", headers, expiresAt }` (URL valable 5 min) |
+| `POST /api/v1/media/{id}/confirmation` | `media:upload` | Vérifie le type réel, réencode (affichage 1280 px, miniature 320 px, JPEG sans EXIF) → photo `READY` ; rejouable   |
+| `GET /api/v1/media/{id}`               | `media:upload` | Une de mes photos, avec des URL de lecture signées renouvelées (15 min)                                            |
+
+Parcours client : demander l'URL, envoyer le fichier par `PUT` sur `uploadUrl` **avec exactement les en-têtes renvoyés** (`Content-Type`, `Content-Length` : ils sont signés), puis confirmer. Types acceptés : `image/jpeg`, `image/png`, 8 Mo au plus. La photo d'un autre utilisateur répond `404`.
+
+| Code                     | Statut | Signification pour le client                                           |
+| ------------------------ | ------ | ---------------------------------------------------------------------- |
+| `MEDIA_NOT_FOUND`        | 404    | Photo inconnue ou d'un autre utilisateur                               |
+| `MEDIA_TYPE_NOT_ALLOWED` | 400    | Type déclaré ou réel autre que JPEG/PNG (le fichier envoyé est effacé) |
+| `MEDIA_TOO_LARGE`        | 400    | Plus de 8 Mo                                                           |
+| `MEDIA_INVALID_IMAGE`    | 400    | Image illisible, tronquée ou de dimensions démesurées                  |
+| `MEDIA_NOT_UPLOADED`     | 409    | Confirmation avant l'envoi (ou URL expirée) : renvoyer le fichier      |
+| `MEDIA_NOT_READY`        | 409    | Photo pas encore confirmée                                             |
+
+### Annonces (module marketplace, lot 6)
+
+| Méthode et chemin                   | Accès                      | Effet                                                                                |
+| ----------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| `POST /api/v1/listings`             | `listing:create`           | `{ id?, listing: {…} }` → `201`, statut `PUBLISHED` ; `Idempotency-Key` accepté      |
+| `GET /api/v1/listings`              | public (limité par IP)     | Recherche paginée des annonces publiées (filtres ci-dessous)                         |
+| `GET /api/v1/listings/{id}`         | public (limité par IP)     | Annonce publiée ; le vendeur voit aussi ses annonces en pause, clôturées ou expirées |
+| `PUT /api/v1/listings/{id}`         | `listing:update` + vendeur | `{ listing: {…}, version }` ; prolonge aussi une annonce expirée                     |
+| `POST /api/v1/listings/{id}/pause`  | `listing:update` + vendeur | `PUBLISHED` → `PAUSED`                                                               |
+| `POST /api/v1/listings/{id}/resume` | `listing:update` + vendeur | `PAUSED` ou `EXPIRED` (prolongée) → `PUBLISHED`                                      |
+| `POST /api/v1/listings/{id}/close`  | `listing:update` + vendeur | → `CLOSED` (définitif)                                                               |
+| `DELETE /api/v1/listings/{id}`      | `listing:update` + vendeur | Suppression logique → `204`                                                          |
+| `GET /api/v1/me/listings?status=`   | `listing:update`           | Mes annonces (tri `createdAt`, `updatedAt`, `priceXof`)                              |
+
+Contenu (`listing`) : `productCode`, `unitCode`, `regionCode` (codes du catalogue actifs), `quantity` (chaîne, 3 décimales au plus, > 0), `priceXof` (prix **demandé** par unité, entier), `negotiable`, `availableFrom`, `availableUntil?` (absente : expiration après 60 jours ; un an au plus), `description?` (1000), `locality?` (100, texte libre), `location?` `{ latitude, longitude }`, `photoIds` (1 à 5 photos `READY` du vendeur, jamais attachées à une autre annonce).
+
+Réponse : codes du produit et de sa catégorie, `quantity` et `quantityBaseKg` (chaînes à 3 décimales ; `quantityBaseKg` absente si l'unité n'a pas de conversion fiable), vendeur `{ id, displayName, verified }` (**jamais le téléphone**), photos avec URL signées (15 min), `status`, `publishedAt`, `expiresAt`, `version`, `mine`. `location` (point exact) n'est renvoyé **qu'au vendeur** ; `distanceKm` (arrondie au km) seulement si la position de l'acheteur est fournie.
+
+Recherche : `q` (2 à 100 caractères ; produit, catégorie, description, lieu ; sans accents, tolère une faute de frappe), `categoryCode`, `productCode`, `regionCode`, `minPriceXof`, `maxPriceXof`, `minQuantityKg`, `availableBy` (date), `latitude` + `longitude` (ensemble), `radiusKm` (1 à 500, position requise), tri `publishedAt` (défaut, décroissant), `priceXof` ou `distance` (position requise ; annonces sans point en dernier).
+
+Visibilité : annonce supprimée, en pause, clôturée, expirée (sauf pour le vendeur) ou d'un compte suspendu → `404`. Annonce publiée d'un autre → lisible, mais toute modification → `403 LISTING_NOT_OWNED`.
+
+| Code                           | Statut | Signification pour le client                                         |
+| ------------------------------ | ------ | -------------------------------------------------------------------- |
+| `LISTING_NOT_FOUND`            | 404    | Annonce inexistante ou non visible                                   |
+| `LISTING_NOT_OWNED`            | 403    | Annonce d'un autre vendeur                                           |
+| `LISTING_ALREADY_EXISTS`       | 409    | `id` fourni par le client déjà utilisé                               |
+| `LISTING_STATUS_CONFLICT`      | 409    | Changement de statut impossible (ex. reprendre une annonce clôturée) |
+| `LISTING_EXPIRED`              | 409    | Reprise d'une annonce expirée : la prolonger d'abord (`PUT`)         |
+| `LISTING_PRODUCT_INVALID`      | 400    | Produit inconnu, désactivé ou de catégorie désactivée                |
+| `LISTING_UNIT_INVALID`         | 400    | Unité inconnue ou désactivée                                         |
+| `LISTING_REGION_INVALID`       | 400    | Région inconnue                                                      |
+| `LISTING_AVAILABILITY_INVALID` | 400    | Fin passée ou avant le début, horizon de plus d'un an                |
+| `LISTING_PHOTOS_INVALID`       | 400    | Photo en double                                                      |
+| `LISTING_PHOTO_IN_USE`         | 409    | Photo déjà attachée à une autre annonce                              |
+| `CONFLICT`                     | 409    | `version` périmée : recharger puis recommencer                       |
 
 ### Limitation de débit
 

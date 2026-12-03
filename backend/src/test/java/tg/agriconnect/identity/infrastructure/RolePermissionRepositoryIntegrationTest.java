@@ -11,12 +11,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tg.agriconnect.IntegrationTest;
 import tg.agriconnect.identity.domain.RoleCode;
 
-/** Référentiel V4 : rôles alignés sur {@link RoleCode} et matrice rôles × permissions du lot 2. */
+/** Référentiel V4 : rôles alignés sur {@link RoleCode} et matrice rôles × permissions des utilisateurs. */
 @IntegrationTest
 class RolePermissionRepositoryIntegrationTest {
 
     private static final Set<String> USER_PERMISSIONS =
             Set.of("profile:read", "profile:update", "session:read", "session:revoke");
+
+    /** Permissions métier propres à certains rôles utilisateurs (lot 6 : publication par les producteurs). */
+    private static final Map<RoleCode, Set<String>> ROLE_SPECIFIC =
+            Map.of(RoleCode.PRODUCER, Set.of("media:upload", "listing:create", "listing:update"));
 
     @Autowired
     RolePermissionRepository rolePermissions;
@@ -43,7 +47,9 @@ class RolePermissionRepositoryIntegrationTest {
                 // Matrice détaillée : BackOfficePersistenceIntegrationTest.
                 assertThat(permissions).as(role.name()).isNotEmpty().doesNotContainAnyElementsOf(USER_PERMISSIONS);
             } else {
-                assertThat(permissions).as(role.name()).containsExactlyInAnyOrderElementsOf(USER_PERMISSIONS);
+                Set<String> expected = new java.util.HashSet<>(USER_PERMISSIONS);
+                expected.addAll(ROLE_SPECIFIC.getOrDefault(role, Set.of()));
+                assertThat(permissions).as(role.name()).containsExactlyInAnyOrderElementsOf(expected);
             }
         });
     }

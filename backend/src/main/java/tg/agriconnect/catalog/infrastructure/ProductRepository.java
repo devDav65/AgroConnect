@@ -1,6 +1,7 @@
 package tg.agriconnect.catalog.infrastructure;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     List<Product> findByActiveTrueOrderBySortOrderAscCodeAsc();
 
     boolean existsByCode(String code);
+
+    Optional<Product> findByCode(String code);
 
     long countByCategoryId(UUID categoryId);
 
