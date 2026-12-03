@@ -2,9 +2,17 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Thème clair uniquement pour l'instant : les classes dark: ne s'appliquent qu'avec .dark (jamais posée). */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-danger-soft: var(--brand-danger-soft);
+  --color-warning: var(--brand-warning);
+  --color-warning-soft: var(--brand-warning-soft);
+  --color-offline: var(--brand-offline);
+  --color-offline-soft: var(--brand-offline-soft);
+  --color-success-soft: var(--brand-primary-soft);
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -48,72 +56,62 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /*
+   * Charte PROVISOIRE (vert / terre) en attendant le logo et la charte définitive.
+   * Pour changer les couleurs : modifier uniquement les variables --brand-* ci-dessous
+   * (mêmes valeurs que apps/mobile/src/theme/tokens.ts). Les jetons shadcn en dérivent.
+   */
+  --brand-primary: #1b5e20;
+  --brand-primary-hover: #2e7d32;
+  --brand-on-primary: #ffffff;
+  --brand-primary-soft: #e8f5e9;
+  --brand-secondary: #5d4037;
+  --brand-secondary-soft: #efebe9;
+  --brand-background: #f5f5f2;
+  --brand-surface: #ffffff;
+  --brand-text: #1b1b1b;
+  --brand-text-muted: #4a4a4a;
+  --brand-border: #8a8a8a;
+  --brand-divider: #ddddda;
+  --brand-danger: #b3261e;
+  --brand-danger-soft: #fdecea;
+  --brand-warning: #8a5a00;
+  --brand-warning-soft: #fff5dc;
+  --brand-offline: #37474f;
+  --brand-offline-soft: #eceff1;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--brand-background);
+  --foreground: var(--brand-text);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-text);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-text);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-on-primary);
+  --secondary: var(--brand-secondary-soft);
+  --secondary-foreground: var(--brand-secondary);
+  --muted: var(--brand-secondary-soft);
+  --muted-foreground: var(--brand-text-muted);
+  --accent: var(--brand-primary-soft);
+  --accent-foreground: var(--brand-primary);
+  --destructive: var(--brand-danger);
+  --border: var(--brand-divider);
+  --input: var(--brand-border);
+  --ring: var(--brand-primary);
+  --chart-1: var(--brand-primary);
+  --chart-2: var(--brand-secondary);
+  --chart-3: var(--brand-warning);
+  --chart-4: var(--brand-primary-hover);
+  --chart-5: var(--brand-offline);
+  --radius: 0.625rem;
+  --sidebar: var(--brand-surface);
+  --sidebar-foreground: var(--brand-text);
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: var(--brand-on-primary);
+  --sidebar-accent: var(--brand-primary-soft);
+  --sidebar-accent-foreground: var(--brand-primary);
+  --sidebar-border: var(--brand-divider);
+  --sidebar-ring: var(--brand-primary);
 }
 
 @layer base {

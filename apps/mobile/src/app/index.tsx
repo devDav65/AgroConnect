@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { PrimaryButton } from '@/components/primary-button';
+import { Button } from '@/components/ui';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -11,7 +11,7 @@ export default function HomeScreen() {
         {t('home.heading')}
       </Text>
       <Text style={styles.tagline}>{t('home.tagline')}</Text>
-      <PrimaryButton label={t('home.statusButton')} onPress={() => router.push('/status')} />
+      <Button label={t('home.statusButton')} onPress={() => router.push('/status')} />
     </ScrollView>
   );
 }

@@ -17,5 +17,9 @@
     "checkedAt": "Vérifié le {date}",
     "retry": "Vérifier à nouveau",
     "back": "Retour à l'accueil"
+  },
+  "Network": {
+    "offlineTitle": "Vous êtes hors ligne",
+    "offlineMessage": "Les informations déjà affichées restent visibles. Réessayez quand la connexion sera revenue."
   }
 }

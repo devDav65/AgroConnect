@@ -16,5 +16,9 @@
     "offlineHint": "Reconnectez-vous à Internet ou au Wi-Fi, puis réessayez.",
     "serverAddress": "Adresse du serveur : {{url}}",
     "retry": "Réessayer"
+  },
+  "network": {
+    "offlineTitle": "Vous êtes hors ligne",
+    "offlineMessage": "Les informations déjà chargées restent visibles. Les envois reprendront quand le réseau reviendra."
   }
 }

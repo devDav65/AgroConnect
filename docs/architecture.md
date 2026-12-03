@@ -160,4 +160,41 @@ Tous les ports sont liés à `127.0.0.1`. Le téléphone n'a besoin que du backe
 
 ## Design system
 
-_(Lot 4.)_
+Minimal et **provisoire** (lot 4) : palette vert / terre en attendant le logo et la charte. Les couleurs, la police et les espacements sont définis **à un seul endroit par plateforme** ; aucun composant ne contient de valeur en dur.
+
+### Jetons
+
+| Jeton                          | Valeur                          | Usage                                                 |
+| ------------------------------ | ------------------------------- | ----------------------------------------------------- |
+| `primary`                      | `#1B5E20` (vert)                | boutons principaux, liens, focus                      |
+| `secondary`                    | `#5D4037` (terre)               | informations, accents                                 |
+| `background` / `surface`       | `#F5F5F2` / `#FFFFFF`           | fond d'écran / cartes et champs                       |
+| `text` / `textMuted`           | `#1B1B1B` / `#4A4A4A`           | texte principal / secondaire                          |
+| `border`                       | `#8A8A8A`                       | bordure des champs (≥ 3:1)                            |
+| `danger`, `warning`, `offline` | `#B3261E`, `#8A5A00`, `#37474F` | erreurs, avertissements, hors ligne (+ fonds `*Soft`) |
+
+Contrastes vérifiés (WCAG 2.2 AA) : texte ≥ 4,5:1 sur ses fonds, bordures de champs ≥ 3:1. Espacements sur une grille de 4 ; zone tactile minimale **48** ; texte de base 17 pt sur mobile (qui suit la taille de police du système).
+
+### Où changer la charte
+
+|        | Couleurs, espacements, typographie                                                      | Police                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Mobile | `apps/mobile/src/theme/tokens.ts` (seul fichier)                                        | constante `fontFamily` du même fichier (police système par défaut ; une police de la charte se charge avec `expo-font`) |
+| Web    | variables `--brand-*` de `apps/web/src/app/globals.css` (les jetons shadcn en dérivent) | `apps/web/src/app/fonts.ts` (`next/font`)                                                                               |
+
+Les deux palettes portent les mêmes valeurs : les modifier ensemble.
+
+### Composants de base
+
+| Composant                                                 | Mobile (`src/components/ui`)               | Web (`src/components`)                |
+| --------------------------------------------------------- | ------------------------------------------ | ------------------------------------- |
+| Bouton (principal, secondaire, texte ; chargement)        | `Button`                                   | `ui/button` (shadcn, 48 px)           |
+| Champ (libellé, aide, erreur annoncée)                    | `TextField`                                | `ui/input` (`Input`, `FormField`)     |
+| Code OTP (6 grandes cases, remplissage du SMS)            | `OtpInput`                                 | `otp-field`                           |
+| Carte                                                     | `Card`                                     | `ui/card`                             |
+| Bandeau (erreur, avertissement, info, succès, hors ligne) | `Banner`                                   | `ui/alert`                            |
+| Bannière d'état réseau                                    | `components/network-banner`                | `network-banner`                      |
+| États vide / erreur / chargement                          | `EmptyState`, `ErrorState`, `LoadingState` | `states` (`EmptyState`, `ErrorState`) |
+| Conteneur d'écran (zones sûres, clavier)                  | `Screen`                                   | —                                     |
+
+Règles : icône **toujours** accompagnée d'un libellé ; textes via i18n ; erreurs affichées par code métier (voir « Erreurs affichées »).
