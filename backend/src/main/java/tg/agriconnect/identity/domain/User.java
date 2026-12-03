@@ -80,6 +80,20 @@ public class User extends BaseEntity {
         return user;
     }
 
+    /**
+     * Compte des équipes AgriConnect, créé par le système (premier super-admin) ou plus tard par
+     * un admin. Numéro non vérifié par OTP : la connexion passe par le back-office avec MFA (lot 3).
+     */
+    public static User createInternal(
+            String phoneE164, String displayName, RoleCode role, UUID grantedBy, Instant now) {
+        if (!role.isInternal()) {
+            throw new IllegalArgumentException("Rôle interne attendu : " + role);
+        }
+        User user = new User(phoneE164, displayName);
+        user.roles.add(new RoleGrant(role, Objects.requireNonNull(now, "now"), grantedBy));
+        return user;
+    }
+
     public String getPhoneE164() {
         return phoneE164;
     }

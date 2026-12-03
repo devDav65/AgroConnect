@@ -78,4 +78,14 @@ class UserTest {
         assertThat(user.roleCodes()).containsExactlyInAnyOrder(RoleCode.BUYER, RoleCode.SUPPORT);
         assertThat(user.isInternal()).isTrue();
     }
+
+    @Test
+    void internalAccountsOnlyGetInternalRoles() {
+        User admin = User.createInternal("+22890123456", "Admin", RoleCode.SUPER_ADMIN, null, NOW);
+
+        assertThat(admin.isInternal()).isTrue();
+        assertThat(admin.getPhoneVerifiedAt()).isNull();
+        assertThatThrownBy(() -> User.createInternal("+22890123456", "Admin", RoleCode.BUYER, null, NOW))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

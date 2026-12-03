@@ -18,7 +18,9 @@ enum IdentityAuditAction implements AuditAction {
     /** Mot de passe changé par l'utilisateur connecté : ses autres sessions sont révoquées. */
     PASSWORD_CHANGED,
     /** Session révoquée par l'utilisateur depuis la liste de ses appareils. */
-    SESSION_REVOKED;
+    SESSION_REVOKED,
+    /** Premier super-admin créé au démarrage depuis les variables d'environnement. */
+    SUPER_ADMIN_BOOTSTRAPPED;
 
     @Override
     public String code() {

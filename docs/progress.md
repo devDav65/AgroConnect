@@ -3,7 +3,7 @@
 ## État actuel
 
 - **Phase** : 2 — Fondations
-- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 6/9
+- **Lot en cours** : 2 — Identité (backend seul) → **en cours**, étape 7/9
 - **Branche** : `phase2/lot2-identity`, créée depuis `main` à jour (après fusion de la PR #2)
 - **Lot précédent** : 1 — Monorepo, infrastructure, squelettes → **terminé**, validé sur appareil réel et fusionné dans `main` (PR #1 et #2)
 
@@ -19,7 +19,7 @@ Choix fonctionnels : connexion par numéro + mot de passe (OTP seulement pour l'
 | 4     | OTP : Redis (HMAC), port `SmsSender` + fournisseur `console`, garde en `prod`                    | ✅   |
 | 5     | Inscription, connexion, JWT, sessions, refresh (rotation + réutilisation), déconnexion           | ✅   |
 | 6     | Mot de passe oublié, changement de mot de passe, `/me`, sessions                                 | ✅   |
-| 7     | Création idempotente du super-admin au démarrage                                                 | ⏳   |
+| 7     | Création idempotente du super-admin au démarrage                                                 | ✅   |
 | 8     | Rate limiting sur `/auth/**`                                                                     | ⏳   |
 | 9     | `make gen-api`, docs (security, data-model, api-conventions), journal                            | ⏳   |
 
@@ -32,6 +32,7 @@ Décisions de l'étape 1 :
 - Étape 4 : OTP selon `docs/security.md` (HMAC, Lua, limites 60 s / 5 par heure et par numéro / 30 par 10 min et par IP). SMS en français **sans accents** (alphabet GSM 7 bits : 160 caractères par SMS au lieu de 70). `Hashes` (SHA-256, HMAC, comparaison en temps constant) et `PhoneMasker` (`+228 90 •• •• 56`) dans `common`. Tests : `RecordingSmsSender` remplace le fournisseur SMS. Démarrage en `dev` vérifié (migrations V2 à V4 appliquées, fournisseur `console` actif).
 - Étape 5 : dépendances `spring-boot-starter-security-oauth2-resource-server` (géré par Spring Boot 4.2.0 ; l'ancien nom `spring-boot-starter-oauth2-resource-server` est déprécié) et `bcprov-jdk18on` **1.87** (Maven Central, 2026-11-11). Liste de mots de passe courants : SecLists `10k-most-common.txt` (licence MIT vérifiée, commit `913b327`), entrées ≥ 8 caractères. Version des CGU : `draft-2026-12` (`TERMS_VERSION`, TODO(verify) : CGU à rédiger). `PublicEndpoint` : chaque module déclare ses endpoints publics, `common` ne connaît pas leurs URL. Parcours vérifié de bout en bout avec `curl` sur le backend `dev` (un utilisateur de test a été créé dans la base locale).
 - Étape 6 : `POST /auth/password-reset` (public, 204, l'utilisateur se reconnecte ensuite), `GET`/`PATCH /me`, `PUT /me/password` (mot de passe actuel faux → `400 CURRENT_PASSWORD_INVALID`, pas 401, pour ne pas déconnecter le client), `GET /me/sessions`, `DELETE /me/sessions/{id}`. Réinitialisation pour un numéro inconnu, suspendu ou interne → `OTP_EXPIRED` (aucun code n'a été envoyé), comme un code expiré.
+- Étape 7 : super-admin créé par un `ApplicationRunner` (une erreur fait échouer le démarrage). Idempotence par numéro (voir `docs/security.md`). Vérifié sur le backend `dev` réel : création au premier démarrage effectif, « déjà présent » au suivant, mot de passe absent des logs (un super-admin de test existe dans la base locale).
 - `BOOTSTRAP_ADMIN_PHONE` et `BOOTSTRAP_ADMIN_PASSWORD` sont vides par défaut : aucun numéro inventé ; super-admin non créé tant qu'ils ne sont pas renseignés.
 
 Hors lot : écrans (lot 4), connexion et MFA du back-office et gestion des utilisateurs par un admin (lot 3), e-mail, organisations, export et suppression du compte.
@@ -96,4 +97,4 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-Lot 2, étape 7 : création idempotente du super-admin au démarrage.
+Lot 2, étape 8 : rate limiting sur `/auth/**` (connexion, inscription, refresh, réinitialisation).

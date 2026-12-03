@@ -69,6 +69,11 @@ app:
     jwt-secret: ${JWT_SECRET}
     # Version des CGU enregistrée à l'inscription. TODO(verify) : CGU à rédiger et valider.
     terms-version: ${TERMS_VERSION:draft-2026-12}
+  bootstrap:
+    admin:
+      # Premier super-admin créé au démarrage (idempotent). Vide = rien n'est créé.
+      phone: ${BOOTSTRAP_ADMIN_PHONE:}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
   otp:
     # Clé HMAC des OTP stockés dans Redis (Base64, 32 octets minimum) : ADR 0003. Aucune valeur par défaut.
     pepper: ${OTP_PEPPER}
