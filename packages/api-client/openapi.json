@@ -13,6 +13,9 @@
     "description" : "Comptes internes (SUPER_ADMIN uniquement)",
     "name" : "Back-office — administrateurs"
   }, {
+    "description" : "Régions, unités, catégories et produits actifs",
+    "name" : "Référentiels"
+  }, {
     "description" : "Inscription, OTP, connexion, jetons et déconnexion",
     "name" : "Authentification"
   }, {
@@ -30,6 +33,9 @@
   }, {
     "description" : "Statistiques provisoires des comptes",
     "name" : "Back-office — tableau de bord"
+  }, {
+    "description" : "Catégories, produits et unités",
+    "name" : "Back-office — référentiels"
   } ],
   "paths" : {
     "/api/v1/admin/admins" : {
@@ -645,6 +651,495 @@
         "tags" : [ "Back-office — authentification" ]
       }
     },
+    "/api/v1/admin/catalog/categories" : {
+      "get" : {
+        "operationId" : "categories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Catégories (actives et désactivées)",
+        "tags" : [ "Back-office — référentiels" ]
+      },
+      "post" : {
+        "description" : "Le code ne pourra plus changer.",
+        "operationId" : "createCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewCategory"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Créer une catégorie",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/categories/{categoryId}" : {
+      "put" : {
+        "description" : "Libellés et ordre ; version lue obligatoire.",
+        "operationId" : "updateCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier une catégorie",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/categories/{categoryId}/activation" : {
+      "post" : {
+        "operationId" : "activateCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Activer une catégorie",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/categories/{categoryId}/deactivation" : {
+      "post" : {
+        "description" : "Ses produits disparaissent du catalogue public sans être modifiés.",
+        "operationId" : "deactivateCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Désactiver une catégorie",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/products" : {
+      "get" : {
+        "operationId" : "products",
+        "parameters" : [ {
+          "description" : "Seulement les produits de cette catégorie",
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Produits (actifs et désactivés)",
+        "tags" : [ "Back-office — référentiels" ]
+      },
+      "post" : {
+        "description" : "Dans une catégorie active ; le code ne pourra plus changer.",
+        "operationId" : "createProduct",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewProduct"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Créer un produit",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/products/{productId}" : {
+      "put" : {
+        "description" : "Catégorie, libellés et ordre ; version lue obligatoire.",
+        "operationId" : "updateProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier un produit",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/products/{productId}/activation" : {
+      "post" : {
+        "description" : "Sa catégorie doit être active.",
+        "operationId" : "activateProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Activer un produit",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/products/{productId}/deactivation" : {
+      "post" : {
+        "operationId" : "deactivateProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Désactiver un produit",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/units" : {
+      "get" : {
+        "operationId" : "units",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UnitView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Unités (actives et désactivées)",
+        "tags" : [ "Back-office — référentiels" ]
+      },
+      "post" : {
+        "description" : "Facteur vers le kg facultatif (absent = pas de conversion fiable), immuable ensuite.",
+        "operationId" : "createUnit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewUnit"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Créer une unité",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/units/{unitCode}" : {
+      "put" : {
+        "description" : "Libellés et ordre seulement ; version lue obligatoire.",
+        "operationId" : "updateUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "unitCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnitChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Modifier une unité",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/units/{unitCode}/activation" : {
+      "post" : {
+        "operationId" : "activateUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "unitCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Activer une unité",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
+    "/api/v1/admin/catalog/units/{unitCode}/deactivation" : {
+      "post" : {
+        "operationId" : "deactivateUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "unitCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Désactiver une unité",
+        "tags" : [ "Back-office — référentiels" ]
+      }
+    },
     "/api/v1/admin/dashboard/stats" : {
       "get" : {
         "description" : "Un compte à plusieurs rôles compte dans chacun ; comptes internes exclus.",
@@ -1132,6 +1627,26 @@
         "tags" : [ "Authentification" ]
       }
     },
+    "/api/v1/catalog" : {
+      "get" : {
+        "description" : "Sans authentification. En-tête ETag : renvoyer If-None-Match pour obtenir 304 quand rien n'a changé. Libellés en français, éwé et kabiyè (null si non traduit : afficher le français).",
+        "operationId" : "catalog",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicCatalog"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Référentiels actifs",
+        "tags" : [ "Référentiels" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "me",
@@ -1422,6 +1937,80 @@
           }
         }
       },
+      "CategoryChanges" : {
+        "type" : "object",
+        "properties" : {
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "names", "sortOrder", "version" ]
+      },
+      "CategoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "products" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductItem"
+            }
+          }
+        }
+      },
+      "CategoryView" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "productCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "description" : "Changement de mot de passe (les autres sessions sont révoquées)",
@@ -1500,6 +2089,27 @@
             "format" : "int64"
           }
         }
+      },
+      "LocalizedText" : {
+        "type" : "object",
+        "properties" : {
+          "ee" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "fr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "kbp" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "fr" ]
       },
       "LoginRequest" : {
         "type" : "object",
@@ -1621,6 +2231,77 @@
           }
         }
       },
+      "NewCategory" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 48,
+            "minLength" : 0,
+            "pattern" : "^[A-Z][A-Z0-9_]*$"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "code", "names", "sortOrder" ]
+      },
+      "NewProduct" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string",
+            "maxLength" : 48,
+            "minLength" : 0,
+            "pattern" : "^[A-Z][A-Z0-9_]*$"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "categoryId", "code", "names", "sortOrder" ]
+      },
+      "NewUnit" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0,
+            "pattern" : "^[A-Z][A-Z0-9_]*$"
+          },
+          "kgFactor" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9]\\d{0,10})(\\.\\d{1,3})?$"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "code", "names", "sortOrder" ]
+      },
       "OtpRequest" : {
         "type" : "object",
         "description" : "Demande d'un code OTP par SMS",
@@ -1717,6 +2398,104 @@
         },
         "required" : [ "newPassword", "otp", "phone" ]
       },
+      "ProductChanges" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "categoryId", "names", "sortOrder", "version" ]
+      },
+      "ProductItem" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          }
+        }
+      },
+      "ProductView" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "categoryCode" : {
+            "type" : "string"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PublicCatalog" : {
+        "type" : "object",
+        "properties" : {
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryItem"
+            }
+          },
+          "regions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegionItem"
+            }
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitItem"
+            }
+          }
+        }
+      },
       "ReasonRequest" : {
         "type" : "object",
         "description" : "Motif obligatoire d'une suspension, réactivation ou désactivation (consigné)",
@@ -1747,6 +2526,17 @@
           }
         },
         "required" : [ "refreshToken" ]
+      },
+      "RegionItem" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          }
+        }
       },
       "RegisterRequest" : {
         "type" : "object",
@@ -1933,6 +2723,68 @@
           "userId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "UnitChanges" : {
+        "type" : "object",
+        "properties" : {
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "names", "sortOrder", "version" ]
+      },
+      "UnitItem" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "kgFactor" : {
+            "type" : "string"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          }
+        }
+      },
+      "UnitView" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "kgFactor" : {
+            "type" : "string"
+          },
+          "names" : {
+            "$ref" : "#/components/schemas/LocalizedText"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

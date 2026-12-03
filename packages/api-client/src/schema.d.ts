@@ -282,6 +282,237 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/catalog/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Catégories (actives et désactivées) */
+    get: operations['categories'];
+    put?: never;
+    /**
+     * Créer une catégorie
+     * @description Le code ne pourra plus changer.
+     */
+    post: operations['createCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/categories/{categoryId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Modifier une catégorie
+     * @description Libellés et ordre ; version lue obligatoire.
+     */
+    put: operations['updateCategory'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/categories/{categoryId}/activation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Activer une catégorie */
+    post: operations['activateCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/categories/{categoryId}/deactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Désactiver une catégorie
+     * @description Ses produits disparaissent du catalogue public sans être modifiés.
+     */
+    post: operations['deactivateCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Produits (actifs et désactivés) */
+    get: operations['products'];
+    put?: never;
+    /**
+     * Créer un produit
+     * @description Dans une catégorie active ; le code ne pourra plus changer.
+     */
+    post: operations['createProduct'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/products/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Modifier un produit
+     * @description Catégorie, libellés et ordre ; version lue obligatoire.
+     */
+    put: operations['updateProduct'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/products/{productId}/activation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Activer un produit
+     * @description Sa catégorie doit être active.
+     */
+    post: operations['activateProduct'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/products/{productId}/deactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Désactiver un produit */
+    post: operations['deactivateProduct'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/units': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Unités (actives et désactivées) */
+    get: operations['units'];
+    put?: never;
+    /**
+     * Créer une unité
+     * @description Facteur vers le kg facultatif (absent = pas de conversion fiable), immuable ensuite.
+     */
+    post: operations['createUnit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/units/{unitCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Modifier une unité
+     * @description Libellés et ordre seulement ; version lue obligatoire.
+     */
+    put: operations['updateUnit'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/units/{unitCode}/activation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Activer une unité */
+    post: operations['activateUnit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/catalog/units/{unitCode}/deactivation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Désactiver une unité */
+    post: operations['deactivateUnit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/dashboard/stats': {
     parameters: {
       query?: never;
@@ -543,6 +774,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/catalog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Référentiels actifs
+     * @description Sans authentification. En-tête ETag : renvoyer If-None-Match pour obtenir 304 quand rien n'a changé. Libellés en français, éwé et kabiyè (null si non traduit : afficher le français).
+     */
+    get: operations['catalog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me': {
     parameters: {
       query?: never;
@@ -699,6 +950,35 @@ export interface components {
       targetType?: string;
       userAgent?: string;
     };
+    CategoryChanges: {
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+      /** Format: int64 */
+      version: number;
+    };
+    CategoryItem: {
+      code?: string;
+      /** Format: uuid */
+      id?: string;
+      names?: components['schemas']['LocalizedText'];
+      products?: components['schemas']['ProductItem'][];
+    };
+    CategoryView: {
+      active?: boolean;
+      code?: string;
+      /** Format: uuid */
+      id?: string;
+      names?: components['schemas']['LocalizedText'];
+      /** Format: int64 */
+      productCount?: number;
+      /** Format: int32 */
+      sortOrder?: number;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
+    };
     /** @description Changement de mot de passe (les autres sessions sont révoquées) */
     ChangePasswordRequest: {
       currentPassword: string;
@@ -740,6 +1020,11 @@ export interface components {
       regionAvailable?: boolean;
       /** Format: int64 */
       totalUsers?: number;
+    };
+    LocalizedText: {
+      ee?: string;
+      fr: string;
+      kbp?: string;
     };
     /** @description Connexion par numéro et mot de passe */
     LoginRequest: {
@@ -803,6 +1088,27 @@ export interface components {
       /** @description Secret en Base32, pour une saisie manuelle */
       secret?: string;
     };
+    NewCategory: {
+      code: string;
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+    };
+    NewProduct: {
+      /** Format: uuid */
+      categoryId: string;
+      code: string;
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+    };
+    NewUnit: {
+      code: string;
+      kgFactor?: string;
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+    };
     /** @description Demande d'un code OTP par SMS */
     OtpRequest: {
       /** @example +22890123456 */
@@ -841,6 +1147,42 @@ export interface components {
       /** @example +22890123456 */
       phone: string;
     };
+    ProductChanges: {
+      /** Format: uuid */
+      categoryId: string;
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+      /** Format: int64 */
+      version: number;
+    };
+    ProductItem: {
+      code?: string;
+      /** Format: uuid */
+      id?: string;
+      names?: components['schemas']['LocalizedText'];
+    };
+    ProductView: {
+      active?: boolean;
+      categoryCode?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      code?: string;
+      /** Format: uuid */
+      id?: string;
+      names?: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder?: number;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
+    };
+    PublicCatalog: {
+      categories?: components['schemas']['CategoryItem'][];
+      regions?: components['schemas']['RegionItem'][];
+      units?: components['schemas']['UnitItem'][];
+    };
     /** @description Motif obligatoire d'une suspension, réactivation ou désactivation (consigné) */
     ReasonRequest: {
       /** @example Annonces frauduleuses signalées par plusieurs acheteurs */
@@ -855,6 +1197,10 @@ export interface components {
        */
       deviceId?: string;
       refreshToken: string;
+    };
+    RegionItem: {
+      code?: string;
+      names?: components['schemas']['LocalizedText'];
     };
     /** @description Inscription après vérification du numéro par OTP */
     RegisterRequest: {
@@ -973,6 +1319,30 @@ export interface components {
       tokenType?: string;
       /** Format: uuid */
       userId?: string;
+    };
+    UnitChanges: {
+      names: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder: number;
+      /** Format: int64 */
+      version: number;
+    };
+    UnitItem: {
+      code?: string;
+      kgFactor?: string;
+      names?: components['schemas']['LocalizedText'];
+    };
+    UnitView: {
+      active?: boolean;
+      code?: string;
+      kgFactor?: string;
+      names?: components['schemas']['LocalizedText'];
+      /** Format: int32 */
+      sortOrder?: number;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      version?: number;
     };
     /** @description Modification du profil ; un champ absent reste inchangé */
     UpdateProfileRequest: {
@@ -1425,6 +1795,351 @@ export interface operations {
       };
     };
   };
+  categories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CategoryView'][];
+        };
+      };
+    };
+  };
+  createCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewCategory'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CategoryView'];
+        };
+      };
+    };
+  };
+  updateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        categoryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CategoryChanges'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CategoryView'];
+        };
+      };
+    };
+  };
+  activateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        categoryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CategoryView'];
+        };
+      };
+    };
+  };
+  deactivateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        categoryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CategoryView'];
+        };
+      };
+    };
+  };
+  products: {
+    parameters: {
+      query?: {
+        /** @description Seulement les produits de cette catégorie */
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductView'][];
+        };
+      };
+    };
+  };
+  createProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewProduct'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductView'];
+        };
+      };
+    };
+  };
+  updateProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductChanges'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductView'];
+        };
+      };
+    };
+  };
+  activateProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductView'];
+        };
+      };
+    };
+  };
+  deactivateProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductView'];
+        };
+      };
+    };
+  };
+  units: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitView'][];
+        };
+      };
+    };
+  };
+  createUnit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewUnit'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitView'];
+        };
+      };
+    };
+  };
+  updateUnit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        unitCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UnitChanges'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitView'];
+        };
+      };
+    };
+  };
+  activateUnit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        unitCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitView'];
+        };
+      };
+    };
+  };
+  deactivateUnit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        unitCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitView'];
+        };
+      };
+    };
+  };
   stats: {
     parameters: {
       query?: never;
@@ -1783,6 +2498,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  catalog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicCatalog'];
         };
       };
     };
