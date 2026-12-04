@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useIsOffline } from '@/components/network-banner';
+import { PartyCard } from '@/components/party-card';
 import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { problemOf, useMe } from '@/lib/account';
 import { catalogLabels, useCatalog } from '@/lib/catalog';
@@ -48,6 +49,12 @@ export default function ListingScreen() {
     <Screen>
       <Stack.Screen options={{ title: product }} />
       {offline ? <Banner tone="offline" message={t('listing.cachedOffline')} /> : null}
+      {data.status === 'REMOVED' ? (
+        <Banner
+          tone="danger"
+          message={[t('trust.listingRemoved'), data.removalReason].filter(Boolean).join(' ')}
+        />
+      ) : null}
       <Photos listing={data} />
       <Card>
         <Text variant="title">{product}</Text>
@@ -105,14 +112,20 @@ export default function ListingScreen() {
           <Text>{data.description}</Text>
         </Card>
       ) : null}
-      <Card>
-        <Text variant="bodyStrong">{t('listing.seller')}</Text>
-        <Text>
-          {data.seller?.displayName}
-          {data.seller?.verified ? ` · ${t('listing.verified')}` : ''}
-        </Text>
-      </Card>
+      <PartyCard title={t('listing.seller')} party={data.seller} />
       <RequestAction listing={data} />
+      {data.mine ? null : (
+        <Button
+          variant="text"
+          label={t('report.listing')}
+          onPress={() =>
+            router.push({
+              pathname: '/report',
+              params: { targetType: 'LISTING', targetId: data.id ?? '', subject: product },
+            })
+          }
+        />
+      )}
     </Screen>
   );
 }

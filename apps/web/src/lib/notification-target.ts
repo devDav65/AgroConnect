@@ -14,6 +14,11 @@ export function notificationHref(notification: {
       return `/account/orders/${id}`;
     case 'CONVERSATION':
       return `/account/messages/${id}`;
+    case 'ACCOUNT':
+      return '/account/verification';
+    case 'DISPUTE':
+      return `/account/disputes/${id}`;
+    // LISTING (annonce retirée) : le web n'a pas d'écran « mes annonces » ; le texte suffit.
     default:
       return null;
   }

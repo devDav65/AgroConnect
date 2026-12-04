@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { call } from '@/api/client';
 import { useIsOffline } from '@/components/network-banner';
+import { OrderDispute, OrderRating } from '@/components/order-trust';
+import { PartyCard } from '@/components/party-card';
 import { ProblemBanner } from '@/components/problem-banner';
 import {
   Banner,
@@ -155,14 +157,8 @@ export default function OrderScreen() {
         {data.deliveryDate ? (
           <Text>{t('trade.deliveryOn', { date: formatDateLome(data.deliveryDate) })}</Text>
         ) : null}
-        {other?.displayName ? (
-          <Text variant="small" color={colors.textMuted}>
-            {t(role === 'BUYER' ? 'trade.withSeller' : 'trade.withBuyer', {
-              name: other.displayName,
-            })}
-          </Text>
-        ) : null}
       </Card>
+      <PartyCard title={t(`trade.roles.${role === 'BUYER' ? 'SELLER' : 'BUYER'}`)} party={other} />
       <Card>
         <Text variant="bodyStrong">
           {t('trade.order.payment', {
@@ -186,6 +182,7 @@ export default function OrderScreen() {
           {data.cancelReason ? <Text>« {data.cancelReason} »</Text> : null}
         </Card>
       ) : null}
+      <OrderRating order={data} />
       <Card>
         <Text variant="bodyStrong">{t('trade.order.history')}</Text>
         {(data.history ?? []).map((step) => (
@@ -233,6 +230,7 @@ export default function OrderScreen() {
           ))}
         </View>
       )}
+      <OrderDispute order={data} />
       <Button
         variant="text"
         label={t('trade.order.viewNegotiation')}

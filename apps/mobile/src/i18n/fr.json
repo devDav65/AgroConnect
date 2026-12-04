@@ -172,7 +172,10 @@
     "neededByPast": "La date souhaitée est déjà passée.",
     "neededByTooFar": "La date souhaitée doit être dans moins d'un an.",
     "deliveryDatePast": "La date de livraison est déjà passée.",
-    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an."
+    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an.",
+    "reasonRequired": "Choisissez un motif.",
+    "starsRequired": "Choisissez une note de 1 à 5 étoiles.",
+    "disputeTooShort": "Décrivez le problème en 10 caractères au moins."
   },
   "errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -251,7 +254,23 @@
     "CONVERSATION_NOT_FOUND": "Cette conversation n'existe pas ou n'est plus visible.",
     "CONVERSATION_SOURCE_INVALID": "Impossible d'écrire ici : vous n'êtes pas partie à cette demande, ou le producteur n'a pas encore fait de proposition.",
     "MESSAGE_NOT_FOUND": "Ce message n'existe pas ou n'est plus visible.",
-    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages."
+    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages.",
+    "VERIFICATION_NOT_FOUND": "Aucune demande de vérification trouvée.",
+    "VERIFICATION_ALREADY_PENDING": "Une demande de vérification est déjà en cours d'examen.",
+    "VERIFICATION_ALREADY_VERIFIED": "Votre compte est déjà vérifié.",
+    "VERIFICATION_CONSENT_REQUIRED": "Vous devez accepter le traitement de votre pièce d'identité pour continuer.",
+    "VERIFICATION_ALREADY_DECIDED": "Cette demande a déjà été traitée.",
+    "REPORT_NOT_FOUND": "Ce signalement n'existe pas.",
+    "REPORT_ALREADY_EXISTS": "Vous avez déjà signalé ce contenu. L'équipe AgriConnect va l'examiner.",
+    "REPORT_TARGET_INVALID": "Vous ne pouvez pas signaler votre propre contenu ni votre propre compte.",
+    "REPORT_ALREADY_RESOLVED": "Ce signalement a déjà été traité.",
+    "REPORT_ACTION_INVALID": "Cette mesure ne correspond pas au contenu signalé.",
+    "RATING_NOT_ALLOWED": "L'évaluation n'est possible que pour une commande terminée, dans les 14 jours.",
+    "RATING_ALREADY_EXISTS": "Vous avez déjà évalué cette commande.",
+    "DISPUTE_NOT_FOUND": "Ce litige n'existe pas ou n'est plus visible.",
+    "DISPUTE_NOT_ALLOWED": "Un litige n'est possible que sur une commande non annulée, jusqu'à 30 jours après sa fin.",
+    "DISPUTE_ALREADY_OPEN": "Un litige est déjà ouvert sur cette commande.",
+    "DISPUTE_ALREADY_CLOSED": "Ce litige est déjà clos."
   },
   "tabs": {
     "buy": "Acheter",
@@ -322,7 +341,6 @@
     "distanceUnder1": "à moins d'1 km",
     "description": "Description",
     "seller": "Vendeur",
-    "verified": "compte vérifié",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "photoN": "Photo {{n}} sur {{total}}"
@@ -430,7 +448,8 @@
       "PUBLISHED": "En ligne",
       "PAUSED": "En pause (invisible)",
       "CLOSED": "Clôturée",
-      "EXPIRED": "Expirée"
+      "EXPIRED": "Expirée",
+      "REMOVED": "Retirée par la modération"
     },
     "expiresAt": "Visible jusqu'au {{date}}",
     "edit": "Modifier la quantité ou le prix",
@@ -724,7 +743,8 @@
     "roles": {
       "BUYER": "Acheteur",
       "SELLER": "Vendeur"
-    }
+    },
+    "hidden": "Message masqué par la modération"
   },
   "notifications": {
     "title": "Notifications",
@@ -732,7 +752,7 @@
     "linkUnread_one": "Notifications ({{count}} nouvelle)",
     "linkUnread_other": "Notifications ({{count}} nouvelles)",
     "empty": "Aucune notification.",
-    "emptyHint": "Vous serez prévenu ici des demandes, offres, commandes et messages.",
+    "emptyHint": "Vous serez prévenu ici des demandes, offres, commandes, messages et décisions de l'équipe AgriConnect.",
     "loadError": "Impossible de charger les notifications.",
     "cachedOffline": "Hors ligne : notifications déjà chargées.",
     "readAll": "Tout marquer comme lu",
@@ -753,7 +773,165 @@
       "ORDER_CANCELLED": "{{name}} a annulé la commande : {{product}}.",
       "MESSAGE_RECEIVED_one": "{{name}} vous a écrit à propos de {{product}}.",
       "MESSAGE_RECEIVED_other": "{{name}} vous a envoyé {{count}} messages à propos de {{product}}.",
+      "VERIFICATION_APPROVED": "Votre identité est vérifiée : le badge « Vérifié » apparaît sur votre profil et vos annonces.",
+      "VERIFICATION_REJECTED": "Votre demande de vérification d'identité a été refusée. Consultez le motif pour envoyer une nouvelle demande.",
+      "LISTING_REMOVED": "Votre annonce {{product}} a été retirée par la modération.",
+      "RATING_RECEIVED": "{{name}} a évalué la commande : {{product}}. Évaluez-la à votre tour pour voir sa note.",
+      "RATING_PUBLISHED": "Une évaluation de la commande {{product}} est publiée.",
+      "DISPUTE_OPENED": "Un litige a été ouvert sur une de vos commandes. Le support AgriConnect va vous contacter.",
+      "DISPUTE_CLOSED": "Un litige vous concernant a été clos. Consultez la conclusion du support.",
       "UNKNOWN": "Nouvelle activité sur votre compte."
     }
+  },
+  "trust": {
+    "verified": "Vérifié",
+    "verifiedA11y": "Compte vérifié : identité contrôlée par l'équipe AgriConnect",
+    "ratingSummary_one": "{{average}} sur 5 · {{count}} évaluation",
+    "ratingSummary_other": "{{average}} sur 5 · {{count}} évaluations",
+    "noRatings": "Pas encore d'évaluation",
+    "listingRemoved": "Cette annonce a été retirée par la modération.",
+    "listingRemovedOwner": "L'équipe AgriConnect a retiré cette annonce : elle n'est plus visible et ne peut pas être republiée.",
+    "removalReason": "Motif : {{reason}}"
+  },
+  "report": {
+    "screenTitle": "Signaler",
+    "listing": "Signaler cette annonce",
+    "user": "Signaler ce compte",
+    "message": "Signaler ce message",
+    "messageTitle": "Signaler ce message ?",
+    "messageConfirm": "L'équipe AgriConnect pourra lire ce message et les 5 précédents de la conversation.",
+    "messageHint": "Appui long pour signaler ce message",
+    "titles": {
+      "LISTING": "Signaler une annonce",
+      "MESSAGE": "Signaler un message",
+      "USER": "Signaler un compte"
+    },
+    "intro": "L'équipe AgriConnect examinera votre signalement. Un signalement abusif peut entraîner la suspension de votre compte.",
+    "reason": "Motif",
+    "reasons": {
+      "FRAUD": "Arnaque ou fraude",
+      "PROHIBITED": "Produit interdit",
+      "WRONG_INFO": "Informations fausses",
+      "SPAM": "Publicité ou spam",
+      "ABUSE": "Propos insultants ou menaçants",
+      "OTHER": "Autre motif"
+    },
+    "reasonHints": {
+      "FRAUD": "Demande de paiement suspecte, fausse identité…",
+      "PROHIBITED": "Produit dont la vente est interdite",
+      "WRONG_INFO": "Prix, quantité ou produit trompeurs",
+      "SPAM": "Messages répétés ou sans rapport",
+      "ABUSE": "Insultes, menaces, harcèlement",
+      "OTHER": "Précisez dans le commentaire"
+    },
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Ce que l'équipe doit savoir. 500 caractères au plus.",
+    "send": "Envoyer le signalement",
+    "offline": "Connexion nécessaire pour envoyer un signalement.",
+    "sentTitle": "Signalement envoyé",
+    "sentMessage": "Merci. L'équipe AgriConnect va l'examiner.",
+    "invalid": "Ce contenu ne peut pas être signalé."
+  },
+  "verification": {
+    "title": "Vérification d'identité",
+    "link": {
+      "UNVERIFIED": "Faire vérifier mon identité",
+      "PENDING": "Vérification d'identité : en cours",
+      "VERIFIED": "Identité vérifiée",
+      "REJECTED": "Vérification refusée : voir le motif"
+    },
+    "loadError": "Impossible d'afficher votre vérification.",
+    "statusLabel": "Statut de votre compte",
+    "statuses": {
+      "UNVERIFIED": "Non vérifié",
+      "PENDING": "En cours d'examen",
+      "VERIFIED": "Vérifié",
+      "REJECTED": "Refusé"
+    },
+    "statusHints": {
+      "UNVERIFIED": "Faites vérifier votre identité : le badge « Vérifié » rassure vos acheteurs et vendeurs.",
+      "PENDING": "L'équipe AgriConnect examine votre pièce d'identité. Vous recevrez une notification.",
+      "VERIFIED": "Le badge « Vérifié » apparaît sur votre profil et vos annonces.",
+      "REJECTED": "Votre demande a été refusée. Vous pouvez en envoyer une nouvelle."
+    },
+    "submittedAt": "Demande envoyée le {{date}}",
+    "rejectionReason": "Motif : {{reason}}",
+    "step1": "1. Votre accord",
+    "consentText": "AgriConnect utilise la photo de votre pièce d'identité uniquement pour vérifier votre identité. Les photos sont gardées dans un espace privé, vues seulement par l'équipe de vérification, puis supprimées 30 jours après la décision. Seule la décision est conservée.",
+    "consentAccept": "J'accepte que ma pièce d'identité soit utilisée pour vérifier mon identité",
+    "consentVersion": "Version du texte : {{version}}",
+    "consentFirst": "Acceptez d'abord le texte ci-dessus.",
+    "step2": "2. Recto de la pièce d'identité",
+    "step3": "3. Verso (facultatif)",
+    "frontHint": "Une pièce d'identité officielle, entière, lisible, sans reflet.",
+    "backHint": "Si votre pièce a des informations au dos.",
+    "frontPreview": "Aperçu du recto",
+    "backPreview": "Aperçu du verso",
+    "takePhoto": "Prendre une photo",
+    "fromLibrary": "Choisir dans la galerie",
+    "remove": "Retirer cette photo",
+    "permissionDenied": {
+      "camera": "Autorisez l'accès à l'appareil photo dans les réglages du téléphone.",
+      "library": "Autorisez l'accès aux photos dans les réglages du téléphone."
+    },
+    "frontRequired": "Ajoutez d'abord la photo du recto.",
+    "send": "Envoyer ma demande",
+    "sent": "Demande envoyée. Les photos ont été supprimées de votre téléphone.",
+    "retakeAfterError": "Par sécurité, les photos ont été supprimées du téléphone : reprenez-les pour réessayer.",
+    "offline": "Connexion nécessaire pour envoyer vos justificatifs. Rien n'est gardé en attente sur le téléphone.",
+    "privacy": "Les photos ne sont jamais enregistrées dans votre galerie et sont supprimées du téléphone après l'envoi."
+  },
+  "rating": {
+    "title": "Évaluation",
+    "mine": "Votre évaluation",
+    "theirs": "Évaluation de l'autre partie",
+    "theirsHidden": "L'évaluation de l'autre partie sera visible dès qu'elle sera publiée.",
+    "closed": "Le délai pour évaluer cette commande est passé.",
+    "blind": "Notez l'autre partie. Votre note reste cachée jusqu'à ce qu'elle vous évalue aussi, ou jusqu'au {{date}}. Elle ne pourra plus être modifiée.",
+    "yourRating": "Votre note",
+    "chooseStars": "Touchez une étoile pour choisir une note.",
+    "starsOutOf5_one": "{{count}} étoile sur 5",
+    "starsOutOf5_other": "{{count}} étoiles sur 5",
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Visible avec votre note. 300 caractères au plus.",
+    "send": "Envoyer mon évaluation"
+  },
+  "dispute": {
+    "title": "Litige",
+    "newTitle": "Ouvrir un litige",
+    "mine": "Mes litiges",
+    "problemTitle": "Un problème avec cette commande ?",
+    "problemHint": "Si vous ne trouvez pas d'accord avec l'autre partie, le support AgriConnect peut vous aider.",
+    "open": "Ouvrir un litige",
+    "mediationTitle": "Médiation par le support AgriConnect",
+    "mediation": "Le support aide les deux parties à trouver un accord. AgriConnect ne détient pas l'argent des commandes : il n'y a ni remboursement ni pénalité automatique.",
+    "description": "Ce qui s'est passé",
+    "descriptionHint": "De 10 à 1 000 caractères. Lu par le support et par l'autre partie.",
+    "send": "Ouvrir le litige",
+    "offline": "Connexion nécessaire pour ouvrir un litige.",
+    "created": "Litige ouvert. Le support AgriConnect va vous contacter.",
+    "cachedOffline": "Hors connexion : informations chargées précédemment.",
+    "loadError": "Impossible d'afficher ce litige.",
+    "listError": "Impossible de charger vos litiges.",
+    "empty": "Aucun litige.",
+    "emptyHint": "Un litige s'ouvre depuis la fiche d'une commande.",
+    "statusLabel": "Statut",
+    "statuses": {
+      "OPEN": "En cours de médiation",
+      "RESOLVED": "Clos : accord trouvé",
+      "REJECTED": "Clos : non fondé"
+    },
+    "statusHints": {
+      "OPEN": "Le support examine la situation avec les deux parties.",
+      "RESOLVED": "Le support a constaté un accord entre les parties.",
+      "REJECTED": "Le support a estimé que le litige n'était pas fondé."
+    },
+    "openedByYou": "Ouvert par vous le {{date}}",
+    "openedBy": "Ouvert par {{name}} le {{date}}",
+    "byYou": "Ouvert par vous",
+    "byOther": "Ouvert par {{name}}",
+    "conclusion": "Conclusion du support",
+    "closedAt": "Clos le {{date}}",
+    "viewOrder": "Voir la commande"
   }
 }

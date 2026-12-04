@@ -7,6 +7,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { call } from '@/api/client';
 import { ContactButton } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
+import { PartyCard } from '@/components/party-card';
 import { ProblemBanner } from '@/components/problem-banner';
 import { requestLines } from '@/components/purchase-request-card';
 import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
@@ -151,6 +152,10 @@ export default function PurchaseRequestScreen() {
           <Text>{data.message}</Text>
         </Card>
       ) : null}
+      <PartyCard
+        title={t(`messaging.roles.${data.viewerRole === 'BUYER' ? 'SELLER' : 'BUYER'}`)}
+        party={data.viewerRole === 'BUYER' ? data.seller : data.buyer}
+      />
       {data.listingId ? (
         <Button
           variant="secondary"

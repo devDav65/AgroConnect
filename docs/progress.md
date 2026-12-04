@@ -3,13 +3,76 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **fait, vérifié, en attente de PR** (plan validé le 2026-12-04)
-- **Branche** : `phase3/lot10b-admin-moderation`, créée depuis `main` à jour (après fusion de la PR #14)
-- **Lot précédent** : 10a — Confiance, backend → **fusionné via la PR #14** le 2026-12-04 (commit de fusion `609671b`), CI verte
-- **Lots antérieurs** : 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **terminé, fusion après CI verte** (PR #16)
+- **Branche** : `phase3/lot10c-trust-screens`, créée depuis `main` à jour (après fusion de la PR #15)
+- **Lot précédent** : 10b — Back-office de modération → **fusionné via la PR #15** le 2026-12-04 (commit de fusion `32de838`), CI verte
+- **Lots antérieurs** : 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 10b — fait (back-office de modération)
+## Lot 10c — terminé, fusion après CI verte (PR #16) (écrans de confiance, mobile et web)
+
+Commits sur `phase3/lot10c-trust-screens` : `7b22812` (docs : lot 10b fusionné, règle 13 de CLAUDE.md), `a3f41e5` (plan), `9a424fe` (`feat(shared)`), `206b649`, `4d6ffc7`, `8d945aa` (`feat(mobile)`), `71aed00` (`feat(web)` badge et signalement), `0f3ca92` (`feat(storage)` CORS du bucket privé en dev), `92b9f83` (`refactor(shared)` flux d'envoi des justificatifs), `ec663ef` (`feat(web)` vérification, évaluation, litiges), puis ce journal. Aucun changement d'API (`make gen-api` sans écart).
+
+- **Partagé** : schémas zod du signalement, de l'évaluation et du litige, `canOfferDispute`, `canRequestVerification`, constantes des justificatifs (JPEG, 8 Mo, 1280 px, qualité 0,7), 16 codes d'erreur de modération, 7 types de notification (sujets `ACCOUNT`, `LISTING`, `DISPUTE`), et `sendVerification` (flux commun au mobile et au web : consentement, connexion vérifiée, URL pré-signée puis PUT direct vers le bucket privé, dépôt de la demande, purge des photos dans tous les cas).
+- **Badge « Vérifié »** sur les cartes d'annonce et sur le bloc vendeur ou partie (annonce, demande, négociation, commande) avec la note moyenne publique et « Signaler ce compte » (absent pour soi-même sur mobile).
+- **Contenus modérés** : annonce `REMOVED` (bandeau public, statut et motif pour le propriétaire sur mobile), message masqué (« Message masqué par la modération »), notifications de vérification, de retrait et de litige.
+- **Signalement** : écran ou page avec motifs (radios), commentaire facultatif, désactivé hors ligne. Mobile : bouton sur l'annonce et la partie, appui long sur le message d'un autre. Web : liens sur l'annonce, la partie et le message.
+- **Vérification d'identité** : statut (motif du refus), consentement, recto et verso facultatif, envoi direct au bucket privé.
+  - Mobile : photo de l'appareil ou de la galerie (`exif: false`, pas de `saveToPhotos`), réduite et réencodée par `expo-image-manipulator`, gardée seulement dans `cache/identity-tmp/` ; copie du sélecteur supprimée ; dossier vidé après chaque envoi (réussi ou non), à l'ouverture et à la fermeture de l'écran, à la perte du réseau et au démarrage ; aperçu `expo-image` sans cache ; requête `moderation` jamais persistée.
+  - Web : fichier redessiné dans un canvas (orientation appliquée, 1280 px, JPEG 0,7, sans métadonnées) et gardé en mémoire uniquement ; PUT `fetch` sans cookies ni referrer ; aperçu par URL `blob:` révoquée ; CSP `connect-src` et `img-src` avec l'origine du stockage.
+  - Connexion exigée partout, aucune file d'attente : message « Connexion nécessaire… », bouton désactivé.
+- **Évaluation** (commande `COMPLETED`) : 5 étoiles (zones de 48 dp), commentaire facultatif, règle de l'aveugle expliquée avec la date limite, notes publiées affichées.
+- **Litiges** : carte sur la commande non annulée, création (10 à 1000 caractères), « Mes litiges », détail (statut, description, conclusion du support, rappel « médiation seulement »).
+- **Backend** : `app.storage.private-bucket-upload-origins` (dev : `WEB_ALLOWED_ORIGINS`) pose au démarrage une règle CORS sur le bucket privé (PUT, en-tête `content-type`, origines listées) ; `PrivateBucketCorsIntegrationTest`.
+
+- **Correctif après test sur téléphone** (`fix(mobile)`, avant la fusion) : après la connexion, l'application ouvrait « Signaler » sans cible (« Ce contenu ne peut pas être signalé »). Sans ancre, Expo Router prend comme écran de repli la première route disponible dans l'ordre des fichiers, et c'était `/report` depuis le lot 10c. Le `_layout` racine déclare maintenant `unstable_settings.anchor = '(app)/(tabs)'` ; test `login-redirect.test.tsx` sur le vrai `_layout` et toutes les routes réelles (connexion → accueil, déconnexion → écran de connexion).
+
+- **Correctif annexe** (`fix(mobile)`) : les écrans `my-listings/[id]` et `my-listings/edit` (lot 6b) n'étaient pas déclarés dans le `_layout` racine, donc hors de la garde de connexion : un lien direct les ouvrait sans session (l'API refusait les données). Ils sont maintenant dans le groupe « connecté », avec leur titre ; test sur les liens directs sans session.
+
+### Décisions du lot 10c
+
+- D1-A, D2-A et D3 : voir le plan ci-dessous.
+- `sendVerification` déplacé dans `packages/shared` (dépendances injectées) pour que le web et le mobile suivent exactement les mêmes règles.
+- Après un échec d'envoi, les photos sont oubliées et doivent être reprises (rien n'est gardé, même en mémoire).
+- Notification de retrait d'annonce sur le web : sans lien (le web n'a pas d'écran « mes annonces ») ; sur mobile, elle ouvre l'annonce du propriétaire.
+- Web : se signaler soi-même n'est pas masqué sur les pages publiques ; le serveur refuse avec `REPORT_TARGET_INVALID`, message clair.
+
+### Tester le lot 10c
+
+```bash
+make up && make backend && make web    # http://localhost:3000
+make mobile                            # Expo Go (même Wi-Fi)
+```
+
+1. Web, compte acheteur : « Mon compte » → « Vérification d'identité » → cocher l'accord → choisir une photo (recto) → « Envoyer » : statut « En cours d'examen ». Dans l'admin (lot 10b), la pièce s'affiche ; « Valider » → badge « Vérifié » sur l'annonce et le bloc vendeur.
+2. Mobile : même parcours depuis « Compte » (appareil photo puis galerie). Après l'envoi, la photo n'apparaît pas dans la galerie du téléphone. Mode avion : bandeau, boutons désactivés, photos déjà prises supprimées.
+3. Annonce d'un autre → « Signaler cette annonce » → motif → envoyé ; un 2e signalement → « Vous avez déjà signalé ce contenu ».
+4. Commande menée jusqu'à « Terminée » : « Votre évaluation » (étoiles) → la note de l'autre reste cachée jusqu'à sa propre évaluation.
+5. Commande non annulée → « Ouvrir un litige » → description → page du litige « En cours de médiation » ; l'autre partie le voit dans « Mes litiges ».
+6. Retirer l'annonce ou masquer un message depuis l'admin : bandeau « retirée », « Message masqué par la modération », notification.
+
+### Vérifications faites
+
+- `make test` : backend 322 tests verts (dont 2 nouveaux), JS vert (mobile 78 tests Jest, web 64 Vitest, shared avec les tests de `sendVerification`) ; `make lint` vert ; Prettier ; build de production du web ; `make gen-api` sans écart.
+- `dev` réel (scénario scripté) : annonce avec photo → besoin → négociation → commande menée à `COMPLETED` ; évaluations (2e note refusée `RATING_ALREADY_EXISTS`, note de l'autre cachée puis publiée, moyenne publique 4,0) ; litige (2e refusé `DISPUTE_ALREADY_OPEN`, visible par l'autre partie) ; signalements de message, compte et annonce (doublon `REPORT_ALREADY_EXISTS`, soi-même et sa propre annonce `REPORT_TARGET_INVALID`).
+- Web en production (`next start`) avec une vraie session : page de vérification avec CSP `connect-src 'self' http://localhost:8333` ; ticket d'envoi `201` + `Cache-Control: no-store` ; PUT depuis l'origine du web `200` avec `Access-Control-Allow-Origin: http://localhost:3000` ; préflight depuis une autre origine `403` ; même objet sans signature `403` ; demande `PENDING` affichée ; commande (évaluation, litige, « Signaler ce compte », note), litiges, signalement (type invalide `404`), annonce, conversation ; BFF : doublons `409` avec code, origine étrangère `403`.
+- **Non fait** :
+  - **Android (émulateur modeste)** : l'émulateur `AgriConnect_Modest` (2 Go, Android 16) démarre et accepte adb, mais le premier build natif exige le NDK 27.1 (≈ 1,1 Go), et son téléchargement s'est bloqué à 231 Mo (même lenteur réseau qu'au lot 4). À refaire quand le NDK sera installé (`sdkmanager "ndk;27.1.12297006"`), ou directement sur téléphone.
+  - iPhone et téléphone Android réel : par le propriétaire (parcours ci-dessus).
+  - Sélection réelle d'un fichier dans un navigateur : le réencodage canvas est couvert par le code et `scaledSize` par un test, mais pas par un clic dans un vrai navigateur.
+
+## Lot 10c — plan (écrans de confiance, mobile et web)
+
+Plan validé le 2026-12-04, s'appuie sur les endpoints du lot 10a ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)), sans changement d'API.
+
+- **D1-A** : sur le web, la pièce d'identité est réduite (1280 px) et réencodée en JPEG dans un canvas (EXIF retirées), puis envoyée par le navigateur directement au bucket privé par l'URL pré-signée : origine du stockage dans `connect-src`, règle CORS sur le bucket en dev (`TODO(verify)` en prod).
+- **D2-A** : pas d'écran de profil public ; le « profil » est le bloc du vendeur ou de la partie (nom, badge « Vérifié », note moyenne, « Signaler ce compte »).
+- **D3** : test Android sur l'émulateur `AgriConnect_Modest` avec un build de debug (`expo run:android`, dossier `android/` non versionné) ; iPhone et téléphone Android réel par le propriétaire.
+- **Justificatifs (mobile)** : photo réencodée (1280 px, JPEG 0,7, sans EXIF) dans `cache/identity-tmp/`, jamais dans la galerie, le cache persisté, l'outbox ni SQLite ; dossier vidé après l'envoi (réussi, échoué ou annulé), à l'ouverture de l'écran et au démarrage ; connexion exigée, pas de file d'attente.
+
+1. Docs : plan. 2. `feat(shared)` codes d'erreur, types de notification, schémas, textes. 3. `feat(mobile)` badge, `REMOVED`, messages masqués, notifications, signalement. 4. `feat(mobile)` vérification d'identité. 5. `feat(mobile)` évaluation et litiges. 6. `feat(web)` badge, `REMOVED`, messages masqués, notifications, signalement. 7. `feat(web)` vérification d'identité, évaluation et litiges. 8. Vérification, test Android, docs, PR.
+
+## Lot 10b — fait, fusionné (PR #15) (back-office de modération)
 
 Commits sur `phase3/lot10b-admin-moderation` : `4347812` (docs : état du lot 10a), `6d173d0` (docs : plan), `82fa237` (`test(admin)` : accès refusés, audit, `no-store`), `76b527e` (`feat(admin)` : écrans), puis ce journal.
 
@@ -586,6 +649,10 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Justificatifs (lot 10c)** : texte du consentement et liste des pièces acceptées en `TODO(verify)` (ADR 0012) ; règle CORS du bucket privé posée seulement en `dev` : en production, le bucket et sa règle (origine du web, PUT, `content-type`) seront à provisionner au lot déploiement.
+- **Test Android du lot 10c non fait** : NDK 27.1 non téléchargé (réseau lent), voir « Vérifications faites » du lot 10c.
+- **Base locale (lot 10c)** : la vérification a créé deux comptes (« Test 10c Acheteur », « Test 10c Productrice »), une annonce, une commande terminée, des évaluations, un litige ouvert, des signalements et une demande de vérification en attente ; sans conséquence pour le code.
+
 - **Base locale (lot 10b)** : la vérification a créé deux comptes internes de test (« Test 10b MODERATOR », « Test 10b SUPPORT », mot de passe temporaire non conservé) et une consultation de pièce dans le journal d'audit ; sans conséquence pour le code.
 - **Test mobile du lot 7 non fait sur appareil** : même raison que le lot 6b ; parcours dans « Tester le lot 7 ».
 - **Base locale (lot 7)** : la vérification a créé dans la base `dev` des comptes de test (« Kossi Testeur », « Afi Testeuse », « Yao Web », « Yao Curl », « Essi Productrice »), une annonce de maïs et quelques demandes ; sans conséquence pour le code.
@@ -626,8 +693,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. PR du lot 10b, puis lot 10c (écrans mobile et web : statut `REMOVED`, messages masqués, nouveaux types de notification et codes d'erreur, dépôt de pièce d'identité, signalement, évaluation, litige). Lot 9c (push FCM) quand le projet Firebase existera.
-2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
-
-3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
-4. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).
+1. PR #16 du lot 10c vers `main`, fusion après CI verte ; ensuite lot 11 (déploiement) ou lot 9c (push FCM) quand le projet Firebase existera.
+2. Toi : parcours du lot 10c sur iPhone et sur un téléphone Android réel (section « Tester le lot 10c »), et les parcours mobiles encore en attente (lots 4, 5, 6b, 7, 8b et 9b). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.

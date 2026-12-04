@@ -1,4 +1,8 @@
-import { FORM_MESSAGE_KEYS, KNOWN_ERROR_CODES } from '@agriconnect/shared';
+import {
+  FORM_MESSAGE_KEYS,
+  KNOWN_ERROR_CODES,
+  MODERATION_FORM_MESSAGE_KEYS,
+} from '@agriconnect/shared';
 import { render, screen } from '@testing-library/react-native';
 import '@/i18n';
 import fr from '@/i18n/fr.json';
@@ -46,7 +50,9 @@ describe('French translations', () => {
   });
 
   it('cover every form validation key', () => {
-    const missing = FORM_MESSAGE_KEYS.filter((key) => !(key in fr.forms));
+    const missing = [...FORM_MESSAGE_KEYS, ...MODERATION_FORM_MESSAGE_KEYS].filter(
+      (key) => !(key in fr.forms),
+    );
     expect(missing).toEqual([]);
   });
 });

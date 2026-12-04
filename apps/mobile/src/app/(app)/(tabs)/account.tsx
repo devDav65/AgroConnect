@@ -78,8 +78,18 @@ export default function ProfileScreen() {
         <NotificationsLink />
         <Button
           variant="secondary"
+          label={t(`verification.link.${user?.verificationStatus ?? 'UNVERIFIED'}`)}
+          onPress={() => router.push('/verification')}
+        />
+        <Button
+          variant="secondary"
           label={t('messaging.mine')}
           onPress={() => router.push('/conversations')}
+        />
+        <Button
+          variant="secondary"
+          label={t('dispute.mine')}
+          onPress={() => router.push('/disputes')}
         />
         <Button
           variant="secondary"

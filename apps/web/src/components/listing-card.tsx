@@ -1,6 +1,7 @@
 import { formatQuantity, formatXof, type CatalogLabels } from '@agriconnect/shared';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { VerifiedBadge } from '@/components/verified-badge';
 import type { Listing } from '@/lib/listings';
 
 /** Carte d'annonce : miniature, produit, quantité, prix demandé, lieu. */
@@ -46,6 +47,7 @@ export async function ListingCard({
             {t('pricePerUnit', { price: formatXof(listing.priceXof ?? 0), unit })}
           </p>
           <p className="text-sm text-muted-foreground">{place}</p>
+          {listing.seller?.verified ? <VerifiedBadge /> : null}
         </div>
       </Link>
     </li>

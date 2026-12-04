@@ -26,10 +26,18 @@ export const NOTIFICATION_TYPES = [
   'PAYMENT_CONFIRMED',
   'ORDER_CANCELLED',
   'MESSAGE_RECEIVED',
+  'VERIFICATION_APPROVED',
+  'VERIFICATION_REJECTED',
+  'LISTING_REMOVED',
+  'RATING_RECEIVED',
+  'RATING_PUBLISHED',
+  'DISPUTE_OPENED',
+  'DISPUTE_CLOSED',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
-export type NotificationSubject = 'PURCHASE_REQUEST' | 'NEGOTIATION' | 'ORDER' | 'CONVERSATION';
+export type NotificationSubject =
+  'PURCHASE_REQUEST' | 'NEGOTIATION' | 'ORDER' | 'CONVERSATION' | 'ACCOUNT' | 'LISTING' | 'DISPUTE';
 
 /** Type connu du client ; un type ajouté plus tard côté serveur reçoit un texte générique. */
 export function isKnownNotificationType(type: string | undefined): type is NotificationType {

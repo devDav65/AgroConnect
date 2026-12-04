@@ -35,6 +35,16 @@ describe('notificationHref', () => {
     expect(notificationHref({ subjectType: 'ORDER', subjectId: '../x' })).toBeNull();
     expect(notificationHref({ subjectType: 'OTHER', subjectId: ID })).toBeNull();
   });
+
+  it('links trust notifications (verification, dispute) and nothing for a removed listing', () => {
+    expect(notificationHref({ subjectType: 'ACCOUNT', subjectId: ID })).toBe(
+      '/account/verification',
+    );
+    expect(notificationHref({ subjectType: 'DISPUTE', subjectId: ID })).toBe(
+      `/account/disputes/${ID}`,
+    );
+    expect(notificationHref({ subjectType: 'LISTING', subjectId: ID })).toBeNull();
+  });
 });
 
 describe('parsePage', () => {

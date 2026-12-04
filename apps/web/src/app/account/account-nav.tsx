@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
+  BadgeCheck,
   Bell,
   Handshake,
   Inbox,
@@ -12,6 +13,7 @@ import {
   MessagesSquare,
   MonitorSmartphone,
   Package,
+  Scale,
   ShoppingBasket,
   UserRound,
 } from 'lucide-react';
@@ -26,6 +28,8 @@ const LINKS = [
   { href: '/account/needs', key: 'needs', icon: Megaphone, role: 'PRODUCER' },
   { href: '/account/negotiations', key: 'negotiations', icon: Handshake, role: 'TRADER' },
   { href: '/account/orders', key: 'orders', icon: Package, role: 'TRADER' },
+  { href: '/account/disputes', key: 'disputes', icon: Scale, role: 'TRADER' },
+  { href: '/account/verification', key: 'verification', icon: BadgeCheck, role: null },
   { href: '/account/password', key: 'changePassword', icon: KeyRound, role: null },
   { href: '/account/sessions', key: 'sessions', icon: MonitorSmartphone, role: null },
 ] as const;

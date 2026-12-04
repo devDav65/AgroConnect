@@ -25,4 +25,10 @@ describe('shouldPersist', () => {
       false,
     );
   });
+
+  it("ne persiste jamais la vérification d'identité ni les données de modération", () => {
+    expect(shouldPersist(ok(['moderation', 'verification']))).toBe(false);
+    expect(shouldPersist(ok(['moderation', 'ratings', 'u1']))).toBe(false);
+    expect(shouldPersist(ok(['moderation', 'disputes']))).toBe(false);
+  });
 });

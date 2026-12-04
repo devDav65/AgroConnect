@@ -46,10 +46,12 @@ function contentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    // Photos des annonces : URL signées servies par le stockage.
-    `img-src 'self' data:${STORAGE_ORIGIN ? ` ${STORAGE_ORIGIN}` : ''}`,
+    // Photos des annonces : URL signées servies par le stockage ; blob: pour l'aperçu local d'une
+    // pièce d'identité avant envoi (jamais envoyée ailleurs que par l'URL pré-signée).
+    `img-src 'self' data: blob:${STORAGE_ORIGIN ? ` ${STORAGE_ORIGIN}` : ''}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    // Envoi d'une pièce d'identité : PUT direct vers le bucket privé par URL pré-signée (lot 10c).
+    `connect-src 'self'${STORAGE_ORIGIN ? ` ${STORAGE_ORIGIN}` : ''}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

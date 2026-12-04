@@ -25,6 +25,9 @@ class StorageConfig {
         if (properties.createPrivateBucket()) {
             storage.createBucketIfMissing();
         }
+        if (!properties.privateBucketUploadOrigins().isEmpty()) {
+            storage.allowBrowserUploads(properties.privateBucketUploadOrigins());
+        }
         return storage;
     }
 }

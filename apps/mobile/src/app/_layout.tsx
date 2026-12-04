@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { restoreSession } from '@/auth/auth-api';
 import { useAuthStore } from '@/auth/auth-store';
 import { NetworkBanner } from '@/components/network-banner';
+import { purgeIdentityPhotos } from '@/lib/identity/identity-photos';
 import { usePrefsStore } from '@/lib/prefs-store';
 import {
   QUERY_CACHE_BUSTER,
@@ -22,12 +23,20 @@ import { colors, typography } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
+/**
+ * Écran de repli quand la garde change (connexion) : l'accueil. Sans ancre, Expo Router prend la
+ * première route disponible dans l'ordre des fichiers, par exemple `/report` sans paramètres.
+ */
+export const unstable_settings = { anchor: '(app)/(tabs)' };
+
 export default function RootLayout() {
   const { t } = useTranslation();
   const status = useAuthStore((s) => s.status);
   const language = usePrefsStore((s) => s.language);
 
   useEffect(() => {
+    // Photos de pièce d'identité laissées par un envoi interrompu (application fermée).
+    purgeIdentityPhotos();
     void Promise.all([usePrefsStore.getState().load(), restoreSession()]);
   }, []);
 
@@ -100,6 +109,14 @@ export default function RootLayout() {
               />
               <Stack.Screen name="(app)/listings/[id]" options={{ title: t('listing.title') }} />
               <Stack.Screen
+                name="(app)/my-listings/[id]"
+                options={{ title: t('myListing.title') }}
+              />
+              <Stack.Screen
+                name="(app)/my-listings/edit"
+                options={{ title: t('myListing.editTitle') }}
+              />
+              <Stack.Screen
                 name="(app)/purchase-requests/index"
                 options={{ title: t('purchaseRequest.mine') }}
               />
@@ -149,6 +166,14 @@ export default function RootLayout() {
                 options={{ title: t('changePassword.title') }}
               />
               <Stack.Screen name="(app)/sessions" options={{ title: t('sessions.title') }} />
+              <Stack.Screen name="(app)/report" options={{ title: t('report.screenTitle') }} />
+              <Stack.Screen name="(app)/disputes/index" options={{ title: t('dispute.mine') }} />
+              <Stack.Screen name="(app)/disputes/new" options={{ title: t('dispute.newTitle') }} />
+              <Stack.Screen name="(app)/disputes/[id]" options={{ title: t('dispute.title') }} />
+              <Stack.Screen
+                name="(app)/verification"
+                options={{ title: t('verification.title') }}
+              />
             </Stack.Protected>
 
             <Stack.Screen name="status" options={{ title: t('status.title') }} />
