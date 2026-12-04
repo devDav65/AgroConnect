@@ -3,13 +3,13 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10a — Confiance (vérification, signalements, modération, évaluations, litiges), backend → **fait, vérifié, en attente de PR** ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
-- **Branche** : `phase3/lot10a-moderation-backend`, créée depuis `main` à jour (après fusion de la PR #13)
-- **Lot précédent** : 9b — Écrans de messagerie et de notifications → **fusionné via la PR #13** le 2026-12-04 (commit de fusion `cc395b2`), CI verte. Branche supprimée
-- **Lots antérieurs** : 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **en cours** (plan à valider)
+- **Branche** : `phase3/lot10b-admin-moderation`, créée depuis `main` à jour (après fusion de la PR #14)
+- **Lot précédent** : 10a — Confiance, backend → **fusionné via la PR #14** le 2026-12-04 (commit de fusion `609671b`), CI verte
+- **Lots antérieurs** : 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 10a — fait (confiance : backend)
+## Lot 10a — fait, fusionné (PR #14) (confiance : backend)
 
 Commits sur `phase3/lot10a-moderation-backend` : `e0c67e2` (docs : plan, ADR 0012), `7df7394` (vérification d'identité), `f202f2d` (signalements et modération), `356fdc8` (évaluations et litiges), puis docs et client TS régénéré.
 
@@ -579,7 +579,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 10a en cours (plan ci-dessus), puis 10b et 10c. Lot 9c (push FCM) quand le projet Firebase existera.
+1. Lot 10b en cours (back-office de modération), puis 10c (écrans mobile et web). Lot 9c (push FCM) quand le projet Firebase existera.
 2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
 
 3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
