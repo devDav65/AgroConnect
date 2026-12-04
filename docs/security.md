@@ -88,7 +88,7 @@ Après le premier démarrage, retirer `BOOTSTRAP_ADMIN_PASSWORD` de l'environnem
 
 ### Matrice rôles × permissions
 
-Source : migrations V4, V7, V10, V11, V12, V14, V15 et V16 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
+Source : migrations V4, V7, V10, V11, V12, V14, V15, V16, V18, V19 et V20 (table `role_permissions`), vérifiées par `RolePermissionRepositoryIntegrationTest` et `BackOfficePersistenceIntegrationTest`. Les permissions des lots suivants s'ajoutent par de nouvelles migrations.
 
 | Permission                 | PRODUCER | BUYER | SUPPLIER | TRANSPORTER | COOPERATIVE_MANAGER | EXPERT | FINANCIAL_PARTNER | Rôles internes |
 | -------------------------- | :------: | :---: | :------: | :---------: | :-----------------: | :----: | :---------------: | :------------: |
@@ -104,22 +104,29 @@ Source : migrations V4, V7, V10, V11, V12, V14, V15 et V16 (table `role_permissi
 | `negotiation:write`        |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
 | `order:write`              |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
 | `message:write`            |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `verification:request`     |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `report:create`            |    ✅    |  ✅   |    ✅    |     ✅      |         ✅          |   ✅   |        ✅         |       —        |
+| `rating:write`             |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
+| `dispute:write`            |    ✅    |  ✅   |    —     |      —      |          —          |   —    |         —         |       —        |
 
 Ces permissions portent uniquement sur **ses propres** profil, sessions, photos, annonces, demandes, négociations, commandes, conversations et notifications (contrôle de propriété en plus : ressource invisible → `404`, ressource visible mais action réservée à l'autre partie → `403`). Négociations et commandes (lot 8a) : seules les deux parties les voient ; le prix et la quantité d'une commande viennent toujours de l'offre enregistrée côté serveur, jamais du client ; le stock est réservé sous verrou de ligne. Publication réservée aux producteurs pour l'instant ([ADR 0007](adr/0007-photos-lecture-publique-et-localisation-des-annonces.md)). La recherche et la fiche d'une annonce publiée sont **publiques**, limitées par IP, sans téléphone ni point GPS exact.
 
 Rôles choisis à l'inscription : `PRODUCER`, `BUYER`, `SUPPLIER`, `TRANSPORTER`. `COOPERATIVE_MANAGER`, `EXPERT` et `FINANCIAL_PARTNER` sont attribués par un admin après vérification. Les comptes à rôle interne (`SUPER_ADMIN`, `ADMIN`, `MODERATOR`, `SUPPORT`) ne se connectent que par le back-office, avec MFA.
 
-### Permissions du back-office (V7, V10 ; jetons admin uniquement)
+### Permissions du back-office (V7, V10, V18 à V20 ; jetons admin uniquement)
 
-| Permission          | SUPER_ADMIN | ADMIN | MODERATOR | SUPPORT |
-| ------------------- | :---------: | :---: | :-------: | :-----: |
-| `dashboard:read`    |     ✅      |  ✅   |    ✅     |   ✅    |
-| `user:read`         |     ✅      |  ✅   |    ✅     |   ✅    |
-| `user:suspend`      |     ✅      |  ✅   |    ✅     |         |
-| `user:manage-roles` |     ✅      |  ✅   |           |         |
-| `audit:read`        |     ✅      |  ✅   |           |         |
-| `admin-user:manage` |     ✅      |       |           |         |
-| `catalog:manage`    |     ✅      |  ✅   |           |         |
+| Permission            | SUPER_ADMIN | ADMIN | MODERATOR | SUPPORT |
+| --------------------- | :---------: | :---: | :-------: | :-----: |
+| `dashboard:read`      |     ✅      |  ✅   |    ✅     |   ✅    |
+| `user:read`           |     ✅      |  ✅   |    ✅     |   ✅    |
+| `user:suspend`        |     ✅      |  ✅   |    ✅     |         |
+| `user:manage-roles`   |     ✅      |  ✅   |           |         |
+| `audit:read`          |     ✅      |  ✅   |           |         |
+| `admin-user:manage`   |     ✅      |       |           |         |
+| `catalog:manage`      |     ✅      |  ✅   |           |         |
+| `verification:review` |     ✅      |  ✅   |    ✅     |         |
+| `report:review`       |     ✅      |  ✅   |    ✅     |         |
+| `dispute:manage`      |     ✅      |  ✅   |           |   ✅    |
 
 Règles : la gestion des utilisateurs exclut les comptes internes (`404`) ; un admin n'agit jamais sur son propre compte (`CANNOT_TARGET_SELF`) ; le back-office garde toujours un `SUPER_ADMIN` actif (`LAST_SUPER_ADMIN`, lignes verrouillées par `FOR UPDATE`) ; numéros masqués dans les listes, complets sur la fiche. Chaque endpoint est testé pour les 4 rôles internes, un jeton utilisateur et l'absence de jeton.
 
@@ -156,25 +163,35 @@ Lot 6 (photos des annonces, [ADR 0007](adr/0007-photos-lecture-publique-et-local
 - `S3_PUBLIC_ENDPOINT` / `S3_BIND` : exposer le stockage de dev au Wi-Fi pour un téléphone (dev uniquement ; sans signature, tout accès reste refusé).
 - Mobile (lot 6b) : la photo est réduite et **réencodée sur le téléphone** avant l'envoi (`expo-image-manipulator`, JPEG 0,7), ce qui retire l'EXIF et le GPS ; le serveur réencode de toute façon.
 - Web (lot 6b) : la CSP autorise en `img-src` la seule origine du stockage (`S3_PUBLIC_ENDPOINT`, sinon `S3_ENDPOINT`), validée (`http`/`https`, origine seule).
-- Documents de vérification d'identité (bucket séparé) : lot 10. ⏳
+- Documents de vérification d'identité : lot 10a, ci-dessous. ✅
+
+Lot 10a (pièces d'identité, [ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)) ✅ :
+
+- **Bucket séparé** `S3_PRIVATE_BUCKET` (obligatoire, distinct de `S3_BUCKET`, refus au démarrage sinon), table `private_documents` distincte de `media` : une pièce ne peut jamais être jointe à une annonce ni lue par `/api/v1/media` (`404`).
+- Même contrôle que les photos (URL d'envoi signée avec type et taille, type réel, réencodage JPEG **sans métadonnées**, original supprimé) ; 10 envois par jour et par utilisateur.
+- Lecture uniquement par l'équipe (`verification:review`), par URL signée de **5 minutes**, et **chaque consultation est journalisée** (`VERIFICATION_DOCUMENTS_VIEWED`). L'utilisateur ne relit jamais ses pièces.
+- **Consentement explicite** obligatoire (`consent: true`), enregistré avec la version du texte (`consent_version`, `consented_at`). TODO(verify) : texte définitif et liste des pièces acceptées.
+- **Purge 30 jours après la décision** (objets supprimés, décision conservée), journalisée ; envois abandonnés purgés après 24 h.
+- En dev et en tests, le backend crée le bucket privé s'il manque (`app.storage.create-private-bucket`) ; en prod, il est provisionné à part, avec un accès restreint.
 
 Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalides sont refusés (403). ✅
 
 ## 5. Protection de l'API
 
-| Mesure                | Détail                                                                                                                                                                                                                                                                                                                                                                 | État                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu : annonces (lot 6), demandes d'achat (30 par heure et par utilisateur, lot 7), offres de négociation (60 par heure et par utilisateur, lot 8a) ; messages (30 par minute et par utilisateur, lot 9a)      | ✅ auth (lot 2) · ✅ lots 6–9a |
-| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                                                                                              | ✅ lot 1                       |
-| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                                                                                                | ✅ lot 1                       |
-| En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : même politique (nonce par requête, `src/proxy.ts`), HSTS                                          | ✅ admin · ✅ web lot 4        |
-| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                                                                                                                                                                                              | ✅ lot 1                       |
-| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                                                                                                                                                                                | ✅ lot 1                       |
-| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict` ; admin : server actions (contrôle d'origine de Next.js) ; web : route handlers qui **refusent** toute requête non-GET sans en-tête `Origin` ou d'une origine absente de `WEB_ALLOWED_ORIGINS` (403 `ORIGIN_REJECTED`) | ✅ admin · ✅ web lot 4        |
+| Mesure                | Détail                                                                                                                                                                                                                                                                                                                                                                                                                                                         | État                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Rate limiting         | Bucket4j + Redis (API4:2023) : `RateLimiter` (clés Redis hachées, `429` + `Retry-After`). Authentification : voir le tableau ci-dessous. Création de contenu : annonces (lot 6), demandes d'achat (30 par heure et par utilisateur, lot 7), offres de négociation (60 par heure et par utilisateur, lot 8a) ; messages (30 par minute et par utilisateur, lot 9a) ; signalements (10 par heure), pièces d'identité (10 envois et 3 demandes par jour), lot 10a | ✅ auth (lot 2) · ✅ lots 6–9a |
+| CORS                  | Restreint aux origines de `CORS_ALLOWED_ORIGINS` ; origine inconnue → 403                                                                                                                                                                                                                                                                                                                                                                                      | ✅ lot 1                       |
+| En-têtes              | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, HSTS (1 an, sous-domaines, en HTTPS), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`                                                                                                                                                                                                                                                        | ✅ lot 1                       |
+| En-têtes web          | `apps/admin` : CSP avec nonce par requête (`script-src 'nonce-…' 'strict-dynamic'`, `style-src 'unsafe-inline'` pour les attributs `style` des composants), HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, Permissions-Policy. `apps/web` : même politique (nonce par requête, `src/proxy.ts`), HSTS                                                                                                                                  | ✅ admin · ✅ web lot 4        |
+| Actuator              | Seul `/actuator/health` est public, sans détails hors dev                                                                                                                                                                                                                                                                                                                                                                                                      | ✅ lot 1                       |
+| Documentation OpenAPI | Swagger UI et `/v3/api-docs` uniquement en profil `dev`                                                                                                                                                                                                                                                                                                                                                                                                        | ✅ lot 1                       |
+| CSRF                  | API sans état (jeton Bearer, pas de cookie de session) : CSRF désactivé sur le backend. Les BFF Next.js utilisent des cookies `SameSite=Strict` ; admin : server actions (contrôle d'origine de Next.js) ; web : route handlers qui **refusent** toute requête non-GET sans en-tête `Origin` ou d'une origine absente de `WEB_ALLOWED_ORIGINS` (403 `ORIGIN_REJECTED`)                                                                                         | ✅ admin · ✅ web lot 4        |
 
 ## 6. Audit et journalisation
 
 - `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions du back-office journalisées et consultables (`AuditLogReader`, `GET /api/v1/admin/audit-logs`) ✅ (lot 3).
+- Lot 10a ✅ : dépôt et décisions de vérification, consultation des pièces, purge, consultation des messages signalés (message et 5 précédents), classement des signalements, retrait d'annonce, masquage de message, suspension sur signalement, clôture des litiges.
 - Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
 - En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
 

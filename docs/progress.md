@@ -3,11 +3,48 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10a — Confiance (vérification, signalements, modération, évaluations, litiges), backend → **plan validé le 2026-12-04** ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
+- **Lot en cours** : 10a — Confiance (vérification, signalements, modération, évaluations, litiges), backend → **fait, vérifié, en attente de PR** ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
 - **Branche** : `phase3/lot10a-moderation-backend`, créée depuis `main` à jour (après fusion de la PR #13)
 - **Lot précédent** : 9b — Écrans de messagerie et de notifications → **fusionné via la PR #13** le 2026-12-04 (commit de fusion `cc395b2`), CI verte. Branche supprimée
 - **Lots antérieurs** : 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 10a — fait (confiance : backend)
+
+Commits sur `phase3/lot10a-moderation-backend` : `e0c67e2` (docs : plan, ADR 0012), `7df7394` (vérification d'identité), `f202f2d` (signalements et modération), `356fdc8` (évaluations et litiges), puis docs et client TS régénéré.
+
+- **Vérification d'identité** (V18) : bucket privé séparé `S3_PRIVATE_BUCKET` (deux instances de `ObjectStorage`, la privée qualifiée), table `private_documents` distincte de `media`, réencodage sans métadonnées, consentement versionné, une demande en attente par compte, décision de l'équipe (`verification:review`) avec notification, consultation des pièces par URL de 5 min journalisée, purge 30 jours après la décision. API publique `identity.AccountVerification` pour le statut du compte.
+- **Signalements et modération** (V19) : annonce, besoin ouvert, message ou compte visible de l'appelant ; un signalement ouvert par contenu, 10 par heure. Back-office : file, fiche (message + 5 précédents, consultation journalisée), classement, retrait d'annonce (`REMOVED`, définitif, motif au vendeur, notification `LISTING_REMOVED`), masquage de message (`hidden`), suspension. Une mesure clôt tous les signalements ouverts du même contenu. API publiques `marketplace.MarketplaceModeration`, `messaging.MessageModeration`, `PublicProfiles.requireUserAccount`.
+- **Évaluations à l'aveugle** (V20) : commande `COMPLETED`, 1 à 5 étoiles, une fois, dans les 14 jours ; publiées quand les deux ont évalué ou après 14 jours (tâche horaire) ; résumé public par utilisateur (`GET /api/v1/users/{id}/ratings`, sans compte).
+- **Litiges** (V20) : commande non annulée, jusqu'à 30 jours après sa fin, un ouvert à la fois ; médiation par le support (`dispute:manage`), clôture `RESOLVED` / `REJECTED` avec conclusion, notifiée et journalisée. API publique `trade.TradeLookup.orderFor` / `order` (date de fin lue dans l'historique des statuts).
+
+### Décisions du lot 10a
+
+- Énumérations des signalements et des litiges exposées par une interface nommée `codes` du module `moderation` (comme `identity`), vue d'un litige (`DisputeView`) dans le package racine : le module `admin` ne dépend que d'API publiques (`ModularityTest` vert).
+- Une évaluation ne peut plus être déposée après 14 jours : sinon la seconde partie pourrait évaluer en connaissant la première, publiée entre-temps.
+- La pièce d'identité est confirmée au moment du dépôt de la demande (pas d'endpoint de confirmation séparé) ; l'utilisateur ne peut jamais relire ses pièces.
+- Le texte du message signalé reste lisible par l'équipe même après suppression par l'auteur ou masquage (preuve), uniquement par la fiche journalisée.
+
+### Problèmes connus / reste à faire
+
+- **Écrans** (lot 10c) : libellés du statut d'annonce `REMOVED` et de `removalReason`, messages masqués, nouveaux types de notification, nouveaux codes d'erreur à ajouter à `KNOWN_ERROR_CODES` et à traduire. Sans eux, une annonce retirée afficherait une clé brute ; aucune action de modération n'est possible avant le back-office (lot 10b).
+- TODO(verify) : texte du consentement (`identity-2026-12`) et liste des pièces d'identité acceptées.
+- Prod : provisionner le bucket privé `S3_PRIVATE_BUCKET` avec un accès restreint (lot déploiement).
+
+### Tester le lot 10a
+
+1. `make up`, puis `make backend` (le bucket `agriconnect-dev-identity` est créé au démarrage) ; Swagger : http://localhost:8080/swagger-ui.html, tags « Vérification d'identité », « Signalements », « Évaluations », « Litiges », « Back-office — … ».
+2. Acheteur : `POST /api/v1/me/verification/documents` → `PUT` de la photo sur `uploadUrl` → `POST /api/v1/me/verification {frontDocumentId, consent: true}` → `PENDING`. L'URL sans signature est refusée (403).
+3. `POST /api/v1/reports {targetType: "LISTING", targetId, reason: "WRONG_INFO"}` → `201`, puis `409 REPORT_ALREADY_EXISTS` ; sur sa propre annonce → `422 REPORT_TARGET_INVALID`.
+4. Commande menée jusqu'à `COMPLETED`, puis `POST /api/v1/orders/{id}/rating` par l'acheteur : le vendeur ne voit rien (`theirs: null`) tant qu'il n'a pas évalué ; ensuite `GET /api/v1/users/{vendeur}/ratings` (sans jeton).
+5. `POST /api/v1/orders/{id}/disputes {description}` → l'autre partie le voit dans `/api/v1/me/disputes` et reçoit `DISPUTE_OPENED`.
+6. Endpoints `/api/v1/admin/verifications|reports|disputes` : couverts par les tests d'intégration (jetons admin signés) ; en dev, il faut un compte admin (`BOOTSTRAP_ADMIN_*`) et la MFA.
+
+### Vérifications faites
+
+- `./mvnw verify` : 306 tests verts (Testcontainers), dont `IdentityVerificationApiIntegrationTest` (2), `ReportApiIntegrationTest` (4), `RatingAndDisputeApiIntegrationTest` (3), matrices de permissions mises à jour, `ModularityTest`.
+- JS : typecheck, lint et tests verts (14 tâches turbo) après régénération du client TS.
+- HTTP réel sur le backend `dev` (V18 à V20 appliquées) : bucket privé créé, URL d'envoi signée vers `agriconnect-dev-identity`, consentement exigé, lecture non signée 403, pièce invisible via `/media` (404), signalement (201, doublon 409, sien 422), commande complète, litige ouvert (notification à l'autre partie), évaluations cachées puis publiées, résumé public (1 évaluation, moyenne 5.0).
 
 ## Lot 10a — plan (confiance : backend)
 
