@@ -17,7 +17,15 @@ public enum ModerationErrorCode implements ErrorCode {
     REPORT_TARGET_INVALID(HttpStatus.UNPROCESSABLE_CONTENT),
     REPORT_ALREADY_RESOLVED(HttpStatus.CONFLICT),
     /** Action qui ne correspond pas au type de contenu signalé. */
-    REPORT_ACTION_INVALID(HttpStatus.CONFLICT);
+    REPORT_ACTION_INVALID(HttpStatus.CONFLICT),
+    /** Commande pas terminée (reçue et paiement confirmé), ou délai de 14 jours dépassé. */
+    RATING_NOT_ALLOWED(HttpStatus.CONFLICT),
+    RATING_ALREADY_EXISTS(HttpStatus.CONFLICT),
+    DISPUTE_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Commande annulée, ou plus de 30 jours après sa fin. */
+    DISPUTE_NOT_ALLOWED(HttpStatus.CONFLICT),
+    DISPUTE_ALREADY_OPEN(HttpStatus.CONFLICT),
+    DISPUTE_ALREADY_CLOSED(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

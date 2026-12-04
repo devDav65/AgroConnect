@@ -7,5 +7,6 @@ public enum NotificationSubject {
     ORDER,
     CONVERSATION,
     ACCOUNT,
-    LISTING
+    LISTING,
+    DISPUTE
 }

@@ -13,7 +13,9 @@ public enum ModerationAuditAction implements AuditAction {
     REPORT_DISMISSED,
     LISTING_REMOVED,
     MESSAGE_HIDDEN,
-    REPORTED_USER_SUSPENDED;
+    REPORTED_USER_SUSPENDED,
+    DISPUTE_RESOLVED,
+    DISPUTE_REJECTED;
 
     @Override
     public String code() {

@@ -124,13 +124,16 @@ class JwtSecurityIntegrationTest {
                         "order:write",
                         "message:write",
                         "verification:request",
-                        "report:create");
+                        "report:create",
+                        "rating:write",
+                        "dispute:write");
         // Jeton utilisateur : un rôle interne n'ouvre rien (ADR 0005).
         assertThat(permissionResolver.authorities(List.of("SUPPORT"), false)).isEmpty();
         // Jeton admin : rôles internes seulement, plus l'accès à l'API du back-office.
         assertThat(permissionResolver.authorities(List.of("SUPPORT", "PRODUCER"), true))
                 .extracting(GrantedAuthority::getAuthority)
-                .containsExactlyInAnyOrder("ROLE_SUPPORT", "dashboard:read", "user:read", "ADMIN_API");
+                .containsExactlyInAnyOrder(
+                        "ROLE_SUPPORT", "dashboard:read", "user:read", "dispute:manage", "ADMIN_API");
         assertThat(permissionResolver.authorities(List.of("PRODUCER"), true)).isEmpty();
     }
 }
