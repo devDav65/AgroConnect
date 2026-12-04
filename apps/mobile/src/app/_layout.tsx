@@ -23,6 +23,12 @@ import { colors, typography } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
+/**
+ * Écran de repli quand la garde change (connexion) : l'accueil. Sans ancre, Expo Router prend la
+ * première route disponible dans l'ordre des fichiers, par exemple `/report` sans paramètres.
+ */
+export const unstable_settings = { anchor: '(app)/(tabs)' };
+
 export default function RootLayout() {
   const { t } = useTranslation();
   const status = useAuthStore((s) => s.status);
