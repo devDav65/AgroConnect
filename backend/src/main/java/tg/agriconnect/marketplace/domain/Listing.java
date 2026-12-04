@@ -25,6 +25,8 @@ import tg.agriconnect.common.error.BusinessException;
 @Table(name = "listings")
 public class Listing extends BaseEntity {
 
+    public static final int REMOVAL_REASON_MAX_LENGTH = 300;
+
     @Column(name = "seller_id", nullable = false, updatable = false)
     private UUID sellerId;
 
@@ -82,6 +84,9 @@ public class Listing extends BaseEntity {
     @Column(name = "sold_out", nullable = false)
     private boolean soldOut;
 
+    @Column(name = "removal_reason", length = REMOVAL_REASON_MAX_LENGTH)
+    private String removalReason;
+
     @ElementCollection
     @CollectionTable(name = "listing_photos", joinColumns = @JoinColumn(name = "listing_id"))
     @OrderColumn(name = "position")
@@ -101,7 +106,7 @@ public class Listing extends BaseEntity {
 
     /** Modification du contenu (pas d'une annonce clôturée). Peut prolonger une annonce expirée. */
     public void update(ListingTerms terms, Instant now) {
-        if (status == ListingStatus.CLOSED) {
+        if (status == ListingStatus.CLOSED || status == ListingStatus.REMOVED) {
             throw conflict("Annonce clôturée");
         }
         apply(terms, now);
@@ -147,7 +152,7 @@ public class Listing extends BaseEntity {
     }
 
     public ListingStatus close() {
-        if (status == ListingStatus.CLOSED) {
+        if (status == ListingStatus.CLOSED || status == ListingStatus.REMOVED) {
             throw conflict("Annonce déjà clôturée");
         }
         ListingStatus from = status;
@@ -206,6 +211,30 @@ public class Listing extends BaseEntity {
         this.quantityBase = kgFactor == null
                 ? null
                 : value.multiply(kgFactor).setScale(ListingTerms.QUANTITY_SCALE, java.math.RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Retrait par la modération (ADR 0012) : définitif, quel que soit le statut.
+     *
+     * @return le statut avant le retrait
+     */
+    public ListingStatus remove(String reason) {
+        String text = reason == null ? "" : reason.strip();
+        if (text.length() < 3 || text.length() > REMOVAL_REASON_MAX_LENGTH) {
+            throw new IllegalArgumentException("Motif de 3 à 300 caractères");
+        }
+        if (status == ListingStatus.REMOVED) {
+            throw conflict("Annonce déjà retirée");
+        }
+        ListingStatus from = status;
+        status = ListingStatus.REMOVED;
+        removalReason = text;
+        soldOut = false;
+        return from;
+    }
+
+    public String getRemovalReason() {
+        return removalReason;
     }
 
     public boolean isSoldOut() {

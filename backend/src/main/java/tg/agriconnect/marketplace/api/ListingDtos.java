@@ -153,7 +153,10 @@ final class ListingDtos {
             Instant expiresAt,
             Instant updatedAt,
             long version,
-            boolean mine) {
+            boolean mine,
+
+            @Schema(description = "Motif du retrait par la modération (statut REMOVED), pour le vendeur seulement")
+            String removalReason) {
 
         static ListingResponse from(ListingView view) {
             return new ListingResponse(
@@ -185,7 +188,8 @@ final class ListingDtos {
                     view.expiresAt(),
                     view.updatedAt(),
                     view.version(),
-                    view.mine());
+                    view.mine(),
+                    view.removalReason());
         }
 
         private static String quantity(BigDecimal value) {

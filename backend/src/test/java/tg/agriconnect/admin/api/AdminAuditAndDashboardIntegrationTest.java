@@ -148,7 +148,7 @@ class AdminAuditAndDashboardIntegrationTest {
         assertThat(me.get("roles").values()).extracting(JsonNode::asString).containsExactly("MODERATOR");
         assertThat(me.get("permissions").values())
                 .extracting(JsonNode::asString)
-                .containsExactly("dashboard:read", "user:read", "user:suspend", "verification:review");
+                .containsExactly("dashboard:read", "report:review", "user:read", "user:suspend", "verification:review");
         assertProblem(
                 api.get("/api/v1/admin/me", api.userToken(api.newUser("Ama", RoleCode.BUYER))), 403, "ACCESS_DENIED");
     }

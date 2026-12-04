@@ -23,10 +23,14 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
     /** Nombre de messages non lus par conversation : [conversationId, count]. */
     @Query("SELECT m.conversationId, count(m) FROM Message m, Participant p"
             + " WHERE p.key.conversationId = m.conversationId AND p.key.userId = :userId"
-            + " AND m.conversationId IN :ids AND m.authorId <> :userId AND m.deletedAt IS NULL"
+            + " AND m.conversationId IN :ids AND m.authorId <> :userId AND m.deletedAt IS NULL AND m.hiddenAt IS NULL"
             + " AND (p.lastReadAt IS NULL OR m.createdAt > p.lastReadAt)"
             + " GROUP BY m.conversationId")
     List<Object[]> countUnread(UUID userId, Collection<UUID> ids);
+
+    /** Messages qui précèdent un message signalé, les plus récents d'abord (modération). */
+    List<Message> findByConversationIdAndCreatedAtBeforeOrderByCreatedAtDesc(
+            UUID conversationId, Instant before, Pageable pageable);
 
     /** Dernière date d'un message de la conversation (pour l'accusé de lecture). */
     @Query("SELECT max(m.createdAt) FROM Message m WHERE m.conversationId = :conversationId")

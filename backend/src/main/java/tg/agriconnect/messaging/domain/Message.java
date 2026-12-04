@@ -28,6 +28,9 @@ public class Message extends BaseEntity {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(name = "hidden_at")
+    private Instant hiddenAt;
+
     protected Message() {}
 
     public Message(UUID conversationId, UUID authorId, String body) {
@@ -55,6 +58,22 @@ public class Message extends BaseEntity {
         return deletedAt != null;
     }
 
+    /** Masqué par la modération (ADR 0012) ; sans effet si déjà masqué. */
+    public void hide(Instant now) {
+        if (hiddenAt == null) {
+            hiddenAt = now;
+        }
+    }
+
+    public boolean isHidden() {
+        return hiddenAt != null;
+    }
+
+    /** Texte d'origine, pour l'équipe de modération seulement (consultation journalisée). */
+    public String originalBody() {
+        return body;
+    }
+
     public UUID getConversationId() {
         return conversationId;
     }
@@ -63,9 +82,9 @@ public class Message extends BaseEntity {
         return authorId;
     }
 
-    /** Texte ; {@code null} une fois supprimé. */
+    /** Texte ; {@code null} une fois supprimé ou masqué. */
     public String getBody() {
-        return deletedAt == null ? body : null;
+        return deletedAt == null && hiddenAt == null ? body : null;
     }
 
     public Instant getDeletedAt() {
