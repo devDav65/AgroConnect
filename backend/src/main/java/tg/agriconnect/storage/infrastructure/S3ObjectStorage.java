@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -16,6 +17,7 @@ import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.CORSRule;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
@@ -127,6 +129,20 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
             }
             client.createBucket(r -> r.bucket(bucket));
         }
+    }
+
+    /**
+     * Règle CORS du bucket : seules {@code origins} peuvent y envoyer un fichier (PUT par URL
+     * pré-signée, en-tête Content-Type). Remplace toute règle existante.
+     */
+    void allowBrowserUploads(List<String> origins) {
+        client.putBucketCors(r -> r.bucket(bucket)
+                .corsConfiguration(c -> c.corsRules(CORSRule.builder()
+                        .allowedOrigins(origins)
+                        .allowedMethods("PUT")
+                        .allowedHeaders("content-type")
+                        .maxAgeSeconds(600)
+                        .build())));
     }
 
     @Override

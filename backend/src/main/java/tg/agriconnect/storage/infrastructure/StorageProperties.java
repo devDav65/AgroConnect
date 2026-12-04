@@ -1,6 +1,7 @@
 package tg.agriconnect.storage.infrastructure;
 
 import java.net.URI;
+import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -11,6 +12,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *     sur le Wi-Fi ne voit pas {@code localhost}) ; par défaut {@code endpoint}
  * @param privateBucket bucket séparé des pièces d'identité (ADR 0012), jamais celui des photos
  * @param createPrivateBucket crée {@code privateBucket} au démarrage s'il manque (dev et tests)
+ * @param privateBucketUploadOrigins origines web autorisées (règle CORS, méthode PUT seulement) à
+ *     envoyer une pièce d'identité directement au bucket privé ; posée au démarrage en dev, vide
+ *     sinon (en prod, le bucket est provisionné à part)
  */
 @ConfigurationProperties("app.storage")
 record StorageProperties(
@@ -21,9 +25,16 @@ record StorageProperties(
         String secretKey,
         String bucket,
         String privateBucket,
-        boolean createPrivateBucket) {
+        boolean createPrivateBucket,
+        List<String> privateBucketUploadOrigins) {
 
     StorageProperties {
+        privateBucketUploadOrigins = privateBucketUploadOrigins == null
+                ? List.of()
+                : privateBucketUploadOrigins.stream()
+                        .map(String::trim)
+                        .filter(origin -> !origin.isEmpty())
+                        .toList();
         if (publicEndpoint == null || publicEndpoint.toString().isBlank()) {
             publicEndpoint = endpoint;
         }

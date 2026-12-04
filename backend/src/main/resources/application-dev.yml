@@ -30,6 +30,8 @@ app:
     # Pièces d'identité (ADR 0012) : bucket séparé, créé par le backend s'il manque (dev seulement).
     private-bucket: ${S3_PRIVATE_BUCKET:agriconnect-dev-identity}
     create-private-bucket: true
+    # Envoi des pièces d'identité depuis apps/web (lot 10c) : règle CORS posée au démarrage.
+    private-bucket-upload-origins: ${WEB_ALLOWED_ORIGINS:http://localhost:3000}
 
 logging:
   level:

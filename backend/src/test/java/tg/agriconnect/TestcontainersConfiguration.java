@@ -28,6 +28,8 @@ public class TestcontainersConfiguration {
     static final String S3_SECRET_KEY = "test-only-secret";
     static final String S3_BUCKET = "agriconnect-test";
     static final String S3_PRIVATE_BUCKET = "agriconnect-test-identity";
+    /** Origine du web autorisée à envoyer une pièce d'identité au bucket privé (règle CORS). */
+    static final String WEB_ORIGIN = "http://localhost:3000";
 
     @Bean
     @ServiceConnection
@@ -73,6 +75,7 @@ public class TestcontainersConfiguration {
             registry.add("app.storage.bucket", () -> S3_BUCKET);
             registry.add("app.storage.private-bucket", () -> S3_PRIVATE_BUCKET);
             registry.add("app.storage.create-private-bucket", () -> "true");
+            registry.add("app.storage.private-bucket-upload-origins", () -> WEB_ORIGIN);
         };
     }
 
