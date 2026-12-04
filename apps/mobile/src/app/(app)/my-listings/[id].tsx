@@ -106,6 +106,16 @@ export default function MyListingScreen() {
           {t('myListing.status')}
         </Text>
         <Text variant="heading">{t(`myListing.statuses.${status}`)}</Text>
+        {status === 'REMOVED' ? (
+          <>
+            <Text>{t('trust.listingRemovedOwner')}</Text>
+            {data.removalReason ? (
+              <Text variant="bodyStrong">
+                {t('trust.removalReason', { reason: data.removalReason })}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
         {data.expiresAt && editable ? (
           <Text variant="small" color={colors.textMuted}>
             {t('myListing.expiresAt', { date: formatDateLome(data.expiresAt) })}

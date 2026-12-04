@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { call } from '@/api/client';
 import { useIsOffline } from '@/components/network-banner';
+import { PartyCard } from '@/components/party-card';
 import { ProblemBanner } from '@/components/problem-banner';
 import {
   Banner,
@@ -155,14 +156,8 @@ export default function OrderScreen() {
         {data.deliveryDate ? (
           <Text>{t('trade.deliveryOn', { date: formatDateLome(data.deliveryDate) })}</Text>
         ) : null}
-        {other?.displayName ? (
-          <Text variant="small" color={colors.textMuted}>
-            {t(role === 'BUYER' ? 'trade.withSeller' : 'trade.withBuyer', {
-              name: other.displayName,
-            })}
-          </Text>
-        ) : null}
       </Card>
+      <PartyCard title={t(`trade.roles.${role === 'BUYER' ? 'SELLER' : 'BUYER'}`)} party={other} />
       <Card>
         <Text variant="bodyStrong">
           {t('trade.order.payment', {

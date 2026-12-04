@@ -32,7 +32,7 @@ export function ConversationCard({
   const last = conversation.lastMessage;
   const unread = conversation.unreadCount ?? 0;
   const preview = last
-    ? `${last.mine ? `${t('messaging.you')} : ` : ''}${last.deleted ? t('messaging.deleted') : (last.body ?? '')}`
+    ? `${last.mine ? `${t('messaging.you')} : ` : ''}${last.deleted ? t('messaging.deleted') : last.hidden ? t('messaging.hidden') : (last.body ?? '')}`
     : t('messaging.noMessages');
   const lines = [
     t('messaging.about', { product: labels.product(conversation.productCode) }),

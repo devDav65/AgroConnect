@@ -15,6 +15,7 @@ import { api, call } from '@/api/client';
 import { ContactButton } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
 import { OfferForm } from '@/components/offer-form';
+import { PartyCard } from '@/components/party-card';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { problemOf } from '@/lib/account';
@@ -181,19 +182,16 @@ export default function NegotiationScreen() {
             ? t(data.yourTurn ? 'trade.yourTurn' : 'trade.theirTurn')
             : t(`trade.negotiationStatuses.${data.status ?? 'OPEN'}`)}
         </Text>
-        {other?.displayName ? (
-          <Text variant="small" color={colors.textMuted}>
-            {t(data.viewerRole === 'BUYER' ? 'trade.withSeller' : 'trade.withBuyer', {
-              name: other.displayName,
-            })}
-          </Text>
-        ) : null}
         {open ? (
           <Text variant="small" color={colors.textMuted}>
             {t('trade.expiresAt', { date: formatDateLome(data.expiresAt ?? '') })}
           </Text>
         ) : null}
       </Card>
+      <PartyCard
+        title={t(`trade.roles.${data.viewerRole === 'BUYER' ? 'SELLER' : 'BUYER'}`)}
+        party={other}
+      />
       <View style={styles.thread} accessibilityRole="list">
         {(data.offers ?? []).map((offer) => (
           <OfferBubble

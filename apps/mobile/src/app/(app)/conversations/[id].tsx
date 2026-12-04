@@ -138,6 +138,20 @@ export default function ConversationScreen() {
     ]);
   }
 
+  function confirmReport(item: Message) {
+    Alert.alert(t('report.messageTitle'), t('report.messageConfirm'), [
+      { text: t('common.back'), style: 'cancel' },
+      {
+        text: t('report.message'),
+        onPress: () =>
+          router.push({
+            pathname: '/report',
+            params: { targetType: 'MESSAGE', targetId: item.id ?? '', subject: item.body ?? '' },
+          }),
+      },
+    ]);
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: other?.displayName ?? t('messaging.title') }} />
@@ -182,7 +196,13 @@ export default function ConversationScreen() {
             <Bubble
               message={item}
               read={item.id === readId}
-              onLongPress={item.mine && !item.deleted ? () => confirmDelete(item) : undefined}
+              onLongPress={
+                item.deleted || item.hidden
+                  ? undefined
+                  : item.mine
+                    ? () => confirmDelete(item)
+                    : () => confirmReport(item)
+              }
             />
           )}
         />
@@ -232,7 +252,13 @@ function Bubble({
   const { t } = useTranslation();
   const mine = message.mine ?? false;
   const author = mine ? t('messaging.you') : t(`messaging.roles.${message.author ?? 'BUYER'}`);
-  const body = message.deleted ? t('messaging.deleted') : (message.body ?? '');
+  const removed = message.deleted || message.hidden;
+  const body = message.deleted
+    ? t('messaging.deleted')
+    : message.hidden
+      ? t('messaging.hidden')
+      : (message.body ?? '');
+  const actionLabel = mine ? t('messaging.delete') : t('report.message');
   const time = message.createdAt ? formatDateTimeLome(message.createdAt) : '';
   return (
     <Pressable
@@ -242,16 +268,16 @@ function Bubble({
       accessibilityLabel={[author, body, time, read ? t('messaging.read') : '']
         .filter(Boolean)
         .join('. ')}
-      accessibilityHint={onLongPress ? t('messaging.deleteHint') : undefined}
-      accessibilityActions={
-        onLongPress ? [{ name: 'longpress', label: t('messaging.delete') }] : undefined
+      accessibilityHint={
+        onLongPress ? t(mine ? 'messaging.deleteHint' : 'report.messageHint') : undefined
       }
+      accessibilityActions={onLongPress ? [{ name: 'longpress', label: actionLabel }] : undefined}
       onAccessibilityAction={() => onLongPress?.()}
       style={[styles.bubble, mine ? styles.mine : styles.theirs]}
     >
       <Text
-        color={message.deleted ? colors.textMuted : colors.text}
-        style={message.deleted ? styles.deleted : undefined}
+        color={removed ? colors.textMuted : colors.text}
+        style={removed ? styles.deleted : undefined}
       >
         {body}
       </Text>

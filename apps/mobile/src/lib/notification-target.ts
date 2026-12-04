@@ -14,6 +14,8 @@ export function notificationHref(notification: AppNotification): Href | null {
       return { pathname: '/orders/[id]', params: { id } };
     case 'CONVERSATION':
       return { pathname: '/conversations/[id]', params: { id } };
+    case 'LISTING':
+      return { pathname: '/my-listings/[id]', params: { id } };
     default:
       return null;
   }

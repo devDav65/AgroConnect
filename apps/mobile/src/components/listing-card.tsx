@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui';
+import { VerifiedBadge } from '@/components/verified-badge';
 import type { CatalogLabels } from '@/lib/catalog';
 import type { Listing } from '@/lib/listings';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -38,7 +39,15 @@ export function ListingCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[product, quantity, price, place, distance, footer]
+      accessibilityLabel={[
+        product,
+        quantity,
+        price,
+        place,
+        distance,
+        listing.seller?.verified ? t('trust.verifiedA11y') : null,
+        footer,
+      ]
         .filter(Boolean)
         .join('. ')}
       onPress={onPress}
@@ -64,6 +73,7 @@ export function ListingCard({
         <Text variant="small" color={colors.textMuted}>
           {[place, distance].filter(Boolean).join(' · ')}
         </Text>
+        {listing.seller?.verified ? <VerifiedBadge /> : null}
         {footer ? (
           <Text variant="small" color={colors.secondary}>
             {footer}

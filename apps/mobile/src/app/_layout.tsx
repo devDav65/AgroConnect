@@ -149,6 +149,7 @@ export default function RootLayout() {
                 options={{ title: t('changePassword.title') }}
               />
               <Stack.Screen name="(app)/sessions" options={{ title: t('sessions.title') }} />
+              <Stack.Screen name="(app)/report" options={{ title: t('report.screenTitle') }} />
             </Stack.Protected>
 
             <Stack.Screen name="status" options={{ title: t('status.title') }} />
