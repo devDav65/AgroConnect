@@ -3,11 +3,21 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **en cours** (plan à valider)
+- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **en cours** (plan validé le 2026-12-04)
 - **Branche** : `phase3/lot10b-admin-moderation`, créée depuis `main` à jour (après fusion de la PR #14)
 - **Lot précédent** : 10a — Confiance, backend → **fusionné via la PR #14** le 2026-12-04 (commit de fusion `609671b`), CI verte
 - **Lots antérieurs** : 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 10b — plan (back-office de modération)
+
+Plan validé le 2026-12-04, s'appuie sur les endpoints du lot 10a ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)).
+
+- **D1-A** : les pièces d'identité s'affichent par l'URL signée de 5 minutes (`<img>`, `no-referrer`, page dynamique) ; la CSP de l'admin autorise l'origine du stockage (`S3_PUBLIC_ENDPOINT`, sinon `S3_ENDPOINT`) dans `img-src` ; l'URL signée demande `Cache-Control: no-store`.
+- **D2-A** : carte « À traiter » du tableau de bord (vérifications en attente, signalements et litiges ouverts), chaque compteur selon sa permission, à partir du `totalElements` des listes existantes.
+- **D3** : motif obligatoire pour refuser, retirer, masquer et suspendre ; conclusion obligatoire pour clore un litige ; note facultative pour classer sans suite ; pas de motif pour valider.
+
+1. Docs : plan. 2. `test(admin)` accès refusé sur chaque endpoint de modération pour chaque rôle interne sans la permission, entrées d'audit vérifiées. 3. `feat(admin)` revue des vérifications d'identité. 4. `feat(admin)` traitement des signalements. 5. `feat(admin)` médiation des litiges, carte « À traiter ». 6. Vérification, docs, PR.
 
 ## Lot 10a — fait, fusionné (PR #14) (confiance : backend)
 
