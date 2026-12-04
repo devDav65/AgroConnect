@@ -3,13 +3,13 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **fait** (PR à ouvrir après accord pour le `git push`)
+- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **terminé, fusion après CI verte** (PR #16)
 - **Branche** : `phase3/lot10c-trust-screens`, créée depuis `main` à jour (après fusion de la PR #15)
 - **Lot précédent** : 10b — Back-office de modération → **fusionné via la PR #15** le 2026-12-04 (commit de fusion `32de838`), CI verte
 - **Lots antérieurs** : 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 10c — fait (écrans de confiance, mobile et web)
+## Lot 10c — terminé, fusion après CI verte (PR #16) (écrans de confiance, mobile et web)
 
 Commits sur `phase3/lot10c-trust-screens` : `7b22812` (docs : lot 10b fusionné, règle 13 de CLAUDE.md), `a3f41e5` (plan), `9a424fe` (`feat(shared)`), `206b649`, `4d6ffc7`, `8d945aa` (`feat(mobile)`), `71aed00` (`feat(web)` badge et signalement), `0f3ca92` (`feat(storage)` CORS du bucket privé en dev), `92b9f83` (`refactor(shared)` flux d'envoi des justificatifs), `ec663ef` (`feat(web)` vérification, évaluation, litiges), puis ce journal. Aucun changement d'API (`make gen-api` sans écart).
 
@@ -689,5 +689,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. PR du lot 10c vers `main` (après accord pour le `git push`), fusion après CI verte ; ensuite lot 11 (déploiement) ou lot 9c (push FCM) quand le projet Firebase existera.
+1. PR #16 du lot 10c vers `main`, fusion après CI verte ; ensuite lot 11 (déploiement) ou lot 9c (push FCM) quand le projet Firebase existera.
 2. Toi : parcours du lot 10c sur iPhone et sur un téléphone Android réel (section « Tester le lot 10c »), et les parcours mobiles encore en attente (lots 4, 5, 6b, 7, 8b et 9b). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
