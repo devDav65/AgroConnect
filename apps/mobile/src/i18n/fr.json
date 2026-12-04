@@ -831,5 +831,54 @@
     "sentTitle": "Signalement envoyé",
     "sentMessage": "Merci. L'équipe AgriConnect va l'examiner.",
     "invalid": "Ce contenu ne peut pas être signalé."
+  },
+  "verification": {
+    "title": "Vérification d'identité",
+    "link": {
+      "UNVERIFIED": "Faire vérifier mon identité",
+      "PENDING": "Vérification d'identité : en cours",
+      "VERIFIED": "Identité vérifiée",
+      "REJECTED": "Vérification refusée : voir le motif"
+    },
+    "loadError": "Impossible d'afficher votre vérification.",
+    "statusLabel": "Statut de votre compte",
+    "statuses": {
+      "UNVERIFIED": "Non vérifié",
+      "PENDING": "En cours d'examen",
+      "VERIFIED": "Vérifié",
+      "REJECTED": "Refusé"
+    },
+    "statusHints": {
+      "UNVERIFIED": "Faites vérifier votre identité : le badge « Vérifié » rassure vos acheteurs et vendeurs.",
+      "PENDING": "L'équipe AgriConnect examine votre pièce d'identité. Vous recevrez une notification.",
+      "VERIFIED": "Le badge « Vérifié » apparaît sur votre profil et vos annonces.",
+      "REJECTED": "Votre demande a été refusée. Vous pouvez en envoyer une nouvelle."
+    },
+    "submittedAt": "Demande envoyée le {{date}}",
+    "rejectionReason": "Motif : {{reason}}",
+    "step1": "1. Votre accord",
+    "consentText": "AgriConnect utilise la photo de votre pièce d'identité uniquement pour vérifier votre identité. Les photos sont gardées dans un espace privé, vues seulement par l'équipe de vérification, puis supprimées 30 jours après la décision. Seule la décision est conservée.",
+    "consentAccept": "J'accepte que ma pièce d'identité soit utilisée pour vérifier mon identité",
+    "consentVersion": "Version du texte : {{version}}",
+    "consentFirst": "Acceptez d'abord le texte ci-dessus.",
+    "step2": "2. Recto de la pièce d'identité",
+    "step3": "3. Verso (facultatif)",
+    "frontHint": "Une pièce d'identité officielle, entière, lisible, sans reflet.",
+    "backHint": "Si votre pièce a des informations au dos.",
+    "frontPreview": "Aperçu du recto",
+    "backPreview": "Aperçu du verso",
+    "takePhoto": "Prendre une photo",
+    "fromLibrary": "Choisir dans la galerie",
+    "remove": "Retirer cette photo",
+    "permissionDenied": {
+      "camera": "Autorisez l'accès à l'appareil photo dans les réglages du téléphone.",
+      "library": "Autorisez l'accès aux photos dans les réglages du téléphone."
+    },
+    "frontRequired": "Ajoutez d'abord la photo du recto.",
+    "send": "Envoyer ma demande",
+    "sent": "Demande envoyée. Les photos ont été supprimées de votre téléphone.",
+    "retakeAfterError": "Par sécurité, les photos ont été supprimées du téléphone : reprenez-les pour réessayer.",
+    "offline": "Connexion nécessaire pour envoyer vos justificatifs. Rien n'est gardé en attente sur le téléphone.",
+    "privacy": "Les photos ne sont jamais enregistrées dans votre galerie et sont supprimées du téléphone après l'envoi."
   }
 }

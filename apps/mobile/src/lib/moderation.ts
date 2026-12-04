@@ -44,3 +44,15 @@ export function sendReport(
 export function formatAverage(average: number | undefined): string {
   return (Math.round((average ?? 0) * 10) / 10).toFixed(1).replace('.', ',');
 }
+
+export type MyVerification = components['schemas']['VerificationResponse'];
+export const verificationQueryKey = [...moderationKey, 'verification'] as const;
+
+/** Statut de vérification du compte et dernière demande (jamais persisté sur le téléphone). */
+export function useMyVerification() {
+  return useQuery({
+    queryKey: verificationQueryKey,
+    queryFn: () => unwrap(() => api.GET('/api/v1/me/verification')),
+    staleTime: 0,
+  });
+}

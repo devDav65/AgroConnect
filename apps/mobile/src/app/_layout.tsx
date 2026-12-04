@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { restoreSession } from '@/auth/auth-api';
 import { useAuthStore } from '@/auth/auth-store';
 import { NetworkBanner } from '@/components/network-banner';
+import { purgeIdentityPhotos } from '@/lib/identity/identity-photos';
 import { usePrefsStore } from '@/lib/prefs-store';
 import {
   QUERY_CACHE_BUSTER,
@@ -28,6 +29,8 @@ export default function RootLayout() {
   const language = usePrefsStore((s) => s.language);
 
   useEffect(() => {
+    // Photos de pièce d'identité laissées par un envoi interrompu (application fermée).
+    purgeIdentityPhotos();
     void Promise.all([usePrefsStore.getState().load(), restoreSession()]);
   }, []);
 
@@ -150,6 +153,10 @@ export default function RootLayout() {
               />
               <Stack.Screen name="(app)/sessions" options={{ title: t('sessions.title') }} />
               <Stack.Screen name="(app)/report" options={{ title: t('report.screenTitle') }} />
+              <Stack.Screen
+                name="(app)/verification"
+                options={{ title: t('verification.title') }}
+              />
             </Stack.Protected>
 
             <Stack.Screen name="status" options={{ title: t('status.title') }} />
