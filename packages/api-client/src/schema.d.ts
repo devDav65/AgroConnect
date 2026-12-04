@@ -21,7 +21,7 @@ export interface paths {
      * Créer un compte interne
      * @description Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.
      */
-    post: operations['create_2'];
+    post: operations['create_3'];
     delete?: never;
     options?: never;
     head?: never;
@@ -36,7 +36,7 @@ export interface paths {
       cookie?: never;
     };
     /** Fiche d'un compte interne */
-    get: operations['get_7'];
+    get: operations['get_11'];
     put?: never;
     post?: never;
     delete?: never;
@@ -533,6 +533,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/disputes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Litiges (ouverts : les plus anciens d'abord) */
+    get: operations['list_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/disputes/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fiche d'un litige et de la commande concernée */
+    get: operations['get_10'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/disputes/{id}/rejection': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Clore : litige non fondé (REJECTED) ; parties notifiées */
+    post: operations['reject_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/disputes/{id}/resolution': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Clore : accord trouvé (RESOLVED) ; parties notifiées */
+    post: operations['resolve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/me': {
     parameters: {
       query?: never;
@@ -547,6 +615,111 @@ export interface paths {
     get: operations['me_1'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Signalements (ouverts : les plus anciens d'abord) */
+    get: operations['list_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fiche d'un signalement
+     * @description Pour un message : le message et ses 5 précédents ; consultation journalisée.
+     */
+    get: operations['get_9'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}/dismissal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Classer sans suite */
+    post: operations['dismiss'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}/listing-removal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retirer l'annonce signalée (définitif ; vendeur notifié avec le motif) */
+    post: operations['removeListing'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}/message-hiding': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Masquer le message signalé */
+    post: operations['hideMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}/user-suspension': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Suspendre le compte signalé (sessions révoquées) */
+    post: operations['suspendUser'];
     delete?: never;
     options?: never;
     head?: never;
@@ -584,7 +757,7 @@ export interface paths {
      * Fiche d'un utilisateur
      * @description Numéro complet, rôles, historique des statuts.
      */
-    get: operations['get_6'];
+    get: operations['get_8'];
     put?: never;
     post?: never;
     delete?: never;
@@ -651,6 +824,74 @@ export interface paths {
      * @description Motif obligatoire ; toutes ses sessions sont révoquées.
      */
     post: operations['suspend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Demandes de vérification (en attente : les plus anciennes d'abord) */
+    get: operations['list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verifications/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fiche et URL des pièces (5 minutes) ; consultation journalisée */
+    get: operations['get_7'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verifications/{id}/approval': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Valider : compte VERIFIED, utilisateur notifié */
+    post: operations['approve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verifications/{id}/rejection': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Refuser avec un motif : compte REJECTED, utilisateur notifié */
+    post: operations['reject'];
     delete?: never;
     options?: never;
     head?: never;
@@ -804,7 +1045,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Ouvrir la conversation d'une demande d'achat (201), ou la retrouver (200) */
-    post: operations['open_1'];
+    post: operations['open_2'];
     delete?: never;
     options?: never;
     head?: never;
@@ -819,7 +1060,7 @@ export interface paths {
       cookie?: never;
     };
     /** Lire une conversation (participants seulement) */
-    get: operations['get_5'];
+    get: operations['get_6'];
     put?: never;
     post?: never;
     delete?: never;
@@ -863,6 +1104,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/disputes/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Un litige dont je suis partie */
+    get: operations['get_5'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/listings': {
     parameters: {
       query?: never;
@@ -874,7 +1132,7 @@ export interface paths {
     get: operations['search'];
     put?: never;
     /** Publier une annonce (Idempotency-Key recommandé) */
-    post: operations['create_1'];
+    post: operations['create_2'];
     delete?: never;
     options?: never;
     head?: never;
@@ -977,7 +1235,24 @@ export interface paths {
       cookie?: never;
     };
     /** Mes conversations, les plus récemment actives d'abord */
-    get: operations['mine_4'];
+    get: operations['mine_6'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/disputes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes litiges (ouverts par moi ou contre moi), les plus récents d'abord */
+    get: operations['mine_5'];
     put?: never;
     post?: never;
     delete?: never;
@@ -994,7 +1269,7 @@ export interface paths {
       cookie?: never;
     };
     /** Mes annonces (tri : createdAt, updatedAt, priceXof) */
-    get: operations['mine_3'];
+    get: operations['mine_4'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1011,7 +1286,7 @@ export interface paths {
       cookie?: never;
     };
     /** Mes négociations (tri : updatedAt, createdAt ; dernière offre seulement) */
-    get: operations['mine_2'];
+    get: operations['mine_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1028,7 +1303,7 @@ export interface paths {
       cookie?: never;
     };
     /** Mes notifications, les plus récentes d'abord */
-    get: operations['mine_1'];
+    get: operations['mine_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1096,7 +1371,7 @@ export interface paths {
       cookie?: never;
     };
     /** Mes commandes comme acheteur (défaut) ou vendeur (tri : createdAt, updatedAt) */
-    get: operations['mine'];
+    get: operations['mine_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1150,7 +1425,7 @@ export interface paths {
       cookie?: never;
     };
     /** Demandes reçues sur mes annonces (tri : createdAt, updatedAt) */
-    get: operations['received'];
+    get: operations['received_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1191,6 +1466,41 @@ export interface paths {
      * @description Ex. téléphone perdu. L'access token de cette session reste valable 15 min au plus.
      */
     delete: operations['revokeSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/verification': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ma vérification : statut du compte et dernière demande */
+    get: operations['mine'];
+    put?: never;
+    /** Déposer la demande (photos réencodées sans métadonnées ; 3 par jour) */
+    post: operations['submit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/verification/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** URL d'envoi d'une photo de pièce d'identité (5 min, bucket privé ; 10 par jour) */
+    post: operations['upload'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1274,7 +1584,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Ouvrir une négociation avec une première offre (Idempotency-Key recommandé) */
-    post: operations['open'];
+    post: operations['open_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1451,6 +1761,63 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/orders/{orderId}/disputes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ouvrir un litige
+     * @description Commande non annulée, jusqu'à 30 jours après sa fin, un seul litige ouvert à la fois. Médiation seulement : AgriConnect ne détient pas de fonds.
+     */
+    post: operations['open'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{orderId}/rating': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Évaluer l'autre partie
+     * @description Commande terminée, dans les 14 jours, une seule fois. L'évaluation reste cachée jusqu'à ce que l'autre partie évalue aussi, ou jusqu'à la fin du délai.
+     */
+    post: operations['rate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/orders/{orderId}/ratings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Évaluations d'une commande : la mienne, et celle de l'autre partie une fois publiée */
+    get: operations['forOrder'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/purchase-requests': {
     parameters: {
       query?: never;
@@ -1462,7 +1829,7 @@ export interface paths {
     get: operations['openNeeds'];
     put?: never;
     /** Envoyer une demande ciblée ou publier un besoin (Idempotency-Key recommandé) */
-    post: operations['create'];
+    post: operations['create_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1531,6 +1898,43 @@ export interface paths {
     put?: never;
     /** Refuser une demande reçue (vendeur) */
     post: operations['decline'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Signaler un contenu ou un compte
+     * @description Seulement un contenu visible de l'appelant (sinon 404 du contenu), pas le sien (REPORT_TARGET_INVALID), un seul signalement ouvert par contenu (REPORT_ALREADY_EXISTS), 10 par heure.
+     */
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users/{userId}/ratings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Évaluations publiées reçues par un utilisateur (sans compte) */
+    get: operations['received'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1665,6 +2069,19 @@ export interface components {
       /** @description 8 à 128 caractères, pas un mot de passe courant */
       newPassword: string;
     };
+    /** @description Conclusion montrée aux deux parties (3 à 1000 caractères) */
+    ConclusionRequest: {
+      conclusion: string;
+    };
+    ContentFacts: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      ownerId?: string;
+      productCode?: string;
+      status?: string;
+      text?: string;
+    };
     /** @description Conversation. unreadCount : messages de l'autre partie non lus ; otherLastReadAt : accusé de lecture de l'autre partie (fiche seulement). */
     ConversationResponse: {
       buyer?: components['schemas']['PartyDto'];
@@ -1743,6 +2160,57 @@ export interface components {
       regionAvailable?: boolean;
       /** Format: int64 */
       totalUsers?: number;
+    };
+    /** @description Note interne facultative du classement sans suite */
+    DismissRequest: {
+      note?: string;
+    };
+    DisputeDetail: {
+      dispute?: components['schemas']['DisputeView'];
+      order?: components['schemas']['OrderFacts'];
+    };
+    /** @description Ce qui s'est passé (10 à 1000 caractères), lu par le support et par l'autre partie */
+    DisputeRequest: {
+      description: string;
+    };
+    DisputeView: {
+      against?: components['schemas']['Person'];
+      /** Format: date-time */
+      closedAt?: string;
+      conclusion?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      description?: string;
+      /** Format: uuid */
+      id?: string;
+      mine?: boolean;
+      openedBy?: components['schemas']['Person'];
+      /** Format: uuid */
+      orderId?: string;
+      /** @enum {string} */
+      status?: 'OPEN' | 'RESOLVED' | 'REJECTED';
+    };
+    DocumentUploadRequest: {
+      /** @enum {string} */
+      contentType: 'image/jpeg' | 'image/png';
+      /**
+       * Format: int64
+       * @description Taille exacte en octets (8 Mo au plus)
+       */
+      sizeBytes: number;
+    };
+    /** @description Envoyer la photo par un PUT sur uploadUrl avec ces en-têtes, puis la joindre à la demande. */
+    DocumentUploadResponse: {
+      /** Format: uuid */
+      documentId?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      headers?: {
+        [key: string]: string;
+      };
+      method?: string;
+      /** Format: uri */
+      uploadUrl?: string;
     };
     /** @description Point WGS 84 */
     GeoPointDto: {
@@ -1826,9 +2294,11 @@ export interface components {
        */
       quantityBaseKg?: string;
       regionCode?: string;
+      /** @description Motif du retrait par la modération (statut REMOVED), pour le vendeur seulement */
+      removalReason?: string;
       seller?: components['schemas']['SellerDto'];
       /** @enum {string} */
-      status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
+      status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED' | 'REMOVED';
       unitCode?: string;
       /** Format: date-time */
       updatedAt?: string;
@@ -1905,7 +2375,7 @@ export interface components {
       /** Format: int32 */
       width?: number;
     };
-    /** @description Message. body absent si supprimé ; author : BUYER ou SELLER ; mine : écrit par le lecteur */
+    /** @description Message. body absent si supprimé par l'auteur (deleted) ou masqué par la modération (hidden) ; author : BUYER ou SELLER ; mine : écrit par le lecteur */
     MessageDto: {
       /** @enum {string} */
       author?: 'BUYER' | 'SELLER';
@@ -1913,6 +2383,7 @@ export interface components {
       /** Format: date-time */
       createdAt?: string;
       deleted?: boolean;
+      hidden?: boolean;
       /** Format: uuid */
       id?: string;
       mine?: boolean;
@@ -1934,6 +2405,10 @@ export interface components {
       otpauthUri?: string;
       /** @description Secret en Base32, pour une saisie manuelle */
       secret?: string;
+    };
+    /** @description Motif de la mesure, montré au vendeur pour un retrait d'annonce (300 caractères au plus) */
+    ModerationReasonRequest: {
+      reason: string;
     };
     /** @description Négociation. offers : toutes les offres (fiche) ou vide (liste) ; yourTurn : le lecteur peut répondre ; orderId : commande issue d'une négociation conclue. */
     NegotiationResponse: {
@@ -2003,7 +2478,14 @@ export interface components {
       /** Format: uuid */
       subjectId?: string;
       /** @enum {string} */
-      subjectType?: 'PURCHASE_REQUEST' | 'NEGOTIATION' | 'ORDER' | 'CONVERSATION';
+      subjectType?:
+        | 'PURCHASE_REQUEST'
+        | 'NEGOTIATION'
+        | 'ORDER'
+        | 'CONVERSATION'
+        | 'ACCOUNT'
+        | 'LISTING'
+        | 'DISPUTE';
       /** @enum {string} */
       type?:
         | 'PURCHASE_REQUEST_RECEIVED'
@@ -2017,7 +2499,14 @@ export interface components {
         | 'PAYMENT_DECLARED'
         | 'PAYMENT_CONFIRMED'
         | 'ORDER_CANCELLED'
-        | 'MESSAGE_RECEIVED';
+        | 'MESSAGE_RECEIVED'
+        | 'VERIFICATION_APPROVED'
+        | 'VERIFICATION_REJECTED'
+        | 'LISTING_REMOVED'
+        | 'RATING_RECEIVED'
+        | 'RATING_PUBLISHED'
+        | 'DISPUTE_OPENED'
+        | 'DISPUTE_CLOSED';
       /** Format: date-time */
       updatedAt?: string;
     };
@@ -2082,6 +2571,30 @@ export interface components {
       /** Format: uuid */
       purchaseRequestId: string;
     };
+    OrderFacts: {
+      /** Format: uuid */
+      buyerId?: string;
+      cancelled?: boolean;
+      completed?: boolean;
+      /** Format: date-time */
+      endedAt?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      productId?: string;
+      /** Format: uuid */
+      sellerId?: string;
+      status?: string;
+      /** Format: int64 */
+      totalXof?: number;
+    };
+    OrderRatings: {
+      canRate?: boolean;
+      mine?: components['schemas']['RatingView'];
+      /** Format: date-time */
+      rateUntil?: string;
+      theirs?: components['schemas']['RatingView'];
+    };
     /** @description Commande. unitPriceXof et totalXof : prix OBTENU (distinct du prix demandé et du prix proposé). Paiement hors plateforme : déclaré par l'acheteur, confirmé par le vendeur. */
     OrderResponse: {
       buyer?: components['schemas']['PartyDto'];
@@ -2142,6 +2655,17 @@ export interface components {
     };
     PageResponseConversationResponse: {
       items?: components['schemas']['ConversationResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseDisputeView: {
+      items?: components['schemas']['DisputeView'][];
       /** Format: int32 */
       page?: number;
       /** Format: int32 */
@@ -2217,8 +2741,41 @@ export interface components {
       /** Format: int32 */
       totalPages?: number;
     };
+    PageResponseReceivedRating: {
+      items?: components['schemas']['ReceivedRating'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseReportSummary: {
+      items?: components['schemas']['ReportSummary'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     PageResponseUserSummary: {
       items?: components['schemas']['UserSummary'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseVerificationSummary: {
+      items?: components['schemas']['VerificationSummary'][];
       /** Format: int32 */
       page?: number;
       /** Format: int32 */
@@ -2243,6 +2800,11 @@ export interface components {
       otp: string;
       /** @example +22890123456 */
       phone: string;
+    };
+    Person: {
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
     };
     PhotoDto: {
       displayUrl?: string;
@@ -2362,10 +2924,41 @@ export interface components {
       /** @enum {string} */
       viewerRole?: 'BUYER' | 'SELLER' | 'PRODUCER';
     };
+    /** @description 1 à 5 étoiles ; commentaire facultatif (300 caractères au plus). Non modifiable. */
+    RatingRequest: {
+      comment?: string;
+      /** Format: int32 */
+      stars: number;
+    };
+    RatingSummary: {
+      average?: number;
+      /** Format: int64 */
+      count?: number;
+      page?: components['schemas']['PageResponseReceivedRating'];
+    };
+    RatingView: {
+      comment?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      publishedAt?: string;
+      /** Format: int32 */
+      stars?: number;
+    };
     /** @description Motif obligatoire d'une suspension, réactivation ou désactivation (consigné) */
     ReasonRequest: {
       /** @example Annonces frauduleuses signalées par plusieurs acheteurs */
       reason: string;
+    };
+    ReceivedRating: {
+      comment?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: date-time */
+      publishedAt?: string;
+      raterName?: string;
+      /** Format: int32 */
+      stars?: number;
     };
     /** @description Échange d'un refresh token contre de nouveaux jetons (rotation) */
     RefreshRequest: {
@@ -2415,6 +3008,88 @@ export interface components {
         | 'MODERATOR'
         | 'SUPPORT'
       )[];
+    };
+    /** @description Motif du refus, montré à l'utilisateur */
+    RejectRequest: {
+      reason: string;
+    };
+    ReportDetail: {
+      comment?: string;
+      content?: components['schemas']['ContentFacts'];
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: uuid */
+      id?: string;
+      messages?: components['schemas']['ReportedMessage'][];
+      /** Format: int64 */
+      openReportsOnTarget?: number;
+      /** @enum {string} */
+      reason?: 'FRAUD' | 'PROHIBITED' | 'WRONG_INFO' | 'SPAM' | 'ABUSE' | 'OTHER';
+      reportedUser?: components['schemas']['Person'];
+      reporter?: components['schemas']['Person'];
+      /** @enum {string} */
+      resolution?: 'NONE' | 'LISTING_REMOVED' | 'MESSAGE_HIDDEN' | 'USER_SUSPENDED';
+      resolutionNote?: string;
+      /** Format: date-time */
+      resolvedAt?: string;
+      /** Format: uuid */
+      resolvedBy?: string;
+      /** @enum {string} */
+      status?: 'OPEN' | 'DISMISSED' | 'ACTIONED';
+      /** Format: uuid */
+      targetId?: string;
+      /** @enum {string} */
+      targetType?: 'LISTING' | 'PURCHASE_REQUEST' | 'MESSAGE' | 'USER';
+    };
+    /** @description targetType : LISTING (annonce), PURCHASE_REQUEST (besoin ouvert), MESSAGE ou USER ; comment facultatif (500 caractères au plus) */
+    ReportRequest: {
+      comment?: string;
+      /** @enum {string} */
+      reason: 'FRAUD' | 'PROHIBITED' | 'WRONG_INFO' | 'SPAM' | 'ABUSE' | 'OTHER';
+      /** Format: uuid */
+      targetId: string;
+      /** @enum {string} */
+      targetType: 'LISTING' | 'PURCHASE_REQUEST' | 'MESSAGE' | 'USER';
+    };
+    /** @description Signalement enregistré : l'équipe le traite ; l'auteur reste anonyme pour la personne signalée. */
+    ReportResponse: {
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      targetId?: string;
+      /** @enum {string} */
+      targetType?: 'LISTING' | 'PURCHASE_REQUEST' | 'MESSAGE' | 'USER';
+    };
+    ReportSummary: {
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      reason?: 'FRAUD' | 'PROHIBITED' | 'WRONG_INFO' | 'SPAM' | 'ABUSE' | 'OTHER';
+      reportedUser?: components['schemas']['Person'];
+      reporter?: components['schemas']['Person'];
+      /** @enum {string} */
+      resolution?: 'NONE' | 'LISTING_REMOVED' | 'MESSAGE_HIDDEN' | 'USER_SUSPENDED';
+      /** @enum {string} */
+      status?: 'OPEN' | 'DISMISSED' | 'ACTIONED';
+      /** Format: uuid */
+      targetId?: string;
+      /** @enum {string} */
+      targetType?: 'LISTING' | 'PURCHASE_REQUEST' | 'MESSAGE' | 'USER';
+    };
+    ReportedMessage: {
+      author?: components['schemas']['Person'];
+      body?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      deleted?: boolean;
+      hidden?: boolean;
+      /** Format: uuid */
+      id?: string;
+      reported?: boolean;
     };
     Role: {
       /** Format: date-time */
@@ -2520,6 +3195,14 @@ export interface components {
         | 'PAYMENT_DECLARED'
         | 'PAYMENT_CONFIRMED'
         | 'CANCELLED';
+    };
+    /** @description Demande : recto obligatoire, verso facultatif. consent doit valoir true (version du texte : consentVersion de GET /me/verification). */
+    SubmitRequest: {
+      /** Format: uuid */
+      backDocumentId?: string;
+      consent?: boolean;
+      /** Format: uuid */
+      frontDocumentId: string;
     };
     /** @description Jetons de session. Le refresh token n'est utilisable qu'une fois. */
     TokenResponse: {
@@ -2635,6 +3318,59 @@ export interface components {
       /** @enum {string} */
       verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
     };
+    VerificationDetail: {
+      /** Format: uri */
+      backUrl?: string;
+      consentVersion?: string;
+      /** Format: date-time */
+      consentedAt?: string;
+      /** Format: date-time */
+      decidedAt?: string;
+      /** Format: uuid */
+      decidedBy?: string;
+      displayName?: string;
+      /** Format: date-time */
+      documentsPurgedAt?: string;
+      /** Format: uri */
+      frontUrl?: string;
+      /** Format: uuid */
+      id?: string;
+      rejectionReason?: string;
+      /** @enum {string} */
+      status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      /** Format: date-time */
+      submittedAt?: string;
+      /** Format: uuid */
+      userId?: string;
+    };
+    /** @description accountStatus : statut du compte ; request* : dernière demande (absente si aucune) ; rejectionReason si refusée. */
+    VerificationResponse: {
+      /** @enum {string} */
+      accountStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+      consentVersion?: string;
+      /** Format: date-time */
+      decidedAt?: string;
+      rejectionReason?: string;
+      /** Format: uuid */
+      requestId?: string;
+      /** @enum {string} */
+      requestStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      /** Format: date-time */
+      submittedAt?: string;
+    };
+    VerificationSummary: {
+      /** Format: date-time */
+      decidedAt?: string;
+      displayName?: string;
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      /** Format: date-time */
+      submittedAt?: string;
+      /** Format: uuid */
+      userId?: string;
+    };
     VersionRequest: {
       /** Format: int64 */
       version: number;
@@ -2693,7 +3429,7 @@ export interface operations {
       };
     };
   };
-  create_2: {
+  create_3: {
     parameters: {
       query?: never;
       header?: never;
@@ -2717,7 +3453,7 @@ export interface operations {
       };
     };
   };
-  get_7: {
+  get_11: {
     parameters: {
       query?: never;
       header?: never;
@@ -3402,6 +4138,111 @@ export interface operations {
       };
     };
   };
+  list_2: {
+    parameters: {
+      query?: {
+        status?: 'OPEN' | 'RESOLVED' | 'REJECTED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseDisputeView'];
+        };
+      };
+    };
+  };
+  get_10: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeDetail'];
+        };
+      };
+    };
+  };
+  reject_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConclusionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeDetail'];
+        };
+      };
+    };
+  };
+  resolve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConclusionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeDetail'];
+        };
+      };
+    };
+  };
   me_1: {
     parameters: {
       query?: never;
@@ -3418,6 +4259,164 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AdminMe'];
+        };
+      };
+    };
+  };
+  list_1: {
+    parameters: {
+      query?: {
+        status?: 'OPEN' | 'DISMISSED' | 'ACTIONED';
+        targetType?: 'LISTING' | 'PURCHASE_REQUEST' | 'MESSAGE' | 'USER';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseReportSummary'];
+        };
+      };
+    };
+  };
+  get_9: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportDetail'];
+        };
+      };
+    };
+  };
+  dismiss: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DismissRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportDetail'];
+        };
+      };
+    };
+  };
+  removeListing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ModerationReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportDetail'];
+        };
+      };
+    };
+  };
+  hideMessage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ModerationReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportDetail'];
+        };
+      };
+    };
+  };
+  suspendUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportDetail'];
         };
       };
     };
@@ -3468,7 +4467,7 @@ export interface operations {
       };
     };
   };
-  get_6: {
+  get_8: {
     parameters: {
       query?: never;
       header?: never;
@@ -3606,6 +4605,107 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UserDetail'];
+        };
+      };
+    };
+  };
+  list: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseVerificationSummary'];
+        };
+      };
+    };
+  };
+  get_7: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationDetail'];
+        };
+      };
+    };
+  };
+  approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationDetail'];
+        };
+      };
+    };
+  };
+  reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RejectRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationDetail'];
         };
       };
     };
@@ -3764,7 +4864,7 @@ export interface operations {
       };
     };
   };
-  open_1: {
+  open_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -3788,7 +4888,7 @@ export interface operations {
       };
     };
   };
-  get_5: {
+  get_6: {
     parameters: {
       query?: never;
       header?: never;
@@ -3891,6 +4991,28 @@ export interface operations {
       };
     };
   };
+  get_5: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeView'];
+        };
+      };
+    };
+  };
   search: {
     parameters: {
       query?: {
@@ -3938,7 +5060,7 @@ export interface operations {
       };
     };
   };
-  create_1: {
+  create_2: {
     parameters: {
       query?: never;
       header?: {
@@ -4143,7 +5265,7 @@ export interface operations {
       };
     };
   };
-  mine_4: {
+  mine_6: {
     parameters: {
       query?: {
         purchaseRequestId?: string;
@@ -4174,10 +5296,40 @@ export interface operations {
       };
     };
   };
-  mine_3: {
+  mine_5: {
     parameters: {
       query?: {
-        status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseDisputeView'];
+        };
+      };
+    };
+  };
+  mine_4: {
+    parameters: {
+      query?: {
+        status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED' | 'REMOVED';
         /** @description Numéro de page (à partir de 0) */
         page?: number;
         /** @description Taille de page (100 au plus) */
@@ -4205,7 +5357,7 @@ export interface operations {
       };
     };
   };
-  mine_2: {
+  mine_3: {
     parameters: {
       query?: {
         status?: 'OPEN' | 'AGREED' | 'BROKEN' | 'EXPIRED';
@@ -4237,7 +5389,7 @@ export interface operations {
       };
     };
   };
-  mine_1: {
+  mine_2: {
     parameters: {
       query?: {
         unreadOnly?: boolean;
@@ -4330,7 +5482,7 @@ export interface operations {
       };
     };
   };
-  mine: {
+  mine_1: {
     parameters: {
       query?: {
         side?: 'BUYER' | 'SELLER';
@@ -4415,7 +5567,7 @@ export interface operations {
       };
     };
   };
-  received: {
+  received_1: {
     parameters: {
       query?: {
         status?: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'OPEN' | 'CLOSED' | 'EXPIRED';
@@ -4483,6 +5635,74 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationResponse'];
+        };
+      };
+    };
+  };
+  submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationResponse'];
+        };
+      };
+    };
+  };
+  upload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DocumentUploadRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DocumentUploadResponse'];
+        };
       };
     };
   };
@@ -4576,7 +5796,7 @@ export interface operations {
       };
     };
   };
-  open: {
+  open_1: {
     parameters: {
       query?: never;
       header?: {
@@ -4858,6 +6078,80 @@ export interface operations {
       };
     };
   };
+  open: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DisputeRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeView'];
+        };
+      };
+    };
+  };
+  rate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RatingRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderRatings'];
+        };
+      };
+    };
+  };
+  forOrder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderRatings'];
+        };
+      };
+    };
+  };
   openNeeds: {
     parameters: {
       query?: {
@@ -4891,7 +6185,7 @@ export interface operations {
       };
     };
   };
-  create: {
+  create_1: {
     parameters: {
       query?: never;
       header?: {
@@ -5002,6 +6296,62 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PurchaseRequestResponse'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportResponse'];
+        };
+      };
+    };
+  };
+  received: {
+    parameters: {
+      query?: {
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RatingSummary'];
         };
       };
     };

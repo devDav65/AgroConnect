@@ -137,6 +137,14 @@ public class User extends BaseEntity {
         return roles.stream().anyMatch(grant -> grant.getRole().isInternal());
     }
 
+    /**
+     * Nouveau statut de vérification (ADR 0012) : l'historique est la table des demandes de
+     * vérification du module moderation.
+     */
+    public void changeVerification(VerificationStatus status) {
+        this.verificationStatus = java.util.Objects.requireNonNull(status, "status");
+    }
+
     /** Suspend le compte actif (motif et historique gérés par le service). */
     public void suspend() {
         if (accountStatus != AccountStatus.ACTIVE) {

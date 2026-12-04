@@ -15,8 +15,13 @@ import tg.agriconnect.identity.domain.RoleCode;
 @IntegrationTest
 class RolePermissionRepositoryIntegrationTest {
 
-    private static final Set<String> USER_PERMISSIONS =
-            Set.of("profile:read", "profile:update", "session:read", "session:revoke");
+    private static final Set<String> USER_PERMISSIONS = Set.of(
+            "profile:read",
+            "profile:update",
+            "session:read",
+            "session:revoke",
+            "verification:request",
+            "report:create");
 
     /** Permissions métier propres à certains rôles utilisateurs (lot 6 : publication par les producteurs). */
     private static final Map<RoleCode, Set<String>> ROLE_SPECIFIC = Map.of(
@@ -28,9 +33,17 @@ class RolePermissionRepositoryIntegrationTest {
                     "purchase-request:respond",
                     "negotiation:write",
                     "order:write",
-                    "message:write"),
+                    "message:write",
+                    "rating:write",
+                    "dispute:write"),
             RoleCode.BUYER,
-            Set.of("purchase-request:create", "negotiation:write", "order:write", "message:write"));
+            Set.of(
+                    "purchase-request:create",
+                    "negotiation:write",
+                    "order:write",
+                    "message:write",
+                    "rating:write",
+                    "dispute:write"));
 
     @Autowired
     RolePermissionRepository rolePermissions;

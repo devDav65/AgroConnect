@@ -346,7 +346,55 @@ Conversation ou message d'un tiers → `404`. Parties `{ id, displayName, verifi
 | `POST /api/v1/me/notifications/{id}/read`   | destinataire   | Notification lue ; celle d'un autre → `404 NOT_FOUND`       |
 | `POST /api/v1/me/notifications/read-all`    | `profile:read` | `{ count }` notifications marquées lues                     |
 
-Notification : `type`, `subjectType` (`PURCHASE_REQUEST`, `NEGOTIATION`, `ORDER`, `CONVERSATION`) et `subjectId` (écran à ouvrir), `productCode`, `actorName`, `occurrences`, `read`. **Aucun texte** : le client le compose selon `type` ; le contenu des messages n'y figure jamais. Créées de façon asynchrone après l'action (quelques centaines de millisecondes).
+Notification : `type`, `subjectType` (`PURCHASE_REQUEST`, `NEGOTIATION`, `ORDER`, `CONVERSATION` ; lot 10a : `ACCOUNT`, `LISTING`, `DISPUTE`) et `subjectId` (écran à ouvrir), `productCode`, `actorName`, `occurrences`, `read`. **Aucun texte** : le client le compose selon `type` ; le contenu des messages n'y figure jamais. Créées de façon asynchrone après l'action (quelques centaines de millisecondes).
+
+### Confiance (module moderation, lot 10a, [ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
+
+| Méthode et chemin                                               | Accès                            | Effet                                                                                                                                  |
+| --------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/me/verification`                                   | `verification:request`           | Statut du compte, `consentVersion` (texte à afficher), dernière demande (`requestStatus`, `rejectionReason`). Jamais les pièces        |
+| `POST /api/v1/me/verification/documents`                        | `verification:request`           | `{ contentType, sizeBytes }` → `201` URL d'envoi `PUT` de 5 min dans le **bucket privé** ; 10 par jour                                 |
+| `POST /api/v1/me/verification`                                  | `verification:request`           | `{ frontDocumentId, backDocumentId?, consent: true }` → `201` ; pièces réencodées sans métadonnées, compte `PENDING` ; 3 par jour      |
+| `POST /api/v1/reports`                                          | `report:create`                  | `{ targetType, targetId, reason, comment? }` → `201` ; contenu visible de l'appelant seulement (sinon `404` du contenu) ; 10 par heure |
+| `POST /api/v1/orders/{orderId}/rating`                          | `rating:write` + partie          | `{ stars (1-5), comment? (≤ 300) }` → `201` ; commande `COMPLETED`, dans les 14 jours, une fois                                        |
+| `GET /api/v1/orders/{orderId}/ratings`                          | `rating:write` + partie          | `{ canRate, rateUntil, mine, theirs }` ; `theirs` seulement une fois publiée (les deux ont évalué, ou 14 jours écoulés)                |
+| `GET /api/v1/users/{userId}/ratings`                            | **public**                       | `{ count, average (au dixième), page }` : évaluations publiées reçues, nom de l'évaluateur                                             |
+| `POST /api/v1/orders/{orderId}/disputes`                        | `dispute:write` + partie         | `{ description (10-1000) }` → `201` ; commande non annulée, jusqu'à 30 jours après sa fin ; un litige ouvert à la fois                 |
+| `GET /api/v1/me/disputes`, `GET /api/v1/disputes/{id}`          | `dispute:write` + partie         | Litiges ouverts par moi ou contre moi (`mine`), conclusion du support                                                                  |
+| `GET /api/v1/admin/verifications?status=`                       | `verification:review`            | File (en attente : les plus anciennes d'abord)                                                                                         |
+| `GET /api/v1/admin/verifications/{id}`                          | `verification:review`            | Fiche et URL des pièces (5 min, **consultation journalisée**) ; `null` après la purge                                                  |
+| `POST /api/v1/admin/verifications/{id}/approval` · `/rejection` | `verification:review`            | Décision (refus : `{ reason }` 3-300, montré à l'utilisateur) ; compte `VERIFIED` ou `REJECTED`, notifié, audité                       |
+| `GET /api/v1/admin/reports?status=&targetType=`                 | `report:review`                  | File des signalements                                                                                                                  |
+| `GET /api/v1/admin/reports/{id}`                                | `report:review`                  | Fiche : contenu signalé ; message signalé et ses **5 précédents** (consultation journalisée) ; `openReportsOnTarget`                   |
+| `POST /api/v1/admin/reports/{id}/dismissal`                     | `report:review`                  | `{ note? }` : sans suite                                                                                                               |
+| `POST /api/v1/admin/reports/{id}/listing-removal`               | `report:review`                  | `{ reason }` : annonce `REMOVED` (définitif), vendeur notifié, motif dans `removalReason` (vendeur seulement)                          |
+| `POST /api/v1/admin/reports/{id}/message-hiding`                | `report:review`                  | `{ reason }` : message masqué (`hidden: true`, sans `body`, pour les participants)                                                     |
+| `POST /api/v1/admin/reports/{id}/user-suspension`               | `report:review` + `user:suspend` | `{ reason }` : compte suspendu, sessions révoquées                                                                                     |
+| `GET /api/v1/admin/disputes?status=`, `GET …/{id}`              | `dispute:manage`                 | File ; fiche avec la commande (montant, statut, date de fin)                                                                           |
+| `POST /api/v1/admin/disputes/{id}/resolution` · `/rejection`    | `dispute:manage`                 | `{ conclusion }` : clos `RESOLVED` ou `REJECTED`, deux parties notifiées, audité                                                       |
+
+Une mesure (retrait, masquage, suspension) clôt **tous** les signalements ouverts du même contenu. La personne signalée ne connaît jamais l'auteur du signalement.
+
+| Code                            | Statut | Signification pour le client                              |
+| ------------------------------- | ------ | --------------------------------------------------------- |
+| `VERIFICATION_CONSENT_REQUIRED` | 400    | Consentement non donné                                    |
+| `VERIFICATION_ALREADY_PENDING`  | 409    | Une demande est déjà en cours                             |
+| `VERIFICATION_ALREADY_VERIFIED` | 409    | Compte déjà vérifié                                       |
+| `VERIFICATION_NOT_FOUND`        | 404    | (back-office) Demande inexistante                         |
+| `VERIFICATION_ALREADY_DECIDED`  | 409    | (back-office) Demande déjà traitée                        |
+| `REPORT_ALREADY_EXISTS`         | 409    | Déjà signalé par l'appelant, en cours de traitement       |
+| `REPORT_TARGET_INVALID`         | 422    | Son propre contenu ou son propre compte                   |
+| `REPORT_NOT_FOUND`              | 404    | (back-office) Signalement inexistant                      |
+| `REPORT_ALREADY_RESOLVED`       | 409    | (back-office) Signalement déjà traité                     |
+| `REPORT_ACTION_INVALID`         | 409    | (back-office) Action sans rapport avec le type de contenu |
+| `RATING_NOT_ALLOWED`            | 409    | Commande pas terminée ou délai de 14 jours dépassé        |
+| `RATING_ALREADY_EXISTS`         | 409    | Commande déjà évaluée par l'appelant                      |
+| `DISPUTE_NOT_ALLOWED`           | 409    | Commande annulée ou terminée depuis plus de 30 jours      |
+| `DISPUTE_ALREADY_OPEN`          | 409    | Un litige est déjà ouvert sur cette commande              |
+| `DISPUTE_NOT_FOUND`             | 404    | Litige inexistant ou non visible                          |
+| `DISPUTE_ALREADY_CLOSED`        | 409    | (back-office) Litige déjà clos                            |
+
+Annonces : nouveau statut `REMOVED` et champ `removalReason` ; messages : champ `hidden`.
 
 ### Limitation de débit
 

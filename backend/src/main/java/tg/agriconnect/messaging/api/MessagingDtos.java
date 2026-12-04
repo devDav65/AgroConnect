@@ -35,14 +35,23 @@ final class MessagingDtos {
         }
     }
 
-    @Schema(description = "Message. body absent si supprimé ; author : BUYER ou SELLER ; mine : écrit par le lecteur")
-    record MessageDto(UUID id, Role author, boolean mine, String body, boolean deleted, Instant createdAt) {
+    @Schema(
+            description = "Message. body absent si supprimé par l'auteur (deleted) ou masqué par la modération"
+                    + " (hidden) ; author : BUYER ou SELLER ; mine : écrit par le lecteur")
+    record MessageDto(
+            UUID id, Role author, boolean mine, String body, boolean deleted, boolean hidden, Instant createdAt) {
 
         static MessageDto from(MessageView view) {
             return view == null
                     ? null
                     : new MessageDto(
-                            view.id(), view.author(), view.mine(), view.body(), view.deleted(), view.createdAt());
+                            view.id(),
+                            view.author(),
+                            view.mine(),
+                            view.body(),
+                            view.deleted(),
+                            view.hidden(),
+                            view.createdAt());
         }
     }
 

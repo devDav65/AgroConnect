@@ -309,7 +309,8 @@ public class ListingService {
                 listing.getExpiresAt(),
                 listing.getUpdatedAt(),
                 listing.getVersion(),
-                mine);
+                mine,
+                mine ? listing.getRemovalReason() : null);
     }
 
     private ListingView recordAndView(Listing listing, ListingStatus from, UUID actor) {

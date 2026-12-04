@@ -26,6 +26,10 @@ app:
     provider: ${SMS_PROVIDER:console}
   security:
     expose-api-docs: true
+  storage:
+    # Pièces d'identité (ADR 0012) : bucket séparé, créé par le backend s'il manque (dev seulement).
+    private-bucket: ${S3_PRIVATE_BUCKET:agriconnect-dev-identity}
+    create-private-bucket: true
 
 logging:
   level:

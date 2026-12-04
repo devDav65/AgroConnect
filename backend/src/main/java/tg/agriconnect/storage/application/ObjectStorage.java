@@ -7,6 +7,9 @@ import java.util.Optional;
 /** Port du stockage d'objets (S3 compatible : SeaweedFS en dev, fournisseur S3 en prod). */
 public interface ObjectStorage {
 
+    /** Qualificatif du bucket des pièces d'identité (ADR 0012). */
+    String PRIVATE = "private-storage";
+
     /** URL d'envoi direct par le client ({@code PUT}), signée avec le type et la taille déclarés. */
     URI presignPut(String key, String contentType, long contentLength, Duration ttl);
 

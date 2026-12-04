@@ -252,6 +252,7 @@ public class ConversationService {
                 Objects.equals(message.getAuthorId(), viewer),
                 message.getBody(),
                 message.isDeleted(),
+                message.isHidden(),
                 message.getCreatedAt());
     }
 

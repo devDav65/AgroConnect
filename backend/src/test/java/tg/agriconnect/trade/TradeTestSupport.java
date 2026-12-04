@@ -11,6 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tg.agriconnect.UserApiTestSupport;
 import tg.agriconnect.storage.PhotoUploads;
+import tools.jackson.databind.JsonNode;
 
 /** Annonces, demandes d'achat et offres pour les tests du module trade. */
 public final class TradeTestSupport {
@@ -85,5 +86,48 @@ public final class TradeTestSupport {
 
     public String code(MvcTestResult result) {
         return api.body(result).get("code").asString();
+    }
+
+    /** Commande confirmée : demande acceptée, offre de l'acheteur acceptée par le vendeur. */
+    public JsonNode confirmedOrder(String listingId, String buyerToken, String sellerToken) {
+        String request = acceptedRequest(listingId, buyerToken, sellerToken);
+        MvcTestResult opened = open(request, null, offer("5", 23_000), buyerToken);
+        assertThat(opened).hasStatus(201);
+        JsonNode negotiation = api.body(opened);
+        MvcTestResult created = api.call(
+                HttpMethod.POST,
+                NEGOTIATIONS + "/" + negotiation.get("id").asString() + "/accept",
+                Map.of(
+                        "offerId",
+                        negotiation.get("lastOffer").get("id").asString(),
+                        "version",
+                        negotiation.get("version").asLong()),
+                sellerToken);
+        assertThat(created).hasStatus(201);
+        return api.body(created);
+    }
+
+    /** Action sur une commande ({@code deliver}, {@code cancel}…), avec sa version actuelle. */
+    public JsonNode orderAction(JsonNode order, String action, String token) {
+        MvcTestResult result = api.call(
+                HttpMethod.POST,
+                ORDERS + "/" + order.get("id").asString() + "/" + action,
+                action.equals("cancel")
+                        ? Map.of("version", order.get("version").asLong(), "reason", "Plus disponible")
+                        : Map.of("version", order.get("version").asLong()),
+                token);
+        assertThat(result).hasStatusOk();
+        return api.body(result);
+    }
+
+    /** Commande terminée : livrée, reçue, paiement déclaré puis confirmé. */
+    public JsonNode completedOrder(String listingId, String buyerToken, String sellerToken) {
+        JsonNode order = confirmedOrder(listingId, buyerToken, sellerToken);
+        order = orderAction(order, "deliver", sellerToken);
+        order = orderAction(order, "receive", buyerToken);
+        order = orderAction(order, "declare-payment", buyerToken);
+        order = orderAction(order, "confirm-payment", sellerToken);
+        assertThat(order.get("status").asString()).isEqualTo("COMPLETED");
+        return order;
     }
 }

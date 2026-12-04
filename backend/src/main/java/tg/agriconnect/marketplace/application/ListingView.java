@@ -11,7 +11,8 @@ import tg.agriconnect.storage.MediaUrls;
 
 /**
  * Annonce prête à afficher. {@code location} (point exact) n'est renseigné que pour le vendeur ;
- * {@code distanceKm} (arrondie au km) seulement quand l'acheteur a donné sa position.
+ * {@code distanceKm} (arrondie au km) seulement quand l'acheteur a donné sa position ;
+ * {@code removalReason} (retrait par la modération) seulement pour le vendeur.
  */
 public record ListingView(
         UUID id,
@@ -36,7 +37,8 @@ public record ListingView(
         Instant expiresAt,
         Instant updatedAt,
         Long version,
-        boolean mine) {
+        boolean mine,
+        String removalReason) {
 
     public record Seller(UUID id, String displayName, boolean verified) {}
 }

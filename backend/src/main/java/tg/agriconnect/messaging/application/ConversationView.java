@@ -31,5 +31,6 @@ public record ConversationView(
     public record Party(UUID id, String displayName, boolean verified) {}
 
     /** Message ; {@code body} absent s'il a été supprimé. */
-    public record MessageView(UUID id, Role author, boolean mine, String body, boolean deleted, Instant createdAt) {}
+    public record MessageView(
+            UUID id, Role author, boolean mine, String body, boolean deleted, boolean hidden, Instant createdAt) {}
 }

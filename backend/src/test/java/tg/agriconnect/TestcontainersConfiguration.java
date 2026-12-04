@@ -27,6 +27,7 @@ public class TestcontainersConfiguration {
     static final String S3_ACCESS_KEY = "test-only-access";
     static final String S3_SECRET_KEY = "test-only-secret";
     static final String S3_BUCKET = "agriconnect-test";
+    static final String S3_PRIVATE_BUCKET = "agriconnect-test-identity";
 
     @Bean
     @ServiceConnection
@@ -70,6 +71,8 @@ public class TestcontainersConfiguration {
             registry.add("app.storage.access-key", () -> S3_ACCESS_KEY);
             registry.add("app.storage.secret-key", () -> S3_SECRET_KEY);
             registry.add("app.storage.bucket", () -> S3_BUCKET);
+            registry.add("app.storage.private-bucket", () -> S3_PRIVATE_BUCKET);
+            registry.add("app.storage.create-private-bucket", () -> "true");
         };
     }
 

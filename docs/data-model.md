@@ -102,6 +102,12 @@ _(Lot 6, migration V11, [ADR 0007](adr/0007-photos-lecture-publique-et-localisat
 
 - Objets S3 dérivés de l'identifiant, jamais d'un nom fourni par le client : `uploads/{id}` (fichier envoyé, supprimé après traitement), `media/{id}/display.jpg`, `media/{id}/thumbnail.jpg`.
 
+| Table               | Contenu                                                                                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `private_documents` | _(Lot 10a, V18, [ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md).)_ Photos de pièces d'identité, **bucket séparé** (`S3_PRIVATE_BUCKET`) : `owner_id`, `status` (`PENDING` / `READY` / `PURGED`), type et taille déclarés, dimensions, `confirmed_at`, `purged_at` |
+
+- Objets du bucket privé : `identity-uploads/{id}` (envoi, supprimé après réencodage sans métadonnées), `identity/{id}.jpg`. Purge : objets supprimés, la ligne reste (`PURGED`).
+
 ### catalog
 
 _(Lot 5, migrations V8 à V10, [ADR 0006](adr/0006-referentiels-geographiques-et-libelles-multilingues.md).)_
@@ -160,11 +166,11 @@ _(Lot 8a, migration V15, [ADR 0010](adr/0010-negociation-et-commandes.md).)_
 
 _(Lot 9a, migration V16, [ADR 0011](adr/0011-messagerie-et-notifications.md).)_
 
-| Table                       | Contenu                                                                                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conversations`             | `purchase_request_id`, `buyer_id`, `seller_id`, `product_id`, `last_message_at`, colonnes communes. **Unique `(purchase_request_id, seller_id)`** ; acheteur ≠ vendeur                                        |
-| `conversation_participants` | Clé `(conversation_id, user_id)`, `last_read_at` (accusé de lecture, ne recule jamais). Deux lignes par conversation                                                                                          |
-| `messages`                  | `conversation_id`, `author_id`, `body varchar(1000)` (non vide), `deleted_at` (suppression logique par l'auteur : le texte n'est plus renvoyé), colonnes communes. Index `(conversation_id, created_at DESC)` |
+| Table                       | Contenu                                                                                                                                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversations`             | `purchase_request_id`, `buyer_id`, `seller_id`, `product_id`, `last_message_at`, colonnes communes. **Unique `(purchase_request_id, seller_id)`** ; acheteur ≠ vendeur                                                                                     |
+| `conversation_participants` | Clé `(conversation_id, user_id)`, `last_read_at` (accusé de lecture, ne recule jamais). Deux lignes par conversation                                                                                                                                       |
+| `messages`                  | `conversation_id`, `author_id`, `body varchar(1000)` (non vide), `deleted_at` (suppression logique par l'auteur : le texte n'est plus renvoyé), `hidden_at` (masqué par la modération, V19), colonnes communes. Index `(conversation_id, created_at DESC)` |
 
 - Demande ciblée : conversation entre l'acheteur et le vendeur de l'annonce ; besoin ouvert : entre l'acheteur et chaque producteur qui y a ouvert une négociation.
 - Permission : `message:write` (BUYER et PRODUCER).
@@ -173,14 +179,26 @@ _(Lot 9a, migration V16, [ADR 0011](adr/0011-messagerie-et-notifications.md).)_
 
 _(Lot 9a, migration V17, [ADR 0011](adr/0011-messagerie-et-notifications.md).)_
 
-| Table                                            | Contenu                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `notifications`                                  | `recipient_id`, `type` (12 types : demande reçue, acceptée, refusée ; offre reçue ; négociation conclue, rompue ; commande livrée, reçue, paiement déclaré, confirmé, annulée ; message reçu), `subject_type` et `subject_id` (écran à ouvrir), `product_code` et `actor_name` (recopiés), `occurrences`, `read_at`, colonnes communes |
-| `event_publication`, `event_publication_archive` | Registre d'événements de Spring Modulith 2.2 (schéma officiel « v2 » PostgreSQL)                                                                                                                                                                                                                                                       |
+| Table                                            | Contenu                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifications`                                  | `recipient_id`, `type` (12 types au lot 9a : demande reçue, acceptée, refusée ; offre reçue ; négociation conclue, rompue ; commande livrée, reçue, paiement déclaré, confirmé, annulée ; message reçu ; 7 de plus au lot 10a, voir moderation), `subject_type` et `subject_id` (écran à ouvrir), `product_code` et `actor_name` (recopiés), `occurrences`, `read_at`, colonnes communes |
+| `event_publication`, `event_publication_archive` | Registre d'événements de Spring Modulith 2.2 (schéma officiel « v2 » PostgreSQL)                                                                                                                                                                                                                                                                                                         |
 
 - Index unique partiel : **une seule notification `MESSAGE_RECEIVED` non lue par conversation** et destinataire (`occurrences` compte les messages regroupés).
 - Index : `(recipient_id, updated_at DESC)`, non lues (partiel), `created_at` (purge quotidienne des notifications de plus de 90 jours).
 
 ### moderation
 
-_(Lot 10.)_
+_(Lot 10a, migrations V18 à V20, [ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md).)_
+
+| Table                    | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity_verifications` | `user_id`, `status` (`PENDING` / `APPROVED` / `REJECTED`), `front_document_id`, `back_document_id` (FK `private_documents`), `consent_version` et `consented_at` (consentement explicite), `decided_at`, `decided_by`, `rejection_reason` (≤ 300), `documents_purged_at`. **Une seule demande `PENDING` par compte** (index unique partiel). Historique des décisions d'un compte                                                                                             |
+| `reports`                | `reporter_id`, `target_type` (`LISTING`, `PURCHASE_REQUEST`, `MESSAGE`, `USER`), `target_id`, `reported_user_id`, `reason` (`FRAUD`, `PROHIBITED`, `WRONG_INFO`, `SPAM`, `ABUSE`, `OTHER`), `comment` (≤ 500), `status` (`OPEN` / `DISMISSED` / `ACTIONED`), `resolution` (`NONE`, `LISTING_REMOVED`, `MESSAGE_HIDDEN`, `USER_SUSPENDED`), `resolution_note`, `resolved_at`, `resolved_by`. **Un seul signalement ouvert par auteur et contenu** ; auteur ≠ personne signalée |
+| `ratings`                | `order_id`, `rater_id`, `rated_id`, `stars` (1 à 5), `comment` (≤ 300), `order_ended_at`, `published_at` (`NULL` tant que l'évaluation est cachée). **Unique `(order_id, rater_id)`** ; non modifiable                                                                                                                                                                                                                                                                        |
+| `disputes`               | `order_id`, `opened_by`, `against_id`, `description` (10 à 1 000), `status` (`OPEN` / `RESOLVED` / `REJECTED`), `conclusion` (obligatoire à la clôture), `closed_at`, `closed_by`. **Un seul litige ouvert par commande**                                                                                                                                                                                                                                                     |
+
+- `listings` (V19) : statut `REMOVED` (retrait définitif par la modération) et `removal_reason` (obligatoire si et seulement si `REMOVED`) ; `listing_status_history` accepte `REMOVED`.
+- `notifications` : sujets `ACCOUNT` (V18), `LISTING` (V19), `DISPUTE` (V20) ; types `VERIFICATION_APPROVED`, `VERIFICATION_REJECTED`, `LISTING_REMOVED`, `RATING_RECEIVED`, `RATING_PUBLISHED`, `DISPUTE_OPENED`, `DISPUTE_CLOSED`.
+- Tâches planifiées : purge des pièces d'identité 30 jours après la décision (toutes les 6 h) ; publication des évaluations 14 jours après la fin de la commande (toutes les heures) ; purge des envois de pièces abandonnés (24 h).
+- Permissions : `verification:request`, `report:create` (tous les rôles utilisateurs) ; `rating:write`, `dispute:write` (PRODUCER, BUYER) ; `verification:review`, `report:review` (SUPER_ADMIN, ADMIN, MODERATOR) ; `dispute:manage` (SUPER_ADMIN, ADMIN, SUPPORT).

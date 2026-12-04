@@ -8,5 +8,7 @@ public enum ListingStatus {
     /** Clôturée par le vendeur (vendue ou retirée) : définitif. */
     CLOSED,
     /** Date de disponibilité dépassée : le vendeur peut la prolonger puis la reprendre. */
-    EXPIRED
+    EXPIRED,
+    /** Retirée par la modération (ADR 0012) : définitif, motif montré au vendeur. */
+    REMOVED
 }

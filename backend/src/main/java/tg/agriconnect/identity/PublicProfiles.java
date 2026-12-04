@@ -7,6 +7,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tg.agriconnect.common.error.BusinessException;
+import tg.agriconnect.identity.application.IdentityErrorCode;
 import tg.agriconnect.identity.domain.User;
 import tg.agriconnect.identity.domain.VerificationStatus;
 import tg.agriconnect.identity.infrastructure.UserRepository;
@@ -35,6 +37,19 @@ public class PublicProfiles {
         return users.findAllById(userIds).stream()
                 .map(PublicProfiles::toProfile)
                 .collect(Collectors.toMap(PublicProfile::id, Function.identity()));
+    }
+
+    /**
+     * Compte utilisateur existant (pas un compte interne), par exemple pour un signalement.
+     *
+     * @throws BusinessException {@code 404 USER_NOT_FOUND}
+     */
+    @Transactional(readOnly = true)
+    public PublicProfile requireUserAccount(UUID userId) {
+        return users.findById(userId)
+                .filter(user -> !user.isInternal())
+                .map(PublicProfiles::toProfile)
+                .orElseThrow(() -> new BusinessException(IdentityErrorCode.USER_NOT_FOUND, "Utilisateur introuvable"));
     }
 
     private static PublicProfile toProfile(User user) {

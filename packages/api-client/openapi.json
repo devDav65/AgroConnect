@@ -31,8 +31,17 @@
     "description" : "Notifications in-app : demandes, offres, commandes, messages",
     "name" : "Notifications"
   }, {
+    "description" : "Pièces d'identité : file, consultation, décision",
+    "name" : "Back-office — vérifications"
+  }, {
+    "description" : "Dépôt d'une pièce d'identité, suivi de la décision",
+    "name" : "Vérification d'identité"
+  }, {
     "description" : "Catégories, produits et unités",
     "name" : "Back-office — référentiels"
+  }, {
+    "description" : "File, contexte, classement et mesures",
+    "name" : "Back-office — signalements"
   }, {
     "description" : "Comptes internes (SUPER_ADMIN uniquement)",
     "name" : "Back-office — administrateurs"
@@ -43,8 +52,20 @@
     "description" : "Qui a fait quoi, quand, sur quoi",
     "name" : "Back-office — journal d'audit"
   }, {
+    "description" : "File, fiche avec la commande, clôture avec conclusion",
+    "name" : "Back-office — litiges"
+  }, {
+    "description" : "Signaler une annonce, un besoin, un message ou un compte",
+    "name" : "Signalements"
+  }, {
     "description" : "Profil, mot de passe et sessions de l'utilisateur connecté",
     "name" : "Mon compte"
+  }, {
+    "description" : "Évaluer l'autre partie d'une commande terminée ; évaluations publiées",
+    "name" : "Évaluations"
+  }, {
+    "description" : "Ouvrir et suivre un litige sur une commande",
+    "name" : "Litiges"
   }, {
     "description" : "Offres et contre-offres sur une demande d'achat",
     "name" : "Négociations"
@@ -148,7 +169,7 @@
       },
       "post" : {
         "description" : "Renvoie un mot de passe temporaire, affiché une seule fois, à transmettre hors plateforme. Il est à changer à la première connexion, avant l'enrôlement MFA.",
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -180,7 +201,7 @@
     },
     "/api/v1/admin/admins/{adminId}" : {
       "get" : {
-        "operationId" : "get_7",
+        "operationId" : "get_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "adminId",
@@ -1184,6 +1205,188 @@
         "tags" : [ "Back-office — tableau de bord" ]
       }
     },
+    "/api/v1/admin/disputes" : {
+      "get" : {
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "REJECTED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDisputeView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Litiges (ouverts : les plus anciens d'abord)",
+        "tags" : [ "Back-office — litiges" ]
+      }
+    },
+    "/api/v1/admin/disputes/{id}" : {
+      "get" : {
+        "operationId" : "get_10",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisputeDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Fiche d'un litige et de la commande concernée",
+        "tags" : [ "Back-office — litiges" ]
+      }
+    },
+    "/api/v1/admin/disputes/{id}/rejection" : {
+      "post" : {
+        "operationId" : "reject_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConclusionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisputeDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Clore : litige non fondé (REJECTED) ; parties notifiées",
+        "tags" : [ "Back-office — litiges" ]
+      }
+    },
+    "/api/v1/admin/disputes/{id}/resolution" : {
+      "post" : {
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConclusionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisputeDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Clore : accord trouvé (RESOLVED) ; parties notifiées",
+        "tags" : [ "Back-office — litiges" ]
+      }
+    },
     "/api/v1/admin/me" : {
       "get" : {
         "description" : "Accessible à tout jeton admin.",
@@ -1205,6 +1408,279 @@
         } ],
         "summary" : "Admin connecté",
         "tags" : [ "Back-office — authentification" ]
+      }
+    },
+    "/api/v1/admin/reports" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISMISSED", "ACTIONED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LISTING", "PURCHASE_REQUEST", "MESSAGE", "USER" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseReportSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Signalements (ouverts : les plus anciens d'abord)",
+        "tags" : [ "Back-office — signalements" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}" : {
+      "get" : {
+        "description" : "Pour un message : le message et ses 5 précédents ; consultation journalisée.",
+        "operationId" : "get_9",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Fiche d'un signalement",
+        "tags" : [ "Back-office — signalements" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/dismissal" : {
+      "post" : {
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DismissRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Classer sans suite",
+        "tags" : [ "Back-office — signalements" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/listing-removal" : {
+      "post" : {
+        "operationId" : "removeListing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModerationReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Retirer l'annonce signalée (définitif ; vendeur notifié avec le motif)",
+        "tags" : [ "Back-office — signalements" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/message-hiding" : {
+      "post" : {
+        "operationId" : "hideMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModerationReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Masquer le message signalé",
+        "tags" : [ "Back-office — signalements" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/user-suspension" : {
+      "post" : {
+        "operationId" : "suspendUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Suspendre le compte signalé (sessions révoquées)",
+        "tags" : [ "Back-office — signalements" ]
       }
     },
     "/api/v1/admin/users" : {
@@ -1306,7 +1782,7 @@
     "/api/v1/admin/users/{userId}" : {
       "get" : {
         "description" : "Numéro complet, rôles, historique des statuts.",
-        "operationId" : "get_6",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -1497,6 +1973,178 @@
         "tags" : [ "Back-office — utilisateurs" ]
       }
     },
+    "/api/v1/admin/verifications" : {
+      "get" : {
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseVerificationSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Demandes de vérification (en attente : les plus anciennes d'abord)",
+        "tags" : [ "Back-office — vérifications" ]
+      }
+    },
+    "/api/v1/admin/verifications/{id}" : {
+      "get" : {
+        "operationId" : "get_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Fiche et URL des pièces (5 minutes) ; consultation journalisée",
+        "tags" : [ "Back-office — vérifications" ]
+      }
+    },
+    "/api/v1/admin/verifications/{id}/approval" : {
+      "post" : {
+        "operationId" : "approve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Valider : compte VERIFIED, utilisateur notifié",
+        "tags" : [ "Back-office — vérifications" ]
+      }
+    },
+    "/api/v1/admin/verifications/{id}/rejection" : {
+      "post" : {
+        "operationId" : "reject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Refuser avec un motif : compte REJECTED, utilisateur notifié",
+        "tags" : [ "Back-office — vérifications" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "operationId" : "login",
@@ -1670,7 +2318,7 @@
     },
     "/api/v1/conversations" : {
       "post" : {
-        "operationId" : "open_1",
+        "operationId" : "open_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1702,7 +2350,7 @@
     },
     "/api/v1/conversations/{id}" : {
       "get" : {
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1865,6 +2513,37 @@
         } ],
         "summary" : "Marquer la conversation comme lue jusqu'au dernier message",
         "tags" : [ "Messagerie" ]
+      }
+    },
+    "/api/v1/disputes/{id}" : {
+      "get" : {
+        "operationId" : "get_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisputeView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Un litige dont je suis partie",
+        "tags" : [ "Litiges" ]
       }
     },
     "/api/v1/listings" : {
@@ -2036,7 +2715,7 @@
         "tags" : [ "Annonces" ]
       },
       "post" : {
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "parameters" : [ {
           "description" : "Clé unique par création (synchronisation hors ligne)",
           "in" : "header",
@@ -2307,7 +2986,7 @@
     },
     "/api/v1/me/conversations" : {
       "get" : {
-        "operationId" : "mine_4",
+        "operationId" : "mine_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "purchaseRequestId",
@@ -2374,16 +3053,77 @@
         "tags" : [ "Messagerie" ]
       }
     },
+    "/api/v1/me/disputes" : {
+      "get" : {
+        "operationId" : "mine_5",
+        "parameters" : [ {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDisputeView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Mes litiges (ouverts par moi ou contre moi), les plus récents d'abord",
+        "tags" : [ "Litiges" ]
+      }
+    },
     "/api/v1/me/listings" : {
       "get" : {
-        "operationId" : "mine_3",
+        "operationId" : "mine_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED" ]
+            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED", "REMOVED" ]
           }
         }, {
           "description" : "Numéro de page (à partir de 0)",
@@ -2445,7 +3185,7 @@
     },
     "/api/v1/me/negotiations" : {
       "get" : {
-        "operationId" : "mine_2",
+        "operationId" : "mine_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2522,7 +3262,7 @@
     },
     "/api/v1/me/notifications" : {
       "get" : {
-        "operationId" : "mine_1",
+        "operationId" : "mine_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "unreadOnly",
@@ -2666,7 +3406,7 @@
     },
     "/api/v1/me/orders" : {
       "get" : {
-        "operationId" : "mine",
+        "operationId" : "mine_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "side",
@@ -2839,7 +3579,7 @@
     },
     "/api/v1/me/purchase-requests/received" : {
       "get" : {
-        "operationId" : "received",
+        "operationId" : "received_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2954,6 +3694,90 @@
         } ],
         "summary" : "Révoquer une de mes sessions",
         "tags" : [ "Mon compte" ]
+      }
+    },
+    "/api/v1/me/verification" : {
+      "get" : {
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ma vérification : statut du compte et dernière demande",
+        "tags" : [ "Vérification d'identité" ]
+      },
+      "post" : {
+        "operationId" : "submit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Déposer la demande (photos réencodées sans métadonnées ; 3 par jour)",
+        "tags" : [ "Vérification d'identité" ]
+      }
+    },
+    "/api/v1/me/verification/documents" : {
+      "post" : {
+        "operationId" : "upload",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DocumentUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentUploadResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "URL d'envoi d'une photo de pièce d'identité (5 min, bucket privé ; 10 par jour)",
+        "tags" : [ "Vérification d'identité" ]
       }
     },
     "/api/v1/media/uploads" : {
@@ -3083,7 +3907,7 @@
     },
     "/api/v1/negotiations" : {
       "post" : {
-        "operationId" : "open",
+        "operationId" : "open_1",
         "parameters" : [ {
           "description" : "Clé unique par offre",
           "in" : "header",
@@ -3512,6 +4336,121 @@
         "tags" : [ "Commandes" ]
       }
     },
+    "/api/v1/orders/{orderId}/disputes" : {
+      "post" : {
+        "description" : "Commande non annulée, jusqu'à 30 jours après sa fin, un seul litige ouvert à la fois. Médiation seulement : AgriConnect ne détient pas de fonds.",
+        "operationId" : "open",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DisputeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisputeView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ouvrir un litige",
+        "tags" : [ "Litiges" ]
+      }
+    },
+    "/api/v1/orders/{orderId}/rating" : {
+      "post" : {
+        "description" : "Commande terminée, dans les 14 jours, une seule fois. L'évaluation reste cachée jusqu'à ce que l'autre partie évalue aussi, ou jusqu'à la fin du délai.",
+        "operationId" : "rate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RatingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderRatings"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Évaluer l'autre partie",
+        "tags" : [ "Évaluations" ]
+      }
+    },
+    "/api/v1/orders/{orderId}/ratings" : {
+      "get" : {
+        "operationId" : "forOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderRatings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Évaluations d'une commande : la mienne, et celle de l'autre partie une fois publiée",
+        "tags" : [ "Évaluations" ]
+      }
+    },
     "/api/v1/purchase-requests" : {
       "get" : {
         "operationId" : "openNeeds",
@@ -3597,7 +4536,7 @@
         "tags" : [ "Demandes d'achat" ]
       },
       "post" : {
-        "operationId" : "create",
+        "operationId" : "create_1",
         "parameters" : [ {
           "description" : "Clé unique par création",
           "in" : "header",
@@ -3754,6 +4693,105 @@
         } ],
         "summary" : "Refuser une demande reçue (vendeur)",
         "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/reports" : {
+      "post" : {
+        "description" : "Seulement un contenu visible de l'appelant (sinon 404 du contenu), pas le sien (REPORT_TARGET_INVALID), un seul signalement ouvert par contenu (REPORT_ALREADY_EXISTS), 10 par heure.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Signaler un contenu ou un compte",
+        "tags" : [ "Signalements" ]
+      }
+    },
+    "/api/v1/users/{userId}/ratings" : {
+      "get" : {
+        "operationId" : "received",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Numéro de page (à partir de 0)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "description" : "Numéro de page (à partir de 0)",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Taille de page (100 au plus)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "description" : "Taille de page (100 au plus)",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Tri : champ ou champ,asc|desc",
+          "example" : "createdAt,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Tri : champ ou champ,asc|desc",
+            "example" : "createdAt,desc",
+            "pattern" : "^[a-zA-Z]{1,40}(,(asc|desc))?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RatingSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Évaluations publiées reçues par un utilisateur (sans compte)",
+        "tags" : [ "Évaluations" ]
       }
     }
   },
@@ -4040,6 +5078,40 @@
         },
         "required" : [ "currentPassword", "newPassword" ]
       },
+      "ConclusionRequest" : {
+        "type" : "object",
+        "description" : "Conclusion montrée aux deux parties (3 à 1000 caractères)",
+        "properties" : {
+          "conclusion" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "conclusion" ]
+      },
+      "ContentFacts" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
       "ConversationResponse" : {
         "type" : "object",
         "description" : "Conversation. unreadCount : messages de l'autre partie non lus ; otherLastReadAt : accusé de lecture de l'autre partie (fiche seulement).",
@@ -4188,6 +5260,124 @@
           "totalUsers" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "DismissRequest" : {
+        "type" : "object",
+        "description" : "Note interne facultative du classement sans suite",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
+      "DisputeDetail" : {
+        "type" : "object",
+        "properties" : {
+          "dispute" : {
+            "$ref" : "#/components/schemas/DisputeView"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderFacts"
+          }
+        }
+      },
+      "DisputeRequest" : {
+        "type" : "object",
+        "description" : "Ce qui s'est passé (10 à 1000 caractères), lu par le support et par l'autre partie",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "description" ]
+      },
+      "DisputeView" : {
+        "type" : "object",
+        "properties" : {
+          "against" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "closedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "conclusion" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "openedBy" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "orderId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "REJECTED" ]
+          }
+        }
+      },
+      "DocumentUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "enum" : [ "image/jpeg", "image/png" ],
+            "minLength" : 1
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Taille exacte en octets (8 Mo au plus)",
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "contentType", "sizeBytes" ]
+      },
+      "DocumentUploadResponse" : {
+        "type" : "object",
+        "description" : "Envoyer la photo par un PUT sur uploadUrl avec ces en-têtes, puis la joindre à la demande.",
+        "properties" : {
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "headers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "uploadUrl" : {
+            "type" : "string",
+            "format" : "uri"
           }
         }
       },
@@ -4356,12 +5546,16 @@
           "regionCode" : {
             "type" : "string"
           },
+          "removalReason" : {
+            "type" : "string",
+            "description" : "Motif du retrait par la modération (statut REMOVED), pour le vendeur seulement"
+          },
           "seller" : {
             "$ref" : "#/components/schemas/SellerDto"
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED" ]
+            "enum" : [ "PUBLISHED", "PAUSED", "CLOSED", "EXPIRED", "REMOVED" ]
           },
           "unitCode" : {
             "type" : "string"
@@ -4514,7 +5708,7 @@
       },
       "MessageDto" : {
         "type" : "object",
-        "description" : "Message. body absent si supprimé ; author : BUYER ou SELLER ; mine : écrit par le lecteur",
+        "description" : "Message. body absent si supprimé par l'auteur (deleted) ou masqué par la modération (hidden) ; author : BUYER ou SELLER ; mine : écrit par le lecteur",
         "properties" : {
           "author" : {
             "type" : "string",
@@ -4528,6 +5722,9 @@
             "format" : "date-time"
           },
           "deleted" : {
+            "type" : "boolean"
+          },
+          "hidden" : {
             "type" : "boolean"
           },
           "id" : {
@@ -4586,6 +5783,18 @@
             "description" : "Secret en Base32, pour une saisie manuelle"
           }
         }
+      },
+      "ModerationReasonRequest" : {
+        "type" : "object",
+        "description" : "Motif de la mesure, montré au vendeur pour un retrait d'annonce (300 caractères au plus)",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "reason" ]
       },
       "NegotiationResponse" : {
         "type" : "object",
@@ -4766,11 +5975,11 @@
           },
           "subjectType" : {
             "type" : "string",
-            "enum" : [ "PURCHASE_REQUEST", "NEGOTIATION", "ORDER", "CONVERSATION" ]
+            "enum" : [ "PURCHASE_REQUEST", "NEGOTIATION", "ORDER", "CONVERSATION", "ACCOUNT", "LISTING", "DISPUTE" ]
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "PURCHASE_REQUEST_RECEIVED", "PURCHASE_REQUEST_ACCEPTED", "PURCHASE_REQUEST_DECLINED", "OFFER_RECEIVED", "NEGOTIATION_AGREED", "NEGOTIATION_BROKEN", "ORDER_DELIVERED", "ORDER_RECEIVED", "PAYMENT_DECLARED", "PAYMENT_CONFIRMED", "ORDER_CANCELLED", "MESSAGE_RECEIVED" ]
+            "enum" : [ "PURCHASE_REQUEST_RECEIVED", "PURCHASE_REQUEST_ACCEPTED", "PURCHASE_REQUEST_DECLINED", "OFFER_RECEIVED", "NEGOTIATION_AGREED", "NEGOTIATION_BROKEN", "ORDER_DELIVERED", "ORDER_RECEIVED", "PAYMENT_DECLARED", "PAYMENT_CONFIRMED", "ORDER_CANCELLED", "MESSAGE_RECEIVED", "VERIFICATION_APPROVED", "VERIFICATION_REJECTED", "LISTING_REMOVED", "RATING_RECEIVED", "RATING_PUBLISHED", "DISPUTE_OPENED", "DISPUTE_CLOSED" ]
           },
           "updatedAt" : {
             "type" : "string",
@@ -4890,6 +6099,62 @@
           }
         },
         "required" : [ "offer", "purchaseRequestId" ]
+      },
+      "OrderFacts" : {
+        "type" : "object",
+        "properties" : {
+          "buyerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "cancelled" : {
+            "type" : "boolean"
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "endedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "productId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sellerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "totalXof" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "OrderRatings" : {
+        "type" : "object",
+        "properties" : {
+          "canRate" : {
+            "type" : "boolean"
+          },
+          "mine" : {
+            "$ref" : "#/components/schemas/RatingView"
+          },
+          "rateUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "theirs" : {
+            "$ref" : "#/components/schemas/RatingView"
+          }
+        }
       },
       "OrderResponse" : {
         "type" : "object",
@@ -5032,6 +6297,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ConversationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseDisputeView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DisputeView"
             }
           },
           "page" : {
@@ -5214,6 +6506,60 @@
           }
         }
       },
+      "PageResponseReceivedRating" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReceivedRating"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseReportSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PageResponseUserSummary" : {
         "type" : "object",
         "properties" : {
@@ -5221,6 +6567,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/UserSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseVerificationSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VerificationSummary"
             }
           },
           "page" : {
@@ -5281,6 +6654,18 @@
           }
         },
         "required" : [ "newPassword", "otp", "phone" ]
+      },
+      "Person" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
       },
       "PhotoDto" : {
         "type" : "object",
@@ -5538,6 +6923,59 @@
           }
         }
       },
+      "RatingRequest" : {
+        "type" : "object",
+        "description" : "1 à 5 étoiles ; commentaire facultatif (300 caractères au plus). Non modifiable.",
+        "properties" : {
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "stars" ]
+      },
+      "RatingSummary" : {
+        "type" : "object",
+        "properties" : {
+          "average" : {
+            "type" : "number"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageResponseReceivedRating"
+          }
+        }
+      },
+      "RatingView" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ReasonRequest" : {
         "type" : "object",
         "description" : "Motif obligatoire d'une suspension, réactivation ou désactivation (consigné)",
@@ -5550,6 +6988,29 @@
           }
         },
         "required" : [ "reason" ]
+      },
+      "ReceivedRating" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "raterName" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "RefreshRequest" : {
         "type" : "object",
@@ -5636,6 +7097,197 @@
           }
         },
         "required" : [ "displayName", "otp", "password", "phone", "roles" ]
+      },
+      "RejectRequest" : {
+        "type" : "object",
+        "description" : "Motif du refus, montré à l'utilisateur",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "ReportDetail" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/ContentFacts"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "messages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportedMessage"
+            }
+          },
+          "openReportsOnTarget" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "FRAUD", "PROHIBITED", "WRONG_INFO", "SPAM", "ABUSE", "OTHER" ]
+          },
+          "reportedUser" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "reporter" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "resolution" : {
+            "type" : "string",
+            "enum" : [ "NONE", "LISTING_REMOVED", "MESSAGE_HIDDEN", "USER_SUSPENDED" ]
+          },
+          "resolutionNote" : {
+            "type" : "string"
+          },
+          "resolvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resolvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISMISSED", "ACTIONED" ]
+          },
+          "targetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "LISTING", "PURCHASE_REQUEST", "MESSAGE", "USER" ]
+          }
+        }
+      },
+      "ReportRequest" : {
+        "type" : "object",
+        "description" : "targetType : LISTING (annonce), PURCHASE_REQUEST (besoin ouvert), MESSAGE ou USER ; comment facultatif (500 caractères au plus)",
+        "properties" : {
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "FRAUD", "PROHIBITED", "WRONG_INFO", "SPAM", "ABUSE", "OTHER" ]
+          },
+          "targetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "LISTING", "PURCHASE_REQUEST", "MESSAGE", "USER" ]
+          }
+        },
+        "required" : [ "reason", "targetId", "targetType" ]
+      },
+      "ReportResponse" : {
+        "type" : "object",
+        "description" : "Signalement enregistré : l'équipe le traite ; l'auteur reste anonyme pour la personne signalée.",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "LISTING", "PURCHASE_REQUEST", "MESSAGE", "USER" ]
+          }
+        }
+      },
+      "ReportSummary" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "FRAUD", "PROHIBITED", "WRONG_INFO", "SPAM", "ABUSE", "OTHER" ]
+          },
+          "reportedUser" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "reporter" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "resolution" : {
+            "type" : "string",
+            "enum" : [ "NONE", "LISTING_REMOVED", "MESSAGE_HIDDEN", "USER_SUSPENDED" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISMISSED", "ACTIONED" ]
+          },
+          "targetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "LISTING", "PURCHASE_REQUEST", "MESSAGE", "USER" ]
+          }
+        }
+      },
+      "ReportedMessage" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reported" : {
+            "type" : "boolean"
+          }
+        }
       },
       "Role" : {
         "type" : "object",
@@ -5798,6 +7450,24 @@
             "enum" : [ "CONFIRMED", "DELIVERED", "RECEIVED", "PAYMENT_DECLARED", "PAYMENT_CONFIRMED", "CANCELLED" ]
           }
         }
+      },
+      "SubmitRequest" : {
+        "type" : "object",
+        "description" : "Demande : recto obligatoire, verso facultatif. consent doit valoir true (version du texte : consentVersion de GET /me/verification).",
+        "properties" : {
+          "backDocumentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "consent" : {
+            "type" : "boolean"
+          },
+          "frontDocumentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "frontDocumentId" ]
       },
       "TokenResponse" : {
         "type" : "object",
@@ -6044,6 +7714,120 @@
           "verificationStatus" : {
             "type" : "string",
             "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          }
+        }
+      },
+      "VerificationDetail" : {
+        "type" : "object",
+        "properties" : {
+          "backUrl" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "consentVersion" : {
+            "type" : "string"
+          },
+          "consentedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "documentsPurgedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "frontUrl" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectionReason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "VerificationResponse" : {
+        "type" : "object",
+        "description" : "accountStatus : statut du compte ; request* : dernière demande (absente si aucune) ; rejectionReason si refusée.",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "enum" : [ "UNVERIFIED", "PENDING", "VERIFIED", "REJECTED" ]
+          },
+          "consentVersion" : {
+            "type" : "string"
+          },
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rejectionReason" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "VerificationSummary" : {
+        "type" : "object",
+        "properties" : {
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
