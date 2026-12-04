@@ -3,11 +3,22 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **plan en attente de validation**
+- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **en cours** (plan validé le 2026-12-04)
 - **Branche** : `phase3/lot10c-trust-screens`, créée depuis `main` à jour (après fusion de la PR #15)
 - **Lot précédent** : 10b — Back-office de modération → **fusionné via la PR #15** le 2026-12-04 (commit de fusion `32de838`), CI verte
 - **Lots antérieurs** : 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 10c — plan (écrans de confiance, mobile et web)
+
+Plan validé le 2026-12-04, s'appuie sur les endpoints du lot 10a ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)), sans changement d'API.
+
+- **D1-A** : sur le web, la pièce d'identité est réduite (1280 px) et réencodée en JPEG dans un canvas (EXIF retirées), puis envoyée par le navigateur directement au bucket privé par l'URL pré-signée : origine du stockage dans `connect-src`, règle CORS sur le bucket en dev (`TODO(verify)` en prod).
+- **D2-A** : pas d'écran de profil public ; le « profil » est le bloc du vendeur ou de la partie (nom, badge « Vérifié », note moyenne, « Signaler ce compte »).
+- **D3** : test Android sur l'émulateur `AgriConnect_Modest` avec un build de debug (`expo run:android`, dossier `android/` non versionné) ; iPhone et téléphone Android réel par le propriétaire.
+- **Justificatifs (mobile)** : photo réencodée (1280 px, JPEG 0,7, sans EXIF) dans `cache/identity-tmp/`, jamais dans la galerie, le cache persisté, l'outbox ni SQLite ; dossier vidé après l'envoi (réussi, échoué ou annulé), à l'ouverture de l'écran et au démarrage ; connexion exigée, pas de file d'attente.
+
+1. Docs : plan. 2. `feat(shared)` codes d'erreur, types de notification, schémas, textes. 3. `feat(mobile)` badge, `REMOVED`, messages masqués, notifications, signalement. 4. `feat(mobile)` vérification d'identité. 5. `feat(mobile)` évaluation et litiges. 6. `feat(web)` badge, `REMOVED`, messages masqués, notifications, signalement. 7. `feat(web)` vérification d'identité, évaluation et litiges. 8. Vérification, test Android, docs, PR.
 
 ## Lot 10b — fait, fusionné (PR #15) (back-office de modération)
 
