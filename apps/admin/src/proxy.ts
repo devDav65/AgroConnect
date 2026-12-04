@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createApiClient } from '@agriconnect/api-client';
 import { needsRefresh } from '@/lib/jwt';
+import { storageOrigin } from '@/lib/moderation';
 import { createRefreshDeduplicator } from '@/lib/refresh';
 import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookies, type TokenPair } from '@/lib/session-cookies';
 
@@ -15,6 +16,12 @@ const refreshOnce = createRefreshDeduplicator(async (refreshToken): Promise<Toke
   return data ?? null;
 });
 
+// Pièces d'identité : affichées par URL signée de 5 minutes, servies par le stockage (ADR 0012).
+const STORAGE_ORIGIN = storageOrigin({
+  S3_PUBLIC_ENDPOINT: process.env.S3_PUBLIC_ENDPOINT,
+  S3_ENDPOINT: process.env.S3_ENDPOINT,
+});
+
 function contentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === 'development';
   // style-src 'unsafe-inline' : les composants (Base UI, Recharts) posent des attributs style,
@@ -23,7 +30,7 @@ function contentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${STORAGE_ORIGIN ? ` ${STORAGE_ORIGIN}` : ''}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

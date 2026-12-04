@@ -42,6 +42,21 @@ export const reasonSchema = z.object({
   reason: z.string().trim().min(3, 'reasonTooShort').max(500, 'tooLong'),
 });
 
+/** Motif d'une mesure de modération (refus, retrait, masquage, suspension) : 3 à 300 caractères. */
+export const moderationReasonSchema = z.object({
+  reason: z.string().trim().min(3, 'reasonTooShort').max(300, 'tooLong'),
+});
+
+/** Note interne facultative d'un classement sans suite (500 caractères au plus). */
+export const dismissalNoteSchema = z.object({
+  reason: z.string().trim().max(500, 'tooLong'),
+});
+
+/** Conclusion d'un litige, montrée aux deux parties : 3 à 1000 caractères. */
+export const conclusionSchema = z.object({
+  reason: z.string().trim().min(3, 'conclusionTooShort').max(1000, 'tooLong'),
+});
+
 export const INTERNAL_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR', 'SUPPORT'] as const;
 
 export const createAdminSchema = z.object({

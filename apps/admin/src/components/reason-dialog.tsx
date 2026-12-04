@@ -13,8 +13,8 @@ import { reasonSchema, type ActionResult } from '@/lib/schemas';
 import { useActionError, useFieldError } from '@/lib/use-action-error';
 
 /**
- * Bouton qui ouvre une confirmation ; avec `withReason`, un motif (3 à 500 caractères) est exigé
- * et transmis à l'action.
+ * Bouton qui ouvre une confirmation ; avec `withReason`, un texte validé par `schema` (par défaut
+ * un motif de 3 à 500 caractères) est transmis à l'action.
  */
 export function ConfirmAction({
   label,
@@ -22,6 +22,9 @@ export function ConfirmAction({
   description,
   withReason = true,
   destructive = false,
+  schema = reasonSchema,
+  reasonLabel,
+  maxLength = 500,
   action,
 }: {
   label: string;
@@ -29,6 +32,10 @@ export function ConfirmAction({
   description: string;
   withReason?: boolean;
   destructive?: boolean;
+  /** Schéma du champ `reason` (motif, note ou conclusion). */
+  schema?: z.ZodType<{ reason: string }, { reason: string }>;
+  reasonLabel?: string;
+  maxLength?: number;
   action: (reason: string) => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations('Users');
@@ -38,8 +45,8 @@ export function ConfirmAction({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const form = useForm<z.input<typeof reasonSchema>>({
-    resolver: withReason ? zodResolver(reasonSchema) : undefined,
+  const form = useForm<{ reason: string }>({
+    resolver: withReason ? zodResolver(schema) : undefined,
     defaultValues: { reason: '' },
   });
 
@@ -75,12 +82,12 @@ export function ConfirmAction({
           {withReason ? (
             <Field
               id="reason"
-              label={t('reason')}
+              label={reasonLabel ?? t('reason')}
               error={fieldError(form.formState.errors.reason?.message)}
             >
               <Textarea
                 id="reason"
-                maxLength={500}
+                maxLength={maxLength}
                 aria-invalid={!!form.formState.errors.reason}
                 aria-describedby={form.formState.errors.reason ? 'reason-error' : undefined}
                 {...form.register('reason')}
