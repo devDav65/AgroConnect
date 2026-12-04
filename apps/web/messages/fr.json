@@ -239,7 +239,11 @@
     "OFFER_INVALID": "Vérifiez la date de livraison (aujourd'hui à un an).",
     "ORDER_NOT_FOUND": "Cette commande n'existe pas ou n'est plus visible.",
     "ORDER_NOT_ALLOWED": "Cette action revient à l'autre partie.",
-    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande."
+    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande.",
+    "CONVERSATION_NOT_FOUND": "Cette conversation n'existe pas ou n'est plus visible.",
+    "CONVERSATION_SOURCE_INVALID": "Impossible d'écrire ici : vous n'êtes pas partie à cette demande, ou le producteur n'a pas encore fait de proposition.",
+    "MESSAGE_NOT_FOUND": "Ce message n'existe pas ou n'est plus visible.",
+    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages."
   },
   "Listings": {
     "title": "Annonces",
