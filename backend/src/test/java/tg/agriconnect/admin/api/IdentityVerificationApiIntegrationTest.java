@@ -56,6 +56,7 @@ class IdentityVerificationApiIntegrationTest {
     AdminApiTestSupport api;
     User user;
     String userToken;
+    User moderatorUser;
     String moderator;
 
     @BeforeEach
@@ -63,7 +64,8 @@ class IdentityVerificationApiIntegrationTest {
         api = new AdminApiTestSupport(mvc, json, jwtEncoder, users);
         user = api.newUser("Kossi Vérifié", RoleCode.PRODUCER);
         userToken = api.userToken(user);
-        moderator = api.adminToken(RoleCode.MODERATOR);
+        moderatorUser = api.newInternal(RoleCode.MODERATOR);
+        moderator = api.adminToken(moderatorUser);
     }
 
     private String uploadDocument(String token) {
@@ -137,6 +139,9 @@ class IdentityVerificationApiIntegrationTest {
         JsonNode detail = api.body(api.get(ADMIN + "/" + requestId, moderator));
         HttpResponse<byte[]> image = download(detail.get("frontUrl").asString());
         assertThat(image.statusCode()).isEqualTo(200);
+        // URL signée de courte durée, réponse jamais gardée en cache par le navigateur.
+        assertThat(detail.get("frontUrl").asString()).contains("X-Amz-Expires=300");
+        assertThat(image.headers().firstValue("Cache-Control")).hasValue("no-store");
         assertThat(TestImages.contains(image.body(), TestImages.GPS_MARKER)).isFalse();
         assertThat(jdbc.queryForObject(
                         "SELECT count(*) FROM audit_logs WHERE action = 'VERIFICATION_DOCUMENTS_VIEWED' AND target_id = ?::uuid",
@@ -153,6 +158,11 @@ class IdentityVerificationApiIntegrationTest {
         JsonNode afterReject = api.body(api.get(MINE, userToken));
         assertThat(afterReject.get("accountStatus").asString()).isEqualTo("REJECTED");
         assertThat(afterReject.get("rejectionReason").asString()).isEqualTo("Photo floue, nom illisible");
+        Map<String, Object> audit = AdminApiTestSupport.lastAudit(jdbc, "VERIFICATION_REJECTED", requestId);
+        assertThat(audit.get("actor")).isEqualTo(moderatorUser.getId());
+        assertThat(audit.get("ip")).isEqualTo(api.clientIp());
+        assertThat((String) audit.get("before")).contains("PENDING");
+        assertThat((String) audit.get("after")).contains("REJECTED").contains("Photo floue, nom illisible");
         assertThat(api.body(api.call(HttpMethod.POST, ADMIN + "/" + requestId + "/approval", null, moderator))
                         .get("code")
                         .asString())

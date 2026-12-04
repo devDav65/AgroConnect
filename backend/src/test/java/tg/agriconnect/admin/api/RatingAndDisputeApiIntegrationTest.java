@@ -177,7 +177,8 @@ class RatingAndDisputeApiIntegrationTest {
                 .isEqualTo("DISPUTE_NOT_FOUND");
         await().atMost(Duration.ofSeconds(10)).until(() -> notifications(seller.getId(), "DISPUTE_OPENED") == 1);
 
-        String support = admin.adminToken(RoleCode.SUPPORT);
+        User supportUser = admin.newInternal(RoleCode.SUPPORT);
+        String support = admin.adminToken(supportUser);
         assertThat(admin.get("/api/v1/admin/disputes", admin.adminToken(RoleCode.MODERATOR)))
                 .hasStatus(403);
         JsonNode detail = admin.body(admin.get("/api/v1/admin/disputes/" + id, support));
@@ -207,6 +208,12 @@ class RatingAndDisputeApiIntegrationTest {
                         Long.class,
                         id))
                 .isEqualTo(1);
+        Map<String, Object> audit = AdminApiTestSupport.lastAudit(jdbc, "DISPUTE_RESOLVED", id);
+        assertThat(audit.get("actor")).isEqualTo(supportUser.getId());
+        assertThat(audit.get("ip")).isEqualTo(admin.clientIp());
+        assertThat((String) audit.get("after"))
+                .contains("RESOLVED")
+                .contains("Livraison reprogrammée d'un commun accord");
 
         // Commande annulée : pas de litige.
         JsonNode other = trade.confirmedOrder(listingId, buyerToken, sellerToken);

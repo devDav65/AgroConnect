@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { RoleChart } from '@/components/role-chart';
 import { EmptyState, Forbidden, PageHeader, ServerUnavailable } from '@/components/states';
-import { adminApi, hasPermission, problemCode } from '@/lib/admin-session';
+import { adminApi, getMe, hasPermission, problemCode } from '@/lib/admin-session';
 import { PERMISSIONS } from '@/lib/permissions';
 
 async function Stats() {
@@ -85,11 +86,75 @@ async function Stats() {
   );
 }
 
+/**
+ * File de modération à traiter : un compteur par permission (vérifications en attente,
+ * signalements et litiges ouverts), lu dans le `totalElements` des listes.
+ */
+async function ModerationQueues() {
+  const permissions = (await getMe()).permissions ?? [];
+  const api = await adminApi();
+  const queues = [
+    {
+      key: 'verifications',
+      permission: PERMISSIONS.verificationReview,
+      count: () =>
+        api.GET('/api/v1/admin/verifications', {
+          params: { query: { status: 'PENDING', size: 1 } },
+        }),
+    },
+    {
+      key: 'reports',
+      permission: PERMISSIONS.reportReview,
+      count: () =>
+        api.GET('/api/v1/admin/reports', { params: { query: { status: 'OPEN', size: 1 } } }),
+    },
+    {
+      key: 'disputes',
+      permission: PERMISSIONS.disputeManage,
+      count: () =>
+        api.GET('/api/v1/admin/disputes', { params: { query: { status: 'OPEN', size: 1 } } }),
+    },
+  ] as const;
+  const visible = queues.filter((queue) => permissions.includes(queue.permission));
+  if (visible.length === 0) return null;
+  const [t, counts] = await Promise.all([
+    getTranslations('Dashboard'),
+    Promise.all(visible.map((queue) => queue.count())),
+  ]);
+
+  return (
+    <Card className="mb-4">
+      <CardTitle>{t('todo')}</CardTitle>
+      <ul className="mt-3 grid gap-4 sm:grid-cols-3">
+        {visible.map((queue, index) => {
+          const total = counts[index]?.data?.totalElements;
+          return (
+            <li key={queue.key}>
+              <Link
+                href={`/${queue.key}`}
+                className="flex flex-col rounded-lg border p-3 hover:bg-muted"
+              >
+                <span className="text-sm text-muted-foreground">{t(`todo_${queue.key}`)}</span>
+                <span className="text-2xl font-semibold tabular-nums">
+                  {total === undefined ? t('todoUnavailable') : total}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
   return (
     <>
       <PageHeader title={t('title')} intro={t('intro')} />
+      <Suspense fallback={<div className="mb-4 h-28 animate-pulse rounded-xl bg-muted" />}>
+        <ModerationQueues />
+      </Suspense>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
         <Stats />
       </Suspense>

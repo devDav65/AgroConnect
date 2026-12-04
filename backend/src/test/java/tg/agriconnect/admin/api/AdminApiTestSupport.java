@@ -9,6 +9,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -93,6 +94,24 @@ final class AdminApiTestSupport {
                 .encode(JwtEncoderParameters.from(
                         JwsHeader.with(MacAlgorithm.HS256).keyId("k1").build(), claims))
                 .getTokenValue();
+    }
+
+    /** Adresse IP de tous les appels de cette instance (contrôlée dans le journal d'audit). */
+    String clientIp() {
+        return clientIp;
+    }
+
+    /**
+     * Dernière entrée d'audit d'une action sur une cible : {@code actor}, {@code ip},
+     * {@code before} et {@code after} (JSON en texte).
+     */
+    static Map<String, Object> lastAudit(JdbcTemplate jdbc, String action, Object targetId) {
+        return jdbc.queryForMap("""
+                SELECT actor_id AS actor, host(ip_address) AS ip,
+                       before_state::text AS before, after_state::text AS after
+                FROM audit_logs WHERE action = ? AND target_id = ?::uuid
+                ORDER BY occurred_at DESC LIMIT 1
+                """, action, targetId.toString());
     }
 
     MvcTestResult call(HttpMethod method, String uri, Map<String, ?> body, String token) {

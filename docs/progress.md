@@ -3,13 +3,59 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10a — Confiance (vérification, signalements, modération, évaluations, litiges), backend → **fait, vérifié, en attente de PR** ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
-- **Branche** : `phase3/lot10a-moderation-backend`, créée depuis `main` à jour (après fusion de la PR #13)
-- **Lot précédent** : 9b — Écrans de messagerie et de notifications → **fusionné via la PR #13** le 2026-12-04 (commit de fusion `cc395b2`), CI verte. Branche supprimée
-- **Lots antérieurs** : 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **fait, vérifié, en attente de PR** (plan validé le 2026-12-04)
+- **Branche** : `phase3/lot10b-admin-moderation`, créée depuis `main` à jour (après fusion de la PR #14)
+- **Lot précédent** : 10a — Confiance, backend → **fusionné via la PR #14** le 2026-12-04 (commit de fusion `609671b`), CI verte
+- **Lots antérieurs** : 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 10a — fait (confiance : backend)
+## Lot 10b — fait (back-office de modération)
+
+Commits sur `phase3/lot10b-admin-moderation` : `4347812` (docs : état du lot 10a), `6d173d0` (docs : plan), `82fa237` (`test(admin)` : accès refusés, audit, `no-store`), `76b527e` (`feat(admin)` : écrans), puis ce journal.
+
+- **Backend** (aucun changement d'API) : `ModerationAccessIntegrationTest`, soit 14 endpoints × 4 rôles internes, plus un jeton utilisateur et l'absence de jeton. Contenu des entrées d'audit vérifié (acteur, IP, avant/après, motif) pour un refus de vérification, un retrait d'annonce et une clôture de litige. La conclusion d'un litige est désormais journalisée. Les URL des pièces d'identité demandent `Cache-Control: no-store` (`ObjectStorage.presignGetNoStore`).
+- **Vérifications d'identité** (`/verifications`, `verification:review`) : file filtrable (par défaut les demandes en attente, les plus anciennes d'abord) ; fiche avec consentement, décision et pièces par URL signée de 5 minutes, retirées de la page à l'expiration ; « Valider », ou « Refuser » avec un motif obligatoire de 3 à 300 caractères, montré à l'utilisateur.
+- **Signalements** (`/reports`, `report:review`) : file filtrable par statut (par défaut ouverts) et par type de contenu ; fiche avec le contenu signalé, le message et ses 5 précédents (consultation journalisée par le backend) et le nombre de signalements ouverts sur le même contenu. Mesures selon le type de contenu : classer sans suite (note facultative), retirer l'annonce, masquer le message, suspendre le compte (avec `user:suspend` en plus), avec un motif obligatoire pour toute mesure.
+- **Litiges** (`/disputes`, `dispute:manage`) : file filtrable (par défaut ouverts) ; fiche avec la commande (statut, montant en FCFA, date de fin) ; « Clore : accord trouvé » ou « Clore : non fondé », avec une conclusion obligatoire de 3 à 1000 caractères, montrée aux deux parties. Rappel affiché : médiation seulement.
+- **Tableau de bord** : carte « À traiter » (vérifications en attente, signalements et litiges ouverts), avec un compteur par permission.
+- **Menu** : « Vérifications d'identité », « Signalements », « Litiges », chacun selon sa permission (MODERATOR : vérifications et signalements ; SUPPORT : litiges). Pages protégées (`Accès refusé`), identifiant invalide → 404.
+
+### Décisions du lot 10b
+
+- Un seul commit `feat(admin)` pour les trois écrans au lieu de trois : ils partagent les mêmes fichiers (menu, schémas, textes, composants de file et de décision).
+- Les files s'ouvrent sur les éléments à traiter ; « Tous » se transmet par `status=ALL`, pour que la pagination garde le filtre.
+- La fiche d'une vérification redemande des URL à chaque affichage (après une décision aussi) : chaque affichage est donc une consultation journalisée, ce qui est exact.
+- Codes produit et identifiants (commande, décideur) affichés bruts : pas de libellé catalogue dans ces fiches pour l'instant.
+
+### Tester le lot 10b
+
+```bash
+make up && make backend && make admin   # http://localhost:3001
+```
+
+1. Avec un compte `MODERATOR` (MFA) : le menu montre « Vérifications d'identité » et « Signalements », pas « Litiges » ; `/disputes` affiche « Accès refusé ».
+2. `/verifications` → ouvrir une demande en attente : la pièce s'affiche, et « Journal d'audit » montre `VERIFICATION_DOCUMENTS_VIEWED`. Après 5 minutes, l'image disparaît, puis « Afficher de nouveau » la recharge. « Refuser » sans motif est bloqué ; avec un motif, l'action `VERIFICATION_REJECTED` (motif dans « Après ») apparaît dans le journal.
+3. `/reports` → signalement d'annonce : « Retirer l'annonce » exige un motif ; le signalement passe à « Mesure prise », et le journal montre `LISTING_REMOVED`.
+4. Avec un compte `SUPPORT` : seulement « Litiges » ; clôture avec conclusion → `DISPUTE_RESOLVED` (conclusion dans « Après »).
+5. Tableau de bord : carte « À traiter » adaptée au rôle.
+
+### Vérifications faites
+
+- `./mvnw verify` : 320 tests verts (dont 14 nouveaux) ; JS : lint, typecheck et tests verts (14 tâches turbo, admin 28 tests Vitest) ; Prettier ; build de production de l'admin ; `make gen-api` sans écart.
+- `dev` réel, avec des jetons admin signés comme dans les tests (sans repasser par la MFA) pour deux comptes créés par `POST /api/v1/admin/admins` : menus et accès refusés corrects pour MODERATOR et SUPPORT ; carte « À traiter » ; fiche de vérification : `<img>` vers `http://localhost:8333/agriconnect-dev-identity/…?response-cache-control=no-store&…X-Amz-Expires=300…`, page `Cache-Control: no-store`, image `Cache-Control: no-store`, même URL sans signature refusée (403), une entrée `VERIFICATION_DOCUMENTS_VIEWED` par affichage ; fiches de signalement et de litige complètes ; UUID invalide 404 ; sans session, redirection vers `/login`.
+- **Non fait** : clics dans un vrai navigateur (boîtes de dialogue et actions serveur). Les actions serveur sont couvertes par des tests Vitest (validation, corps envoyés, refus du backend) et les endpoints par les tests d'intégration ; parcours manuel ci-dessus.
+
+## Lot 10b — plan (back-office de modération)
+
+Plan validé le 2026-12-04, s'appuie sur les endpoints du lot 10a ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)).
+
+- **D1-A** : les pièces d'identité s'affichent par l'URL signée de 5 minutes (`<img>`, `no-referrer`, page dynamique) ; la CSP de l'admin autorise l'origine du stockage (`S3_PUBLIC_ENDPOINT`, sinon `S3_ENDPOINT`) dans `img-src` ; l'URL signée demande `Cache-Control: no-store`.
+- **D2-A** : carte « À traiter » du tableau de bord (vérifications en attente, signalements et litiges ouverts), chaque compteur selon sa permission, à partir du `totalElements` des listes existantes.
+- **D3** : motif obligatoire pour refuser, retirer, masquer et suspendre ; conclusion obligatoire pour clore un litige ; note facultative pour classer sans suite ; pas de motif pour valider.
+
+1. Docs : plan. 2. `test(admin)` accès refusé sur chaque endpoint de modération pour chaque rôle interne sans la permission, entrées d'audit vérifiées. 3. `feat(admin)` revue des vérifications d'identité. 4. `feat(admin)` traitement des signalements. 5. `feat(admin)` médiation des litiges, carte « À traiter ». 6. Vérification, docs, PR.
+
+## Lot 10a — fait, fusionné (PR #14) (confiance : backend)
 
 Commits sur `phase3/lot10a-moderation-backend` : `e0c67e2` (docs : plan, ADR 0012), `7df7394` (vérification d'identité), `f202f2d` (signalements et modération), `356fdc8` (évaluations et litiges), puis docs et client TS régénéré.
 
@@ -540,6 +586,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Base locale (lot 10b)** : la vérification a créé deux comptes internes de test (« Test 10b MODERATOR », « Test 10b SUPPORT », mot de passe temporaire non conservé) et une consultation de pièce dans le journal d'audit ; sans conséquence pour le code.
 - **Test mobile du lot 7 non fait sur appareil** : même raison que le lot 6b ; parcours dans « Tester le lot 7 ».
 - **Base locale (lot 7)** : la vérification a créé dans la base `dev` des comptes de test (« Kossi Testeur », « Afi Testeuse », « Yao Web », « Yao Curl », « Essi Productrice »), une annonce de maïs et quelques demandes ; sans conséquence pour le code.
 - **Base locale (lot 6a)** : le test de bout en bout a créé un producteur de test (« Smoke Producteur », `+228 97 …`), une photo et une annonce de maïs dans la base `dev` ; sans conséquence pour le code.
@@ -579,7 +626,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 10a en cours (plan ci-dessus), puis 10b et 10c. Lot 9c (push FCM) quand le projet Firebase existera.
+1. PR du lot 10b, puis lot 10c (écrans mobile et web : statut `REMOVED`, messages masqués, nouveaux types de notification et codes d'erreur, dépôt de pièce d'identité, signalement, évaluation, litige). Lot 9c (push FCM) quand le projet Firebase existera.
 2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
 
 3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.

@@ -172,6 +172,7 @@ Lot 10a (pièces d'identité, [ADR 0012](adr/0012-confiance-verification-signale
 - Lecture uniquement par l'équipe (`verification:review`), par URL signée de **5 minutes**, et **chaque consultation est journalisée** (`VERIFICATION_DOCUMENTS_VIEWED`). L'utilisateur ne relit jamais ses pièces.
 - **Consentement explicite** obligatoire (`consent: true`), enregistré avec la version du texte (`consent_version`, `consented_at`). TODO(verify) : texte définitif et liste des pièces acceptées.
 - **Purge 30 jours après la décision** (objets supprimés, décision conservée), journalisée ; envois abandonnés purgés après 24 h.
+- Lot 10b (back-office) ✅ : l'URL signée demande `Cache-Control: no-store` (`response-cache-control`), la fiche est rendue sans cache et affiche la pièce par un `<img>` direct (`referrerPolicy="no-referrer"`, sans `next/image`, qui en garderait une copie) ; après 5 minutes, l'image est retirée de la page et seul un rechargement (nouvelle consultation journalisée) l'affiche de nouveau. La CSP de l'admin autorise en `img-src` la seule origine du stockage (`S3_PUBLIC_ENDPOINT`, sinon `S3_ENDPOINT`, validée comme pour le web).
 - En dev et en tests, le backend crée le bucket privé s'il manque (`app.storage.create-private-bucket`) ; en prod, il est provisionné à part, avec un accès restreint.
 
 Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalides sont refusés (403). ✅
@@ -191,7 +192,8 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 ## 6. Audit et journalisation
 
 - `audit_logs` (module `common`) : connexions et échecs, changements de rôles, suspensions, vérifications, modération et toute action admin. On y consigne qui, quoi, quand, l'IP et l'état avant/après (JSONB). Table et `AuditLogger` ✅ (lot 2) ; actions du back-office journalisées et consultables (`AuditLogReader`, `GET /api/v1/admin/audit-logs`) ✅ (lot 3).
-- Lot 10a ✅ : dépôt et décisions de vérification, consultation des pièces, purge, consultation des messages signalés (message et 5 précédents), classement des signalements, retrait d'annonce, masquage de message, suspension sur signalement, clôture des litiges.
+- Lot 10a ✅ : dépôt et décisions de vérification, consultation des pièces, purge, consultation des messages signalés (message et 5 précédents), classement des signalements, retrait d'annonce, masquage de message, suspension sur signalement, clôture des litiges (avec la conclusion depuis le lot 10b).
+- Lot 10b ✅ : `ModerationAccessIntegrationTest` vérifie chaque endpoint de modération pour chaque rôle interne (`403` sans la permission), un jeton utilisateur (`403`) et l'absence de jeton (`401`) ; les tests de refus, de retrait et de clôture contrôlent l'acteur, l'IP, l'avant/après et le motif de l'entrée d'audit. Le back-office n'affiche une page et une action qu'avec la permission correspondante ; le backend reste seul juge.
 - Les logs ne contiennent jamais d'OTP, de mot de passe ni de jeton, ni de numéro de téléphone complet en clair en production (masquage, par ex. `+228 90 •• •• 56`).
 - En production, logs structurés (ECS) sur la sortie standard. ✅ configuration lot 1
 

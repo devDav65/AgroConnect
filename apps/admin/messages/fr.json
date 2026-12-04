@@ -82,7 +82,8 @@
     "reasonTooShort": "Le motif doit faire au moins 3 caractères.",
     "catalogCodeInvalid": "Majuscules, chiffres et _ uniquement, en commençant par une lettre (par exemple SWEET_POTATO).",
     "sortOrderInvalid": "Nombre entier de 0 à 9999.",
-    "kgFactorInvalid": "Nombre positif, 3 décimales au plus (par exemple 50 ou 2.5). Laissez vide si aucune conversion n'est fiable."
+    "kgFactorInvalid": "Nombre positif, 3 décimales au plus (par exemple 50 ou 2.5). Laissez vide si aucune conversion n'est fiable.",
+    "conclusionTooShort": "La conclusion doit faire au moins 3 caractères."
   },
   "Errors": {
     "INVALID_CREDENTIALS": "Numéro ou mot de passe incorrect.",
@@ -108,18 +109,29 @@
     "UNIT_NOT_FOUND": "Cette unité n'existe plus. Rechargez la page.",
     "CATALOG_CODE_TAKEN": "Ce code est déjà utilisé. Choisissez-en un autre.",
     "CATEGORY_INACTIVE": "La catégorie est désactivée : activez-la d'abord, ou choisissez une autre catégorie.",
-    "CONFLICT": "Cet élément a été modifié entre-temps. Rechargez la page puis recommencez."
+    "CONFLICT": "Cet élément a été modifié entre-temps. Rechargez la page puis recommencez.",
+    "VERIFICATION_NOT_FOUND": "Cette demande de vérification n'existe plus. Rechargez la page.",
+    "VERIFICATION_ALREADY_DECIDED": "Cette demande a déjà été traitée. Rechargez la page.",
+    "REPORT_NOT_FOUND": "Ce signalement n'existe plus. Rechargez la page.",
+    "REPORT_ALREADY_RESOLVED": "Ce signalement a déjà été traité (peut-être par une mesure sur le même contenu). Rechargez la page.",
+    "REPORT_ACTION_INVALID": "Cette mesure ne s'applique pas à ce type de contenu.",
+    "LISTING_NOT_FOUND": "L'annonce signalée n'existe plus.",
+    "MESSAGE_NOT_FOUND": "Le message signalé n'existe plus.",
+    "DISPUTE_NOT_FOUND": "Ce litige n'existe plus. Rechargez la page.",
+    "DISPUTE_ALREADY_CLOSED": "Ce litige a déjà été clos. Rechargez la page."
   },
   "Nav": {
     "label": "Navigation principale",
     "dashboard": "Tableau de bord",
     "users": "Utilisateurs",
+    "verifications": "Vérifications d'identité",
+    "reports": "Signalements",
+    "disputes": "Litiges",
     "admins": "Administrateurs",
     "audit": "Journal d'audit",
     "catalog": "Référentiels",
     "listings": "Annonces",
     "orders": "Commandes",
-    "reports": "Signalements",
     "signedInAs": "Connecté : {name}",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
@@ -160,7 +172,12 @@
     "role": "Rôle",
     "status": "Statut",
     "count": "Nombre",
-    "empty": "Aucun compte utilisateur pour l'instant."
+    "empty": "Aucun compte utilisateur pour l'instant.",
+    "todo": "À traiter",
+    "todo_verifications": "Vérifications d'identité en attente",
+    "todo_reports": "Signalements ouverts",
+    "todo_disputes": "Litiges ouverts",
+    "todoUnavailable": "Indisponible"
   },
   "Users": {
     "title": "Utilisateurs",
@@ -309,5 +326,176 @@
     "filter": "Filtrer",
     "empty": "Aucun élément.",
     "emptyProducts": "Aucun produit dans cette catégorie."
+  },
+  "Verifications": {
+    "title": "Vérifications d'identité",
+    "intro": "Pièces d'identité déposées par les utilisateurs. Les plus anciennes demandes en attente d'abord.",
+    "status": "Statut",
+    "applicant": "Utilisateur",
+    "submittedAt": "Déposée le",
+    "decidedAt": "Décidée le",
+    "decidedBy": "Décidée par (identifiant)",
+    "open": "Ouvrir la demande de {name}",
+    "empty": "Aucune demande ne correspond à ce filtre.",
+    "emptyPending": "Aucune demande en attente.",
+    "detailTitle": "Vérification de {name}",
+    "request": "Demande",
+    "consent": "Consentement",
+    "consentValue": "Version {version}, donné le {date}",
+    "rejectionReason": "Motif du refus",
+    "documents": "Pièce d'identité",
+    "documentsNotice": "Lien temporaire de 5 minutes ; cette consultation est enregistrée dans le journal d'audit. Ne copiez ni ne téléchargez la pièce.",
+    "documentsExpired": "Le lien temporaire a expiré : la pièce n'est plus affichée.",
+    "showAgain": "Afficher de nouveau (consultation enregistrée)",
+    "documentsPurged": "Pièces supprimées le {date}, 30 jours après la décision. Seule la décision est conservée.",
+    "noDocument": "Pièce non disponible.",
+    "front": "Recto",
+    "back": "Verso",
+    "documentAlt": "Pièce d'identité, {side}",
+    "approve": "Valider",
+    "approveTitle": "Valider l'identité de {name} ?",
+    "approveDescription": "Le compte passera à « Vérifié » et l'utilisateur sera notifié. Action enregistrée dans le journal d'audit.",
+    "reject": "Refuser",
+    "rejectTitle": "Refuser la demande de {name} ?",
+    "rejectDescription": "Le motif sera montré à l'utilisateur, qui pourra déposer une nouvelle demande. Action enregistrée dans le journal d'audit.",
+    "rejectReason": "Motif du refus (montré à l'utilisateur)"
+  },
+  "VerificationReviewStatus": {
+    "PENDING": "En attente",
+    "APPROVED": "Validée",
+    "REJECTED": "Refusée"
+  },
+  "Reports": {
+    "title": "Signalements",
+    "intro": "Contenus et comptes signalés par les utilisateurs. Les plus anciens signalements ouverts d'abord.",
+    "status": "Statut",
+    "targetType": "Contenu",
+    "reason": "Motif",
+    "reportedUser": "Compte concerné",
+    "reporter": "Signalé par",
+    "reportedAt": "Signalé le",
+    "open": "Ouvrir le signalement : {target}, {name}",
+    "empty": "Aucun signalement ne correspond à ces critères.",
+    "emptyOpen": "Aucun signalement ouvert.",
+    "detailTitle": "Signalement : {target} de {name}",
+    "report": "Signalement",
+    "comment": "Commentaire",
+    "openReportsOnTarget": "Signalements ouverts sur ce contenu",
+    "resolution": "Décision",
+    "resolutionNote": "Motif ou note",
+    "resolvedAt": "Traité le",
+    "content": "Contenu signalé",
+    "product": "Produit (code)",
+    "contentStatus": "État du contenu",
+    "contentText": "Texte",
+    "messages": "Message signalé et contexte",
+    "messagesNotice": "Le message signalé et ses 5 messages précédents, rien d'autre. Cette consultation est enregistrée dans le journal d'audit.",
+    "reportedMessage": "Message signalé",
+    "hiddenMessage": "Masqué",
+    "deletedMessage": "Supprimé par l'auteur",
+    "dismiss": "Classer sans suite",
+    "dismissTitle": "Classer ce signalement sans suite ?",
+    "dismissDescription": "Aucune mesure n'est prise. Action enregistrée dans le journal d'audit.",
+    "dismissNote": "Note interne (facultative)",
+    "listing-removal": {
+      "label": "Retirer l'annonce",
+      "title": "Retirer l'annonce de {name} ?",
+      "description": "Retrait définitif : l'annonce ne peut pas être republiée. Le vendeur est notifié avec le motif. Tous les signalements ouverts sur cette annonce sont clos. Action enregistrée dans le journal d'audit.",
+      "reason": "Motif du retrait (montré au vendeur)"
+    },
+    "message-hiding": {
+      "label": "Masquer le message",
+      "title": "Masquer le message de {name} ?",
+      "description": "Le texte du message n'est plus visible des participants. Tous les signalements ouverts sur ce message sont clos. Action enregistrée dans le journal d'audit.",
+      "reason": "Motif du masquage"
+    },
+    "user-suspension": {
+      "label": "Suspendre le compte",
+      "title": "Suspendre le compte de {name} ?",
+      "description": "Le compte ne peut plus se connecter et ses sessions sont révoquées. Tous les signalements ouverts sur ce contenu sont clos. Action enregistrée dans le journal d'audit.",
+      "reason": "Motif de la suspension"
+    }
+  },
+  "ReportStatus": {
+    "OPEN": "Ouvert",
+    "DISMISSED": "Classé sans suite",
+    "ACTIONED": "Mesure prise"
+  },
+  "ReportTargetType": {
+    "LISTING": "Annonce",
+    "PURCHASE_REQUEST": "Besoin d'achat",
+    "MESSAGE": "Message",
+    "USER": "Compte"
+  },
+  "ReportReason": {
+    "FRAUD": "Fraude ou arnaque",
+    "PROHIBITED": "Produit interdit",
+    "WRONG_INFO": "Informations fausses",
+    "SPAM": "Spam",
+    "ABUSE": "Propos abusifs",
+    "OTHER": "Autre"
+  },
+  "ReportResolution": {
+    "NONE": "Aucune mesure",
+    "LISTING_REMOVED": "Annonce retirée",
+    "MESSAGE_HIDDEN": "Message masqué",
+    "USER_SUSPENDED": "Compte suspendu"
+  },
+  "ContentStatus": {
+    "PUBLISHED": "Publiée",
+    "PAUSED": "En pause",
+    "CLOSED": "Clôturée",
+    "EXPIRED": "Expirée",
+    "REMOVED": "Retirée par la modération",
+    "OPEN": "Ouvert",
+    "PENDING": "En attente",
+    "ACCEPTED": "Acceptée",
+    "DECLINED": "Refusée",
+    "CANCELLED": "Annulée"
+  },
+  "Disputes": {
+    "title": "Litiges",
+    "intro": "Litiges ouverts sur des commandes. Les plus anciens litiges ouverts d'abord.",
+    "mediationNotice": "Médiation seulement : AgriConnect ne détient pas de fonds et ne fait ni remboursement ni pénalité.",
+    "status": "Statut",
+    "openedAt": "Ouvert le",
+    "openedBy": "Ouvert par",
+    "against": "Contre",
+    "closedAt": "Clos le",
+    "open": "Ouvrir le litige de {by} contre {against}",
+    "empty": "Aucun litige ne correspond à ce filtre.",
+    "emptyOpen": "Aucun litige ouvert.",
+    "detailTitle": "Litige : {by} contre {against}",
+    "dispute": "Litige",
+    "description": "Description",
+    "conclusion": "Conclusion (montrée aux deux parties)",
+    "order": "Commande concernée",
+    "orderStatus": "Statut de la commande",
+    "orderTotal": "Montant total",
+    "orderEndedAt": "Fin de la commande",
+    "orderId": "Identifiant de la commande",
+    "orderUnavailable": "Commande introuvable.",
+    "resolution": {
+      "label": "Clore : accord trouvé",
+      "title": "Clore le litige : accord trouvé ?",
+      "description": "Les deux parties sont notifiées et voient la conclusion. Action enregistrée dans le journal d'audit."
+    },
+    "rejection": {
+      "label": "Clore : non fondé",
+      "title": "Clore le litige comme non fondé ?",
+      "description": "Les deux parties sont notifiées et voient la conclusion. Action enregistrée dans le journal d'audit."
+    }
+  },
+  "DisputeStatus": {
+    "OPEN": "Ouvert",
+    "RESOLVED": "Résolu",
+    "REJECTED": "Non fondé"
+  },
+  "OrderStatus": {
+    "CONFIRMED": "Confirmée",
+    "DELIVERED": "Livrée",
+    "RECEIVED": "Reçue",
+    "COMPLETED": "Terminée",
+    "CANCELLED": "Annulée"
   }
 }
