@@ -880,5 +880,58 @@
     "retakeAfterError": "Par sécurité, les photos ont été supprimées du téléphone : reprenez-les pour réessayer.",
     "offline": "Connexion nécessaire pour envoyer vos justificatifs. Rien n'est gardé en attente sur le téléphone.",
     "privacy": "Les photos ne sont jamais enregistrées dans votre galerie et sont supprimées du téléphone après l'envoi."
+  },
+  "rating": {
+    "title": "Évaluation",
+    "mine": "Votre évaluation",
+    "theirs": "Évaluation de l'autre partie",
+    "theirsHidden": "L'évaluation de l'autre partie sera visible dès qu'elle sera publiée.",
+    "closed": "Le délai pour évaluer cette commande est passé.",
+    "blind": "Notez l'autre partie. Votre note reste cachée jusqu'à ce qu'elle vous évalue aussi, ou jusqu'au {{date}}. Elle ne pourra plus être modifiée.",
+    "yourRating": "Votre note",
+    "chooseStars": "Touchez une étoile pour choisir une note.",
+    "starsOutOf5_one": "{{count}} étoile sur 5",
+    "starsOutOf5_other": "{{count}} étoiles sur 5",
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Visible avec votre note. 300 caractères au plus.",
+    "send": "Envoyer mon évaluation"
+  },
+  "dispute": {
+    "title": "Litige",
+    "newTitle": "Ouvrir un litige",
+    "mine": "Mes litiges",
+    "problemTitle": "Un problème avec cette commande ?",
+    "problemHint": "Si vous ne trouvez pas d'accord avec l'autre partie, le support AgriConnect peut vous aider.",
+    "open": "Ouvrir un litige",
+    "mediationTitle": "Médiation par le support AgriConnect",
+    "mediation": "Le support aide les deux parties à trouver un accord. AgriConnect ne détient pas l'argent des commandes : il n'y a ni remboursement ni pénalité automatique.",
+    "description": "Ce qui s'est passé",
+    "descriptionHint": "De 10 à 1 000 caractères. Lu par le support et par l'autre partie.",
+    "send": "Ouvrir le litige",
+    "offline": "Connexion nécessaire pour ouvrir un litige.",
+    "created": "Litige ouvert. Le support AgriConnect va vous contacter.",
+    "cachedOffline": "Hors connexion : informations chargées précédemment.",
+    "loadError": "Impossible d'afficher ce litige.",
+    "listError": "Impossible de charger vos litiges.",
+    "empty": "Aucun litige.",
+    "emptyHint": "Un litige s'ouvre depuis la fiche d'une commande.",
+    "statusLabel": "Statut",
+    "statuses": {
+      "OPEN": "En cours de médiation",
+      "RESOLVED": "Clos : accord trouvé",
+      "REJECTED": "Clos : non fondé"
+    },
+    "statusHints": {
+      "OPEN": "Le support examine la situation avec les deux parties.",
+      "RESOLVED": "Le support a constaté un accord entre les parties.",
+      "REJECTED": "Le support a estimé que le litige n'était pas fondé."
+    },
+    "openedByYou": "Ouvert par vous le {{date}}",
+    "openedBy": "Ouvert par {{name}} le {{date}}",
+    "byYou": "Ouvert par vous",
+    "byOther": "Ouvert par {{name}}",
+    "conclusion": "Conclusion du support",
+    "closedAt": "Clos le {{date}}",
+    "viewOrder": "Voir la commande"
   }
 }

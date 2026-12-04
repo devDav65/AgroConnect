@@ -153,6 +153,9 @@ export default function RootLayout() {
               />
               <Stack.Screen name="(app)/sessions" options={{ title: t('sessions.title') }} />
               <Stack.Screen name="(app)/report" options={{ title: t('report.screenTitle') }} />
+              <Stack.Screen name="(app)/disputes/index" options={{ title: t('dispute.mine') }} />
+              <Stack.Screen name="(app)/disputes/new" options={{ title: t('dispute.newTitle') }} />
+              <Stack.Screen name="(app)/disputes/[id]" options={{ title: t('dispute.title') }} />
               <Stack.Screen
                 name="(app)/verification"
                 options={{ title: t('verification.title') }}

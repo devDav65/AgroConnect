@@ -1,5 +1,10 @@
 import type { components } from '@agriconnect/api-client';
-import { reportRequestBody, type ReportReason, type ReportTargetType } from '@agriconnect/shared';
+import {
+  ratingRequestBody,
+  reportRequestBody,
+  type ReportReason,
+  type ReportTargetType,
+} from '@agriconnect/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api, call } from '@/api/client';
 import { unwrap } from '@/lib/account';
@@ -55,4 +60,60 @@ export function useMyVerification() {
     queryFn: () => unwrap(() => api.GET('/api/v1/me/verification')),
     staleTime: 0,
   });
+}
+
+export type OrderRatings = components['schemas']['OrderRatings'];
+export type Dispute = components['schemas']['DisputeView'];
+
+export const orderRatingsQueryKey = (orderId: string) =>
+  [...moderationKey, 'order-ratings', orderId] as const;
+export const disputesQueryKey = [...moderationKey, 'disputes'] as const;
+export const disputeQueryKey = (id: string) => [...disputesQueryKey, id] as const;
+
+/** Évaluations d'une commande terminée : la mienne, celle de l'autre partie si publiée. */
+export function useOrderRatings(orderId: string, enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: orderRatingsQueryKey(orderId),
+    queryFn: () =>
+      unwrap(() => api.GET('/api/v1/orders/{orderId}/ratings', { params: { path: { orderId } } })),
+  });
+}
+
+export function rateOrder(orderId: string, values: { stars: number; comment: string }) {
+  return call(() =>
+    api.POST('/api/v1/orders/{orderId}/rating', {
+      params: { path: { orderId } },
+      body: ratingRequestBody(values),
+    }),
+  );
+}
+
+/** Mes litiges (ouverts par moi ou contre moi), les plus récents d'abord. */
+export function useMyDisputes() {
+  return useQuery({
+    queryKey: disputesQueryKey,
+    queryFn: () =>
+      unwrap(() =>
+        api.GET('/api/v1/me/disputes', {
+          params: { query: { page: 0, size: 100 } },
+        }),
+      ),
+  });
+}
+
+export function useDispute(id: string) {
+  return useQuery({
+    queryKey: disputeQueryKey(id),
+    queryFn: () => unwrap(() => api.GET('/api/v1/disputes/{id}', { params: { path: { id } } })),
+  });
+}
+
+export function openDispute(orderId: string, description: string) {
+  return call(() =>
+    api.POST('/api/v1/orders/{orderId}/disputes', {
+      params: { path: { orderId } },
+      body: { description },
+    }),
+  );
 }

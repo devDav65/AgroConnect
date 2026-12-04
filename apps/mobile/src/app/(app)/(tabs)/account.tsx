@@ -88,6 +88,11 @@ export default function ProfileScreen() {
         />
         <Button
           variant="secondary"
+          label={t('dispute.mine')}
+          onPress={() => router.push('/disputes')}
+        />
+        <Button
+          variant="secondary"
           label={t('profile.editName')}
           onPress={() => router.push('/edit-name')}
         />
