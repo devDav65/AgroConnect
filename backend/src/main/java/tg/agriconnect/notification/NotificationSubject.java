@@ -5,5 +5,6 @@ public enum NotificationSubject {
     PURCHASE_REQUEST,
     NEGOTIATION,
     ORDER,
-    CONVERSATION
+    CONVERSATION,
+    ACCOUNT
 }

@@ -6,8 +6,6 @@ import java.io.UncheckedIOException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Optional;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.stereotype.Component;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
@@ -17,24 +15,27 @@ import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import tg.agriconnect.storage.application.ObjectStorage;
 
-/** Implémentation S3 (accès par chemin, compatible SeaweedFS et fournisseurs S3). */
-@Component
-@EnableConfigurationProperties(StorageProperties.class)
+/**
+ * Implémentation S3 (accès par chemin, compatible SeaweedFS et fournisseurs S3), une instance par
+ * bucket : photos (bean principal) et pièces d'identité ({@link StorageConfig}).
+ */
 class S3ObjectStorage implements ObjectStorage, AutoCloseable {
 
     private final S3Client client;
     private final S3Presigner presigner;
     private final String bucket;
 
-    S3ObjectStorage(StorageProperties properties) {
+    S3ObjectStorage(StorageProperties properties, String bucket) {
         StaticCredentialsProvider credentials = StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(properties.accessKey(), properties.secretKey()));
         Region region = Region.of(properties.region());
-        this.bucket = properties.bucket();
+        this.bucket = bucket;
         this.client = S3Client.builder()
                 .endpointOverride(properties.endpoint())
                 .region(region)
@@ -102,6 +103,20 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     @Override
     public void delete(String key) {
         client.deleteObject(r -> r.bucket(bucket).key(key));
+    }
+
+    /** Crée le bucket s'il n'existe pas (dev et tests ; en prod, il est provisionné à part). */
+    void createBucketIfMissing() {
+        try {
+            client.headBucket(r -> r.bucket(bucket));
+        } catch (NoSuchBucketException missing) {
+            client.createBucket(r -> r.bucket(bucket));
+        } catch (S3Exception e) {
+            if (e.statusCode() != 404) {
+                throw e;
+            }
+            client.createBucket(r -> r.bucket(bucket));
+        }
     }
 
     @Override

@@ -16,7 +16,7 @@ import tg.agriconnect.identity.domain.RoleCode;
 class RolePermissionRepositoryIntegrationTest {
 
     private static final Set<String> USER_PERMISSIONS =
-            Set.of("profile:read", "profile:update", "session:read", "session:revoke");
+            Set.of("profile:read", "profile:update", "session:read", "session:revoke", "verification:request");
 
     /** Permissions métier propres à certains rôles utilisateurs (lot 6 : publication par les producteurs). */
     private static final Map<RoleCode, Set<String>> ROLE_SPECIFIC = Map.of(

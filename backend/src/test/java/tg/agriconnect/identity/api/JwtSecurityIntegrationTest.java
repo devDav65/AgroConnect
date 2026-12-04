@@ -122,7 +122,8 @@ class JwtSecurityIntegrationTest {
                         "purchase-request:create",
                         "negotiation:write",
                         "order:write",
-                        "message:write");
+                        "message:write",
+                        "verification:request");
         // Jeton utilisateur : un rôle interne n'ouvre rien (ADR 0005).
         assertThat(permissionResolver.authorities(List.of("SUPPORT"), false)).isEmpty();
         // Jeton admin : rôles internes seulement, plus l'accès à l'API du back-office.
