@@ -27,6 +27,8 @@ Commits sur `phase3/lot10c-trust-screens` : `7b22812` (docs : lot 10b fusionné,
 
 - **Correctif après test sur téléphone** (`fix(mobile)`, avant la fusion) : après la connexion, l'application ouvrait « Signaler » sans cible (« Ce contenu ne peut pas être signalé »). Sans ancre, Expo Router prend comme écran de repli la première route disponible dans l'ordre des fichiers, et c'était `/report` depuis le lot 10c. Le `_layout` racine déclare maintenant `unstable_settings.anchor = '(app)/(tabs)'` ; test `login-redirect.test.tsx` sur le vrai `_layout` et toutes les routes réelles (connexion → accueil, déconnexion → écran de connexion).
 
+- **Correctif annexe** (`fix(mobile)`) : les écrans `my-listings/[id]` et `my-listings/edit` (lot 6b) n'étaient pas déclarés dans le `_layout` racine, donc hors de la garde de connexion : un lien direct les ouvrait sans session (l'API refusait les données). Ils sont maintenant dans le groupe « connecté », avec leur titre ; test sur les liens directs sans session.
+
 ### Décisions du lot 10c
 
 - D1-A, D2-A et D3 : voir le plan ci-dessous.
