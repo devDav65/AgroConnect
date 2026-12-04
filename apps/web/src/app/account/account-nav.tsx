@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
+  Bell,
   Handshake,
   Inbox,
   KeyRound,
   Megaphone,
+  MessagesSquare,
   MonitorSmartphone,
   Package,
   ShoppingBasket,
@@ -17,6 +19,8 @@ import { cn } from '@/lib/utils';
 
 const LINKS = [
   { href: '/account', key: 'profile', icon: UserRound, role: null },
+  { href: '/account/notifications', key: 'notifications', icon: Bell, role: null },
+  { href: '/account/messages', key: 'messages', icon: MessagesSquare, role: 'TRADER' },
   { href: '/account/requests', key: 'requests', icon: ShoppingBasket, role: 'BUYER' },
   { href: '/account/requests/received', key: 'received', icon: Inbox, role: 'PRODUCER' },
   { href: '/account/needs', key: 'needs', icon: Megaphone, role: 'PRODUCER' },
@@ -34,7 +38,7 @@ function visible(role: string | null, roles: string[]) {
 }
 
 /** Navigation du compte ; les liens des demandes d'achat suivent les rôles de l'utilisateur. */
-export function AccountNav({ roles }: { roles: string[] }) {
+export function AccountNav({ roles, unread }: { roles: string[]; unread: number }) {
   const t = useTranslations('Account');
   const pathname = usePathname();
   return (
@@ -53,7 +57,9 @@ export function AccountNav({ roles }: { roles: string[] }) {
                 )}
               >
                 <Icon aria-hidden className="size-5" />
-                {t(key)}
+                {key === 'notifications' && unread > 0
+                  ? t('notificationsUnread', { count: unread })
+                  : t(key)}
               </Link>
             </li>
           );
