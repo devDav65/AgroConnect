@@ -3,11 +3,17 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9b — Écrans de messagerie et de notifications (mobile et web) → **fait le 2026-12-04, PR à ouvrir**
-- **Branche** : `phase3/lot9b-messaging-screens`, créée depuis `main` à jour (après fusion de la PR #12)
-- **Lot précédent** : 9a — Messagerie et notifications in-app (backend) → **fusionné via la PR #12** le 2026-12-04 (commit de fusion `790050b`), CI verte. Branche supprimée
-- **Lots antérieurs** : 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 10a — Confiance (vérification, signalements, modération, évaluations, litiges), backend → **plan validé le 2026-12-04** ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md))
+- **Branche** : `phase3/lot10a-moderation-backend`, créée depuis `main` à jour (après fusion de la PR #13)
+- **Lot précédent** : 9b — Écrans de messagerie et de notifications → **fusionné via la PR #13** le 2026-12-04 (commit de fusion `cc395b2`), CI verte. Branche supprimée
+- **Lots antérieurs** : 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 10a — plan (confiance : backend)
+
+Découpage validé : 10a backend, 10b back-office, 10c écrans mobile et web. Décisions D1-A, D2-B, D3-A, D4-A ([ADR 0012](adr/0012-confiance-verification-signalements-evaluations-litiges.md)).
+
+1. Docs : ADR 0012, plan. 2. `feat(moderation)` vérification d'identité (bucket privé, consentement, revue, purge à 30 jours). 3. `feat(moderation)` signalements et actions de modération (retrait d'annonce `REMOVED`, masquage de message, contexte de 5 messages, audit). 4. `feat(moderation)` évaluations à l'aveugle et litiges. 5. Vérification, client TS régénéré, docs, PR.
 
 ## Lot 9b — fait (écrans de messagerie et de notifications)
 
@@ -536,7 +542,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 9b : PR vers `main` (sur ta demande), fusion quand la CI est verte. Ensuite : lot 9c (push FCM) quand le projet Firebase existera, ou lot 10 (vérification des utilisateurs, signalements, modération).
+1. Lot 10a en cours (plan ci-dessus), puis 10b et 10c. Lot 9c (push FCM) quand le projet Firebase existera.
 2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
 
 3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
