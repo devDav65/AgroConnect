@@ -36,7 +36,7 @@ export interface paths {
       cookie?: never;
     };
     /** Fiche d'un compte interne */
-    get: operations['get_6'];
+    get: operations['get_7'];
     put?: never;
     post?: never;
     delete?: never;
@@ -584,7 +584,7 @@ export interface paths {
      * Fiche d'un utilisateur
      * @description Numéro complet, rôles, historique des statuts.
      */
-    get: operations['get_5'];
+    get: operations['get_6'];
     put?: never;
     post?: never;
     delete?: never;
@@ -794,6 +794,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ouvrir la conversation d'une demande d'achat (201), ou la retrouver (200) */
+    post: operations['open_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/conversations/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire une conversation (participants seulement) */
+    get: operations['get_5'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/conversations/{id}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Messages d'une conversation, les plus récents d'abord */
+    get: operations['messages'];
+    put?: never;
+    /** Envoyer un message (Idempotency-Key recommandé ; 30 par minute) */
+    post: operations['send'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/conversations/{id}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Marquer la conversation comme lue jusqu'au dernier message */
+    post: operations['read_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/listings': {
     parameters: {
       query?: never;
@@ -900,6 +969,23 @@ export interface paths {
     patch: operations['updateMe'];
     trace?: never;
   };
+  '/api/v1/me/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes conversations, les plus récemment actives d'abord */
+    get: operations['mine_4'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/listings': {
     parameters: {
       query?: never;
@@ -908,7 +994,7 @@ export interface paths {
       cookie?: never;
     };
     /** Mes annonces (tri : createdAt, updatedAt, priceXof) */
-    get: operations['mine_2'];
+    get: operations['mine_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -925,9 +1011,77 @@ export interface paths {
       cookie?: never;
     };
     /** Mes négociations (tri : updatedAt, createdAt ; dernière offre seulement) */
+    get: operations['mine_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mes notifications, les plus récentes d'abord */
     get: operations['mine_1'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tout marquer comme lu */
+    post: operations['readAll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nombre de notifications non lues (pastille) */
+    get: operations['unreadCount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/notifications/{id}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Marquer une notification comme lue */
+    post: operations['read'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1088,6 +1242,23 @@ export interface paths {
     /** Confirmer l'envoi : vérification du type réel et réencodage (EXIF supprimé) */
     post: operations['confirm'];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/messages/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Supprimer son message (il reste « Message supprimé ») */
+    delete: operations['delete_1'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1494,6 +1665,28 @@ export interface components {
       /** @description 8 à 128 caractères, pas un mot de passe courant */
       newPassword: string;
     };
+    /** @description Conversation. unreadCount : messages de l'autre partie non lus ; otherLastReadAt : accusé de lecture de l'autre partie (fiche seulement). */
+    ConversationResponse: {
+      buyer?: components['schemas']['PartyDto'];
+      categoryCode?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: uuid */
+      id?: string;
+      lastMessage?: components['schemas']['MessageDto'];
+      /** Format: date-time */
+      lastMessageAt?: string;
+      /** Format: date-time */
+      otherLastReadAt?: string;
+      productCode?: string;
+      /** Format: uuid */
+      purchaseRequestId?: string;
+      seller?: components['schemas']['PartyDto'];
+      /** Format: int64 */
+      unreadCount?: number;
+      /** @enum {string} */
+      viewerRole?: 'BUYER' | 'SELLER';
+    };
     CounterOfferRequest: {
       offer: components['schemas']['OfferFields'];
       /** Format: int64 */
@@ -1661,6 +1854,10 @@ export interface components {
       /** @example +22890123456 */
       phone: string;
     };
+    MarkedRead: {
+      /** Format: int32 */
+      count?: number;
+    };
     /** @description Profil de l'utilisateur connecté */
     MeResponse: {
       /** @enum {string} */
@@ -1707,6 +1904,18 @@ export interface components {
       thumbnailUrl?: string;
       /** Format: int32 */
       width?: number;
+    };
+    /** @description Message. body absent si supprimé ; author : BUYER ou SELLER ; mine : écrit par le lecteur */
+    MessageDto: {
+      /** @enum {string} */
+      author?: 'BUYER' | 'SELLER';
+      body?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      deleted?: boolean;
+      /** Format: uuid */
+      id?: string;
+      mine?: boolean;
     };
     /** @description Code de l'application d'authentification (6 chiffres) ou code de secours */
     MfaCodeRequest: {
@@ -1780,6 +1989,38 @@ export interface components {
       /** Format: int32 */
       sortOrder: number;
     };
+    /** @description Notification. Le texte est composé par le client selon type ; subjectType et subjectId désignent l'écran à ouvrir ; occurrences : messages regroupés d'une conversation. */
+    NotificationResponse: {
+      actorName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      occurrences?: number;
+      productCode?: string;
+      read?: boolean;
+      /** Format: uuid */
+      subjectId?: string;
+      /** @enum {string} */
+      subjectType?: 'PURCHASE_REQUEST' | 'NEGOTIATION' | 'ORDER' | 'CONVERSATION';
+      /** @enum {string} */
+      type?:
+        | 'PURCHASE_REQUEST_RECEIVED'
+        | 'PURCHASE_REQUEST_ACCEPTED'
+        | 'PURCHASE_REQUEST_DECLINED'
+        | 'OFFER_RECEIVED'
+        | 'NEGOTIATION_AGREED'
+        | 'NEGOTIATION_BROKEN'
+        | 'ORDER_DELIVERED'
+        | 'ORDER_RECEIVED'
+        | 'PAYMENT_DECLARED'
+        | 'PAYMENT_CONFIRMED'
+        | 'ORDER_CANCELLED'
+        | 'MESSAGE_RECEIVED';
+      /** Format: date-time */
+      updatedAt?: string;
+    };
     /** @description Offre. author : BUYER ou SELLER. totalXof : quantité × prix, arrondi au franc. */
     OfferDto: {
       /** @enum {string} */
@@ -1820,6 +2061,13 @@ export interface components {
        * @example 23500
        */
       unitPriceXof: number;
+    };
+    /** @description Conversation d'une demande d'achat. sellerId : obligatoire pour l'acheteur d'un besoin ouvert (producteur qui a fait une proposition), sinon facultatif. */
+    OpenConversationRequest: {
+      /** Format: uuid */
+      purchaseRequestId: string;
+      /** Format: uuid */
+      sellerId?: string;
     };
     /** @description Ouvrir une négociation : sur une demande ciblée acceptée (listingId facultatif), ou sur un besoin ouvert (listingId : une annonce de l'appelant du même produit). */
     OpenNegotiationRequest: {
@@ -1892,6 +2140,17 @@ export interface components {
       /** Format: int32 */
       totalPages?: number;
     };
+    PageResponseConversationResponse: {
+      items?: components['schemas']['ConversationResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     PageResponseListingResponse: {
       items?: components['schemas']['ListingResponse'][];
       /** Format: int32 */
@@ -1903,8 +2162,30 @@ export interface components {
       /** Format: int32 */
       totalPages?: number;
     };
+    PageResponseMessageDto: {
+      items?: components['schemas']['MessageDto'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
     PageResponseNegotiationResponse: {
       items?: components['schemas']['NegotiationResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageResponseNotificationResponse: {
+      items?: components['schemas']['NotificationResponse'][];
       /** Format: int32 */
       page?: number;
       /** Format: int32 */
@@ -2177,6 +2458,10 @@ export interface components {
       id?: string;
       verified?: boolean;
     };
+    SendMessageRequest: {
+      /** @description Texte, 1 000 caractères au plus. Ne pas y mettre son numéro. */
+      body: string;
+    };
     /** @description Session active sur un appareil */
     SessionResponse: {
       /** Format: date-time */
@@ -2274,6 +2559,10 @@ export interface components {
       updatedAt?: string;
       /** Format: int64 */
       version?: number;
+    };
+    UnreadCount: {
+      /** Format: int64 */
+      count?: number;
     };
     UpdateListingRequest: {
       listing: components['schemas']['ListingFields'];
@@ -2428,7 +2717,7 @@ export interface operations {
       };
     };
   };
-  get_6: {
+  get_7: {
     parameters: {
       query?: never;
       header?: never;
@@ -3179,7 +3468,7 @@ export interface operations {
       };
     };
   };
-  get_5: {
+  get_6: {
     parameters: {
       query?: never;
       header?: never;
@@ -3475,6 +3764,133 @@ export interface operations {
       };
     };
   };
+  open_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpenConversationRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConversationResponse'];
+        };
+      };
+    };
+  };
+  get_5: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConversationResponse'];
+        };
+      };
+    };
+  };
+  messages: {
+    parameters: {
+      query?: {
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseMessageDto'];
+        };
+      };
+    };
+  };
+  send: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Clé unique par message */
+        'Idempotency-Key'?: string;
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SendMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MessageDto'];
+        };
+      };
+    };
+  };
+  read_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   search: {
     parameters: {
       query?: {
@@ -3727,7 +4143,38 @@ export interface operations {
       };
     };
   };
-  mine_2: {
+  mine_4: {
+    parameters: {
+      query?: {
+        purchaseRequestId?: string;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseConversationResponse'];
+        };
+      };
+    };
+  };
+  mine_3: {
     parameters: {
       query?: {
         status?: 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
@@ -3758,7 +4205,7 @@ export interface operations {
       };
     };
   };
-  mine_1: {
+  mine_2: {
     parameters: {
       query?: {
         status?: 'OPEN' | 'AGREED' | 'BROKEN' | 'EXPIRED';
@@ -3786,6 +4233,99 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PageResponseNegotiationResponse'];
+        };
+      };
+    };
+  };
+  mine_1: {
+    parameters: {
+      query?: {
+        unreadOnly?: boolean;
+        /** @description Numéro de page (à partir de 0) */
+        page?: number;
+        /** @description Taille de page (100 au plus) */
+        size?: number;
+        /**
+         * @description Tri : champ ou champ,asc|desc
+         * @example createdAt,desc
+         */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageResponseNotificationResponse'];
+        };
+      };
+    };
+  };
+  readAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarkedRead'];
+        };
+      };
+    };
+  };
+  unreadCount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnreadCount'];
+        };
+      };
+    };
+  };
+  read: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationResponse'];
         };
       };
     };
@@ -4010,6 +4550,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MediaResponse'];
+        };
+      };
+    };
+  };
+  delete_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MessageDto'];
         };
       };
     };

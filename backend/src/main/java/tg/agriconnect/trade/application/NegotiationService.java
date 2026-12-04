@@ -15,6 +15,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -34,6 +35,9 @@ import tg.agriconnect.identity.PublicProfiles.PublicProfile;
 import tg.agriconnect.marketplace.TradeSupport;
 import tg.agriconnect.marketplace.TradeSupport.ListingFacts;
 import tg.agriconnect.marketplace.TradeSupport.RequestFacts;
+import tg.agriconnect.notification.NotificationRequested;
+import tg.agriconnect.notification.NotificationSubject;
+import tg.agriconnect.notification.NotificationType;
 import tg.agriconnect.trade.application.NegotiationView.OfferView;
 import tg.agriconnect.trade.domain.Negotiation;
 import tg.agriconnect.trade.domain.NegotiationStatus;
@@ -67,6 +71,7 @@ public class NegotiationService {
     private final PublicProfiles profiles;
     private final RateLimiter rateLimiter;
     private final OrderRepository orders;
+    private final ApplicationEventPublisher events;
 
     NegotiationService(
             NegotiationRepository negotiations,
@@ -75,7 +80,8 @@ public class NegotiationService {
             CatalogLookup catalog,
             PublicProfiles profiles,
             RateLimiter rateLimiter,
-            OrderRepository orders) {
+            OrderRepository orders,
+            ApplicationEventPublisher events) {
         this.negotiations = negotiations;
         this.offers = offers;
         this.marketplace = marketplace;
@@ -83,6 +89,7 @@ public class NegotiationService {
         this.profiles = profiles;
         this.rateLimiter = rateLimiter;
         this.orders = orders;
+        this.events = events;
     }
 
     /**
@@ -115,7 +122,7 @@ public class NegotiationService {
             // Deux ouvertures simultanées : la contrainte d'unicité (demande, annonce) a tranché.
             throw alreadyExists();
         }
-        return toView(negotiation, actor, true);
+        return notifyOther(toView(negotiation, actor, true), NotificationType.OFFER_RECEIVED);
     }
 
     @Transactional
@@ -128,7 +135,7 @@ public class NegotiationService {
         Offer offer = negotiation.offer(actor, terms, kgFactor(negotiation.getUnitCode()), now);
         negotiations.saveAndFlush(negotiation);
         offers.saveAndFlush(offer);
-        return toView(negotiation, actor, true);
+        return notifyOther(toView(negotiation, actor, true), NotificationType.OFFER_RECEIVED);
     }
 
     @Transactional
@@ -137,7 +144,7 @@ public class NegotiationService {
         requireVersion(negotiation, expectedVersion);
         negotiation.breakOff(actor, Instant.now());
         negotiations.saveAndFlush(negotiation);
-        return toView(negotiation, actor, true);
+        return notifyOther(toView(negotiation, actor, true), NotificationType.NEGOTIATION_BROKEN);
     }
 
     @Transactional(readOnly = true)
@@ -218,6 +225,21 @@ public class NegotiationService {
 
     BigDecimal kgFactor(String unitCode) {
         return catalog.activeUnit(unitCode).map(CatalogLookup.UnitRef::kgFactor).orElse(null);
+    }
+
+    /** Notifie l'autre partie que le lecteur de {@code view} (ADR 0011). */
+    private NegotiationView notifyOther(NegotiationView view, NotificationType type) {
+        boolean buyerActs = view.viewerRole() == ViewerRole.BUYER;
+        Party recipient = buyerActs ? view.seller() : view.buyer();
+        Party actor = buyerActs ? view.buyer() : view.seller();
+        events.publishEvent(new NotificationRequested(
+                recipient.id(),
+                type,
+                NotificationSubject.NEGOTIATION,
+                view.id(),
+                view.productCode(),
+                actor.displayName()));
+        return view;
     }
 
     private static void requireDeliveryDate(LocalDate date, Instant now) {

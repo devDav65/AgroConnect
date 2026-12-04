@@ -14,6 +14,8 @@ public interface NegotiationRepository extends JpaRepository<Negotiation, UUID> 
 
     boolean existsByPurchaseRequestIdAndListingId(UUID purchaseRequestId, UUID listingId);
 
+    boolean existsByPurchaseRequestIdAndSellerId(UUID purchaseRequestId, UUID sellerId);
+
     /** Négociations où l'utilisateur est acheteur ou vendeur, filtres facultatifs. */
     @Query("SELECT n FROM Negotiation n WHERE (n.buyerId = :userId OR n.sellerId = :userId)"
             + " AND (:status IS NULL OR n.status = :status)"

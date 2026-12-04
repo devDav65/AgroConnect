@@ -158,11 +158,28 @@ _(Lot 8a, migration V15, [ADR 0010](adr/0010-negociation-et-commandes.md).)_
 
 ### messaging
 
-_(Lot 9.)_
+_(Lot 9a, migration V16, [ADR 0011](adr/0011-messagerie-et-notifications.md).)_
+
+| Table                       | Contenu                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversations`             | `purchase_request_id`, `buyer_id`, `seller_id`, `product_id`, `last_message_at`, colonnes communes. **Unique `(purchase_request_id, seller_id)`** ; acheteur ≠ vendeur                                        |
+| `conversation_participants` | Clé `(conversation_id, user_id)`, `last_read_at` (accusé de lecture, ne recule jamais). Deux lignes par conversation                                                                                          |
+| `messages`                  | `conversation_id`, `author_id`, `body varchar(1000)` (non vide), `deleted_at` (suppression logique par l'auteur : le texte n'est plus renvoyé), colonnes communes. Index `(conversation_id, created_at DESC)` |
+
+- Demande ciblée : conversation entre l'acheteur et le vendeur de l'annonce ; besoin ouvert : entre l'acheteur et chaque producteur qui y a ouvert une négociation.
+- Permission : `message:write` (BUYER et PRODUCER).
 
 ### notification
 
-_(Lot 9.)_
+_(Lot 9a, migration V17, [ADR 0011](adr/0011-messagerie-et-notifications.md).)_
+
+| Table                                            | Contenu                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifications`                                  | `recipient_id`, `type` (12 types : demande reçue, acceptée, refusée ; offre reçue ; négociation conclue, rompue ; commande livrée, reçue, paiement déclaré, confirmé, annulée ; message reçu), `subject_type` et `subject_id` (écran à ouvrir), `product_code` et `actor_name` (recopiés), `occurrences`, `read_at`, colonnes communes |
+| `event_publication`, `event_publication_archive` | Registre d'événements de Spring Modulith 2.2 (schéma officiel « v2 » PostgreSQL)                                                                                                                                                                                                                                                       |
+
+- Index unique partiel : **une seule notification `MESSAGE_RECEIVED` non lue par conversation** et destinataire (`occurrences` compte les messages regroupés).
+- Index : `(recipient_id, updated_at DESC)`, non lues (partiel), `created_at` (purge quotidienne des notifications de plus de 90 jours).
 
 ### moderation
 

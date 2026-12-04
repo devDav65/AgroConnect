@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,9 @@ import tg.agriconnect.common.pagination.PageResponse;
 import tg.agriconnect.identity.PublicProfiles;
 import tg.agriconnect.identity.PublicProfiles.PublicProfile;
 import tg.agriconnect.marketplace.TradeSupport;
+import tg.agriconnect.notification.NotificationRequested;
+import tg.agriconnect.notification.NotificationSubject;
+import tg.agriconnect.notification.NotificationType;
 import tg.agriconnect.trade.application.OrderView.Step;
 import tg.agriconnect.trade.domain.Negotiation;
 import tg.agriconnect.trade.domain.Offer;
@@ -59,6 +63,7 @@ public class OrderService {
     private final TradeSupport marketplace;
     private final CatalogLookup catalog;
     private final PublicProfiles profiles;
+    private final ApplicationEventPublisher events;
 
     OrderService(
             OrderRepository orders,
@@ -68,7 +73,8 @@ public class OrderService {
             NegotiationService negotiationService,
             TradeSupport marketplace,
             CatalogLookup catalog,
-            PublicProfiles profiles) {
+            PublicProfiles profiles,
+            ApplicationEventPublisher events) {
         this.orders = orders;
         this.history = history;
         this.negotiations = negotiations;
@@ -77,6 +83,7 @@ public class OrderService {
         this.marketplace = marketplace;
         this.catalog = catalog;
         this.profiles = profiles;
+        this.events = events;
     }
 
     /**
@@ -95,7 +102,7 @@ public class OrderService {
         Order order = new Order(negotiation, offer);
         orders.saveAndFlush(order);
         history.save(new OrderStatusChange(order, OrderEvent.CONFIRMED, actor, now));
-        return toView(order, actor, true);
+        return notifyOther(toView(order, actor, true), NotificationType.NEGOTIATION_AGREED);
     }
 
     @Transactional
@@ -166,7 +173,28 @@ public class OrderService {
     private OrderView record(Order order, OrderEvent event, UUID actor) {
         orders.saveAndFlush(order);
         history.save(new OrderStatusChange(order, event, actor, Instant.now()));
-        return toView(order, actor, true);
+        return notifyOther(toView(order, actor, true), notificationOf(event));
+    }
+
+    private static NotificationType notificationOf(OrderEvent event) {
+        return switch (event) {
+            case CONFIRMED -> NotificationType.NEGOTIATION_AGREED;
+            case DELIVERED -> NotificationType.ORDER_DELIVERED;
+            case RECEIVED -> NotificationType.ORDER_RECEIVED;
+            case PAYMENT_DECLARED -> NotificationType.PAYMENT_DECLARED;
+            case PAYMENT_CONFIRMED -> NotificationType.PAYMENT_CONFIRMED;
+            case CANCELLED -> NotificationType.ORDER_CANCELLED;
+        };
+    }
+
+    /** Notifie l'autre partie que l'auteur de l'action (ADR 0011). */
+    private OrderView notifyOther(OrderView view, NotificationType type) {
+        boolean buyerActs = view.viewerRole() == ViewerRole.BUYER;
+        Party recipient = buyerActs ? view.seller() : view.buyer();
+        Party actor = buyerActs ? view.buyer() : view.seller();
+        events.publishEvent(new NotificationRequested(
+                recipient.id(), type, NotificationSubject.ORDER, view.id(), view.productCode(), actor.displayName()));
+        return view;
     }
 
     private OrderView toView(Order order, UUID viewer, boolean withHistory) {

@@ -27,9 +27,10 @@ class RolePermissionRepositoryIntegrationTest {
                     "listing:update",
                     "purchase-request:respond",
                     "negotiation:write",
-                    "order:write"),
+                    "order:write",
+                    "message:write"),
             RoleCode.BUYER,
-            Set.of("purchase-request:create", "negotiation:write", "order:write"));
+            Set.of("purchase-request:create", "negotiation:write", "order:write", "message:write"));
 
     @Autowired
     RolePermissionRepository rolePermissions;
