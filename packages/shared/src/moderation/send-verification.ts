@@ -1,27 +1,29 @@
-import type { Problem } from '@agriconnect/shared';
+import type { Problem } from '../errors';
 
 /**
- * Envoi d'une demande de vérification d'identité (ADR 0012, lot 10c) : chaque photo part
- * directement vers le bucket privé par l'URL pré-signée, puis la demande est déposée. Jamais de
- * file d'attente : sans réseau, rien n'est envoyé ni gardé. Les fichiers temporaires sont
- * supprimés quoi qu'il arrive (réussite, refus, coupure).
+ * Envoi d'une demande de vérification d'identité (ADR 0012, lot 10c), mobile et web : chaque
+ * photo part directement vers le bucket privé par l'URL pré-signée, puis la demande est déposée.
+ * Jamais de file d'attente : sans réseau, rien n'est envoyé ni gardé. Les photos temporaires sont
+ * supprimées quoi qu'il arrive (réussite, refus, coupure).
  */
 
 type Result<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
-export type IdentityPhoto = { uri: string; width: number; height: number; sizeBytes: number };
+/** Photo réencodée prête à l'envoi : fichier local (mobile) ou `Blob` (web), et sa taille. */
+export type IdentityUpload = { sizeBytes: number };
+
 export type DocumentTicket = {
   documentId: string;
   uploadUrl: string;
   headers: Record<string, string>;
 };
 
-/** Accès au réseau et aux fichiers, injectés (testables sans téléphone ni serveur). */
-export type SendVerificationDeps<R> = {
+/** Accès au réseau et aux fichiers, injectés (testables sans téléphone, navigateur ni serveur). */
+export type SendVerificationDeps<P extends IdentityUpload, R> = {
   isOnline: () => Promise<boolean>;
-  startUpload: (photo: IdentityPhoto) => Promise<Result<DocumentTicket>>;
-  /** PUT du fichier vers l'URL pré-signée ; renvoie le statut HTTP, ou lève sans réseau. */
-  putFile: (photo: IdentityPhoto, ticket: DocumentTicket) => Promise<number>;
+  startUpload: (photo: P) => Promise<Result<DocumentTicket>>;
+  /** PUT de la photo vers l'URL pré-signée ; renvoie le statut HTTP, ou lève sans réseau. */
+  putFile: (photo: P, ticket: DocumentTicket) => Promise<number>;
   submit: (
     frontDocumentId: string,
     backDocumentId: string | null,
@@ -33,9 +35,9 @@ export type SendVerificationDeps<R> = {
 
 export const OFFLINE_PROBLEM: Problem = Object.freeze({ code: 'OFFLINE' });
 
-export async function sendVerification<R>(
-  request: { front: IdentityPhoto; back: IdentityPhoto | null; consent: boolean },
-  deps: SendVerificationDeps<R>,
+export async function sendVerification<P extends IdentityUpload, R>(
+  request: { front: P; back: P | null; consent: boolean },
+  deps: SendVerificationDeps<P, R>,
 ): Promise<Result<R>> {
   try {
     if (!request.consent) return { ok: false, problem: { code: 'VERIFICATION_CONSENT_REQUIRED' } };
@@ -56,9 +58,9 @@ export async function sendVerification<R>(
   }
 }
 
-async function upload<R>(
-  photo: IdentityPhoto,
-  deps: SendVerificationDeps<R>,
+async function upload<P extends IdentityUpload, R>(
+  photo: P,
+  deps: SendVerificationDeps<P, R>,
 ): Promise<Result<string>> {
   const ticket = await deps.startUpload(photo);
   if (!ticket.ok) return ticket;

@@ -1,8 +1,7 @@
-import {
-  sendVerification,
-  type IdentityPhoto,
-  type SendVerificationDeps,
-} from './send-verification';
+import { describe, expect, it, vi } from 'vitest';
+import { sendVerification, type SendVerificationDeps } from './send-verification';
+
+type IdentityPhoto = { uri: string; width: number; height: number; sizeBytes: number };
 
 const front: IdentityPhoto = {
   uri: 'file:///cache/identity-tmp/a.jpg',
@@ -17,20 +16,20 @@ const back: IdentityPhoto = {
   sizeBytes: 900,
 };
 
-function deps(overrides: Partial<SendVerificationDeps<string>> = {}) {
+function deps(overrides: Partial<SendVerificationDeps<IdentityPhoto, string>> = {}) {
   let n = 0;
-  const d: SendVerificationDeps<string> = {
-    isOnline: jest.fn(async () => true),
-    startUpload: jest.fn(async () => {
+  const d: SendVerificationDeps<IdentityPhoto, string> = {
+    isOnline: vi.fn(async () => true),
+    startUpload: vi.fn(async () => {
       n += 1;
       return {
         ok: true as const,
         data: { documentId: `doc-${n}`, uploadUrl: `https://s3/${n}`, headers: {} },
       };
     }),
-    putFile: jest.fn(async () => 200),
-    submit: jest.fn(async () => ({ ok: true as const, data: 'PENDING' })),
-    purge: jest.fn(),
+    putFile: vi.fn(async () => 200),
+    submit: vi.fn(async () => ({ ok: true as const, data: 'PENDING' })),
+    purge: vi.fn(),
     ...overrides,
   };
   return d;
@@ -71,7 +70,7 @@ describe('sendVerification', () => {
   });
 
   it('offline: no request, no queue, photos deleted', async () => {
-    const d = deps({ isOnline: jest.fn(async () => false) });
+    const d = deps({ isOnline: vi.fn(async () => false) });
     const result = await sendVerification({ front, back, consent: true }, d);
     expect(result).toEqual({ ok: false, problem: { code: 'OFFLINE' } });
     expect(d.startUpload).not.toHaveBeenCalled();
@@ -80,7 +79,7 @@ describe('sendVerification', () => {
   });
 
   it('stops when the storage refuses the upload, and deletes the photos', async () => {
-    const d = deps({ putFile: jest.fn(async () => 403) });
+    const d = deps({ putFile: vi.fn(async () => 403) });
     const result = await sendVerification({ front, back, consent: true }, d);
     expect(result).toEqual({ ok: false, problem: { code: 'MEDIA_NOT_UPLOADED' } });
     expect(d.submit).not.toHaveBeenCalled();
@@ -89,7 +88,7 @@ describe('sendVerification', () => {
 
   it('returns the API problem when the upload URL is refused', async () => {
     const d = deps({
-      startUpload: jest.fn(async () => ({
+      startUpload: vi.fn(async () => ({
         ok: false as const,
         problem: { code: 'TOO_MANY_REQUESTS', status: 429 },
       })),
@@ -101,7 +100,7 @@ describe('sendVerification', () => {
 
   it('turns a connection loss during the upload into NETWORK, and deletes the photos', async () => {
     const d = deps({
-      putFile: jest.fn(async () => {
+      putFile: vi.fn(async () => {
         throw new Error('offline');
       }),
     });
@@ -112,7 +111,7 @@ describe('sendVerification', () => {
 
   it('deletes the photos even when the request itself is refused', async () => {
     const d = deps({
-      submit: jest.fn(async () => ({
+      submit: vi.fn(async () => ({
         ok: false as const,
         problem: { code: 'VERIFICATION_ALREADY_PENDING' },
       })),

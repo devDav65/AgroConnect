@@ -2,6 +2,8 @@ import {
   IDENTITY_DOCUMENT_CONTENT_TYPE,
   IDENTITY_PHOTO_MAX_SIDE,
   IDENTITY_PHOTO_QUALITY,
+  type DocumentTicket,
+  type SendVerificationDeps,
 } from '@agriconnect/shared';
 import { randomUUID } from 'expo-crypto';
 import { Directory, File, Paths, UploadType } from 'expo-file-system';
@@ -9,7 +11,6 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { getNetworkStateAsync } from 'expo-network';
 import { api, call } from '@/api/client';
-import type { DocumentTicket, IdentityPhoto, SendVerificationDeps } from './send-verification';
 
 /**
  * Photos de pièce d'identité sur le téléphone : uniquement dans `cache/identity-tmp/`, jamais
@@ -43,6 +44,9 @@ export function deleteIfInAppCache(uri: string): void {
     // Fichier déjà absent.
   }
 }
+
+/** Photo de pièce d'identité réencodée, dans `cache/identity-tmp/`. */
+export type IdentityPhoto = { uri: string; width: number; height: number; sizeBytes: number };
 
 export function deleteIdentityPhoto(photo: IdentityPhoto | null): void {
   if (photo) deleteIfInAppCache(photo.uri);
@@ -106,7 +110,7 @@ async function reencode(asset: { uri: string; width: number; height: number }) {
 }
 
 /** Dépendances réelles de `sendVerification`. */
-export const identityDeps: SendVerificationDeps<unknown> = {
+export const identityDeps: SendVerificationDeps<IdentityPhoto, unknown> = {
   isOnline: async () => {
     const state = await getNetworkStateAsync();
     return state.isConnected !== false && state.isInternetReachable !== false;

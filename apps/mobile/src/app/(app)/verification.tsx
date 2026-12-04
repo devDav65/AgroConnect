@@ -1,4 +1,9 @@
-import { canRequestVerification, formatDateLome, type Problem } from '@agriconnect/shared';
+import {
+  canRequestVerification,
+  formatDateLome,
+  sendVerification,
+  type Problem,
+} from '@agriconnect/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { addNetworkStateListener } from 'expo-network';
@@ -16,8 +21,8 @@ import {
   identityDeps,
   pickIdentityPhoto,
   purgeIdentityPhotos,
+  type IdentityPhoto,
 } from '@/lib/identity/identity-photos';
-import { sendVerification, type IdentityPhoto } from '@/lib/identity/send-verification';
 import { useMyVerification, verificationQueryKey } from '@/lib/moderation';
 import { useProblemMessage } from '@/lib/problem-message';
 import { colors, radius, spacing } from '@/theme/tokens';
