@@ -14,6 +14,7 @@ import {
   Screen,
   Text,
 } from '@/components/ui';
+import { NotificationsLink } from '@/components/messaging';
 import { ListingCard } from '@/components/listing-card';
 import { useIsOffline } from '@/components/network-banner';
 import { useMe } from '@/lib/account';
@@ -77,6 +78,7 @@ export default function SellScreen() {
         onPress={() => void create()}
       />
       {createError ? <Banner tone="danger" message={t('wizard.saveError')} /> : null}
+      <NotificationsLink />
       <View style={styles.actions}>
         <Button
           variant="secondary"
@@ -97,6 +99,11 @@ export default function SellScreen() {
           variant="secondary"
           label={t('trade.order.salesLink')}
           onPress={() => router.push({ pathname: '/orders', params: { side: 'SELLER' } })}
+        />
+        <Button
+          variant="secondary"
+          label={t('messaging.mine')}
+          onPress={() => router.push('/conversations')}
         />
       </View>
       {drafts.isPending ? <LoadingState label={t('common.loading')} /> : null}

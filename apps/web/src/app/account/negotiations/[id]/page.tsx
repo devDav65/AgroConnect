@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { ContactButton } from '@/components/messaging';
 import { ProblemText } from '@/components/problem-text';
 import { ErrorState } from '@/components/states';
 import { Alert } from '@/components/ui/alert';
@@ -147,6 +148,13 @@ export default async function NegotiationPage({
             }
           />
         </Card>
+      ) : null}
+      {negotiation.purchaseRequestId && negotiation.seller?.id ? (
+        <ContactButton
+          purchaseRequestId={negotiation.purchaseRequestId}
+          sellerId={negotiation.seller.id}
+          {...(other?.displayName ? { name: other.displayName } : {})}
+        />
       ) : null}
       <Link
         href={`/account/requests/${negotiation.purchaseRequestId}`}

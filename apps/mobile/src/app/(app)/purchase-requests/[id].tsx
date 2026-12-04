@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { call } from '@/api/client';
+import { ContactButton } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
 import { ProblemBanner } from '@/components/problem-banner';
 import { requestLines } from '@/components/purchase-request-card';
@@ -160,6 +161,12 @@ export default function PurchaseRequestScreen() {
         />
       ) : null}
       <TradeLinks request={data} />
+      {data.kind !== 'OPEN' && data.id ? (
+        <ContactButton
+          purchaseRequestId={data.id}
+          name={(data.viewerRole === 'BUYER' ? data.seller : data.buyer)?.displayName}
+        />
+      ) : null}
       <ProblemBanner problem={problem} />
       <View style={styles.actions}>
         {actions.map((action) => (

@@ -247,7 +247,11 @@
     "OFFER_INVALID": "Vérifiez la date de livraison (aujourd'hui à un an).",
     "ORDER_NOT_FOUND": "Cette commande n'existe pas ou n'est plus visible.",
     "ORDER_NOT_ALLOWED": "Cette action revient à l'autre partie.",
-    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande."
+    "ORDER_STATUS_CONFLICT": "Cette étape n'est plus possible. Actualisez pour voir l'état de la commande.",
+    "CONVERSATION_NOT_FOUND": "Cette conversation n'existe pas ou n'est plus visible.",
+    "CONVERSATION_SOURCE_INVALID": "Impossible d'écrire ici : vous n'êtes pas partie à cette demande, ou le producteur n'a pas encore fait de proposition.",
+    "MESSAGE_NOT_FOUND": "Ce message n'existe pas ou n'est plus visible.",
+    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages."
   },
   "tabs": {
     "buy": "Acheter",
@@ -687,6 +691,69 @@
           "COMPLETED": "Commande terminée."
         }
       }
+    }
+  },
+  "messaging": {
+    "mine": "Messages",
+    "title": "Conversation",
+    "empty": "Aucune conversation pour l'instant.",
+    "emptyHint": "Vous pouvez écrire à l'autre partie depuis une demande d'achat ou une négociation.",
+    "loadError": "Impossible de charger les messages.",
+    "cachedOffline": "Hors ligne : messages déjà chargés. Vous pourrez écrire au retour du réseau.",
+    "writeTo": "Écrire à {{name}}",
+    "writeToOther": "Écrire un message",
+    "with": "Avec {{name}}",
+    "about": "À propos de : {{product}}",
+    "unread_one": "{{count}} message non lu",
+    "unread_other": "{{count}} messages non lus",
+    "noMessages": "Aucun message. Écrivez le premier !",
+    "you": "Vous",
+    "deleted": "Message supprimé",
+    "read": "Lu",
+    "loadOlder": "Messages plus anciens",
+    "inputLabel": "Votre message",
+    "inputHint": "Ne partagez pas votre numéro : restez sur AgriConnect.",
+    "counter": "{{count}} / {{max}}",
+    "send": "Envoyer",
+    "offlineSend": "Hors ligne : votre texte est gardé, envoyez-le au retour du réseau.",
+    "deleteTitle": "Supprimer ce message ?",
+    "deleteMessage": "L'autre partie verra « Message supprimé ».",
+    "delete": "Supprimer",
+    "deleteHint": "Appui long pour supprimer votre message",
+    "viewRequest": "Voir la demande d'achat",
+    "roles": {
+      "BUYER": "Acheteur",
+      "SELLER": "Vendeur"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "link": "Notifications",
+    "linkUnread_one": "Notifications ({{count}} nouvelle)",
+    "linkUnread_other": "Notifications ({{count}} nouvelles)",
+    "empty": "Aucune notification.",
+    "emptyHint": "Vous serez prévenu ici des demandes, offres, commandes et messages.",
+    "loadError": "Impossible de charger les notifications.",
+    "cachedOffline": "Hors ligne : notifications déjà chargées.",
+    "readAll": "Tout marquer comme lu",
+    "unread": "Nouveau",
+    "someone": "Quelqu'un",
+    "aProduct": "un produit",
+    "types": {
+      "PURCHASE_REQUEST_RECEIVED": "{{name}} vous a envoyé une demande d'achat : {{product}}.",
+      "PURCHASE_REQUEST_ACCEPTED": "{{name}} a accepté votre demande : {{product}}.",
+      "PURCHASE_REQUEST_DECLINED": "{{name}} a refusé votre demande : {{product}}.",
+      "OFFER_RECEIVED": "{{name}} vous a fait une offre : {{product}}.",
+      "NEGOTIATION_AGREED": "{{name}} a accepté votre offre : la commande de {{product}} est confirmée.",
+      "NEGOTIATION_BROKEN": "{{name}} a rompu la négociation : {{product}}.",
+      "ORDER_DELIVERED": "{{name}} indique avoir livré la commande : {{product}}.",
+      "ORDER_RECEIVED": "{{name}} a confirmé la réception : {{product}}.",
+      "PAYMENT_DECLARED": "{{name}} déclare avoir payé : {{product}}. Confirmez quand vous l'avez reçu.",
+      "PAYMENT_CONFIRMED": "{{name}} a confirmé avoir reçu le paiement : {{product}}.",
+      "ORDER_CANCELLED": "{{name}} a annulé la commande : {{product}}.",
+      "MESSAGE_RECEIVED_one": "{{name}} vous a écrit à propos de {{product}}.",
+      "MESSAGE_RECEIVED_other": "{{name}} vous a envoyé {{count}} messages à propos de {{product}}.",
+      "UNKNOWN": "Nouvelle activité sur votre compte."
     }
   }
 }

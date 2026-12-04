@@ -3,11 +3,43 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9a — Messagerie et notifications in-app (backend) → **fait le 2026-12-03, PR à ouvrir** ([ADR 0011](adr/0011-messagerie-et-notifications.md))
-- **Branche** : `phase3/lot9a-messaging-backend`, créée depuis `main` à jour (après fusion de la PR #11)
-- **Lot précédent** : 8b — Écrans de négociation et de commandes → **fusionné via la PR #11** le 2026-12-03 (commit de fusion `0c92622`), CI verte. Branche supprimée
-- **Lots antérieurs** : 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 9b — Écrans de messagerie et de notifications (mobile et web) → **fait le 2026-12-04, PR à ouvrir**
+- **Branche** : `phase3/lot9b-messaging-screens`, créée depuis `main` à jour (après fusion de la PR #12)
+- **Lot précédent** : 9a — Messagerie et notifications in-app (backend) → **fusionné via la PR #12** le 2026-12-04 (commit de fusion `790050b`), CI verte. Branche supprimée
+- **Lots antérieurs** : 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 9b — fait (écrans de messagerie et de notifications)
+
+Commits sur `phase3/lot9b-messaging-screens` : `114bcec` (docs : plan), `3355930` (`feat(shared)`), `533be7d` (`feat(mobile)`), `8a4ead0` (`feat(web)`), puis ce journal.
+
+- **Shared** : schéma du texte d'un message, liste des types de notification, message « Lu » (`readReceiptMessageId`), 4 codes `CONVERSATION_*`/`MESSAGE_*` traduits (mobile et web).
+- **Mobile** : écrans « Messages » (liste, conversation en FlashList inversée), « Notifications » (texte composé selon le type, « Tout marquer comme lu », appui → écran concerné) ; entrée « Notifications (n nouvelles) » dans les onglets Acheter, Vendre et Compte ; « Messages » dans Acheter (acheteurs), Vendre et Compte ; « Écrire à … » sur la fiche d'une demande ciblée et d'une négociation. Rafraîchissement seulement quand l'écran est affiché et l'application au premier plan (10 s conversation, 60 s compteur). Messagerie et notifications **jamais persistées** sur le téléphone.
+- **Web** : `/account/messages`, `/account/messages/[id]` (pages plus anciennes par `?page=`), `/account/notifications`, compteur dans la navigation du compte ; rechargement par `router.refresh()` quand l'onglet est visible et en ligne. Route handlers : `POST /api/me/conversations`, `POST /api/me/conversations/[id]/messages` (clé d'idempotence générée par le navigateur, une par message), `POST /api/me/conversations/[id]/read`, `DELETE /api/me/messages/[id]`, `POST /api/me/notifications/[id]/read`, `POST /api/me/notifications/read-all`.
+
+### Décisions du lot 9b
+
+- D1-A : envoi désactivé hors ligne, texte conservé. D2-A : pas de nouvel onglet. D3 : depuis une commande, passer par la négociation liée.
+- Web : pas de route de lecture supplémentaire dans le BFF ; les pages sont des server components rechargées à intervalle régulier.
+- Une conversation lue ne marque pas sa notification comme lue (les deux restent indépendantes ; « Tout marquer comme lu » existe).
+
+### Tester le lot 9b
+
+1. `make up`, `make backend`, `make web` (ou build de production) et `make mobile`.
+2. Web : acheteur → fiche d'une demande ciblée → « Écrire à … » → envoyer un message ; vendeur (autre navigateur) → « Notifications (2 nouvelles) » dans le menu, « Messages » → conversation (message reçu en 10 s au plus) → répondre ; l'acheteur voit « Lu » sous son message ; supprimer son message.
+3. Mobile (Expo Go) : mêmes étapes depuis l'onglet Acheter ou Vendre ; mode avion → bouton « Envoyer » désactivé, texte gardé.
+
+### Vérifications faites
+
+- Shared 87, mobile 54, web 50, admin 18 tests verts ; `make lint` vert ; bundle Android exporté.
+- Parcours réel sur le build de production web + backend `dev` : bouton « Écrire à … », ouverture par le BFF, Origin étrangère 403, rejeu idempotent, pastille « Notifications (2 nouvelles) », liste et non-lus, texte des notifications, « Lu », suppression (403 puis 200, « Message supprimé »), « Tout marquer comme lu », tiers 404. Aucune erreur dans les logs.
+- **Pas testé sur téléphone** (comme les lots précédents) : parcours mobile ci-dessus à faire par toi.
+
+## Lot 9b — plan (écrans de messagerie et de notifications)
+
+1. Docs. 2. `feat(shared)` : codes `CONVERSATION_*`/`MESSAGE_*` traduits, schéma du texte d'un message, cible d'une notification. 3. `feat(mobile)` : liste des conversations, conversation (rafraîchie toutes les 10 s à l'écran, lue à l'ouverture, suppression de ses messages), notifications (texte composé selon le type, tout marquer comme lu), « Écrire à … » sur les fiches de demande et de négociation, entrée « Notifications » avec pastille (60 s). 4. `feat(web)` : `/account/messages`, `/account/messages/[id]`, `/account/notifications`, BFF, pastille dans la navigation. 5. Vérification, docs, PR.
+
+Décisions validées : **D1-A** envoi désactivé hors ligne (texte conservé) ; **D2-A** entrée « Notifications » avec pastille dans les onglets Acheter et Vendre et le profil, pas de nouvel onglet ; **D3** depuis une commande, on passe par la négociation liée (pas de changement backend).
 
 ## Lot 9a — plan (messagerie et notifications in-app, backend)
 
@@ -504,7 +536,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 9a : PR vers `main` (sur ta demande), fusion quand la CI est verte ; puis plan du lot 9b (écrans de messagerie et de notifications, mobile et web). Lot 9c (push FCM) quand le projet Firebase existera.
+1. Lot 9b : PR vers `main` (sur ta demande), fusion quand la CI est verte. Ensuite : lot 9c (push FCM) quand le projet Firebase existera, ou lot 10 (vérification des utilisateurs, signalements, modération).
+2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
 
-2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
-3. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).
+3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
+4. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).

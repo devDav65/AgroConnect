@@ -8,3 +8,4 @@ export * from './listing/schemas';
 export * from './catalog/labels';
 export * from './purchase-request/schemas';
 export * from './trade/schemas';
+export * from './messaging/schemas';

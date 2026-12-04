@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { ContactButton } from '@/components/messaging';
 import { ProblemText } from '@/components/problem-text';
 import { requestText } from '@/components/request-card';
 import { ErrorState } from '@/components/states';
@@ -47,6 +48,8 @@ export default async function RequestPage({
   const request = result.data;
   const text = await requestText(request, catalog);
   const active = request.status === 'PENDING' || request.status === 'OPEN';
+  const contactName = (request.viewerRole === 'BUYER' ? request.seller : request.buyer)
+    ?.displayName;
   const hint = t.has(`statusHints.${request.viewerRole}.${request.status}`)
     ? t(`statusHints.${request.viewerRole}.${request.status}`)
     : null;
@@ -93,6 +96,12 @@ export default async function RequestPage({
         </Link>
       ) : null}
       <TradeLinks request={request} />
+      {request.kind !== 'OPEN' && request.id ? (
+        <ContactButton
+          purchaseRequestId={request.id}
+          {...(contactName ? { name: contactName } : {})}
+        />
+      ) : null}
       <RequestActions
         id={id}
         actions={availableActions(request).map((action) =>

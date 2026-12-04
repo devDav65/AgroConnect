@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { logout } from '@/auth/auth-api';
+import { NotificationsLink } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
 import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { problemOf, useMe } from '@/lib/account';
@@ -74,6 +75,12 @@ export default function ProfileScreen() {
         ) : null}
       </Card>
       <View style={{ gap: spacing.md }}>
+        <NotificationsLink />
+        <Button
+          variant="secondary"
+          label={t('messaging.mine')}
+          onPress={() => router.push('/conversations')}
+        />
         <Button
           variant="secondary"
           label={t('profile.editName')}
