@@ -109,6 +109,14 @@ export default function RootLayout() {
               />
               <Stack.Screen name="(app)/listings/[id]" options={{ title: t('listing.title') }} />
               <Stack.Screen
+                name="(app)/my-listings/[id]"
+                options={{ title: t('myListing.title') }}
+              />
+              <Stack.Screen
+                name="(app)/my-listings/edit"
+                options={{ title: t('myListing.editTitle') }}
+              />
+              <Stack.Screen
                 name="(app)/purchase-requests/index"
                 options={{ title: t('purchaseRequest.mine') }}
               />

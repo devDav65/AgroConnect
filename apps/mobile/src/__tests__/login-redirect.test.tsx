@@ -78,3 +78,12 @@ it('revient à un écran de connexion après la déconnexion', async () => {
   await act(async () => useAuthStore.getState().signedOut());
   expect(screen.getByText(/^screen:\(auth\)\//)).toBeTruthy();
 });
+
+it.each(['/my-listings/0190a6f2-0000-7000-8000-000000000001', '/my-listings/edit', '/report'])(
+  "n'ouvre aucun écran de l'application sans session, même par un lien direct (%s)",
+  async (url) => {
+    useAuthStore.setState({ status: 'signedOut' });
+    await renderRouter(appRoutes(), { initialUrl: url });
+    expect(screen.queryByText(/^screen:\(app\)\//)).toBeNull();
+  },
+);
