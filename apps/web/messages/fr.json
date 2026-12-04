@@ -168,7 +168,10 @@
     "priceInvalid": "Indiquez un prix en FCFA, sans décimales.",
     "dateInvalid": "Date invalide.",
     "deliveryDatePast": "La date de livraison est déjà passée.",
-    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an."
+    "deliveryDateTooFar": "La date de livraison doit être dans moins d'un an.",
+    "reasonRequired": "Choisissez un motif.",
+    "starsRequired": "Choisissez une note de 1 à 5 étoiles.",
+    "disputeTooShort": "Décrivez le problème en 10 caractères au moins."
   },
   "Errors": {
     "OTP_INVALID": "Code incorrect.",
@@ -246,7 +249,23 @@
     "CONVERSATION_NOT_FOUND": "Cette conversation n'existe pas ou n'est plus visible.",
     "CONVERSATION_SOURCE_INVALID": "Impossible d'écrire ici : vous n'êtes pas partie à cette demande, ou le producteur n'a pas encore fait de proposition.",
     "MESSAGE_NOT_FOUND": "Ce message n'existe pas ou n'est plus visible.",
-    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages."
+    "MESSAGE_NOT_ALLOWED": "Vous ne pouvez supprimer que vos propres messages.",
+    "VERIFICATION_NOT_FOUND": "Aucune demande de vérification trouvée.",
+    "VERIFICATION_ALREADY_PENDING": "Une demande de vérification est déjà en cours d'examen.",
+    "VERIFICATION_ALREADY_VERIFIED": "Votre compte est déjà vérifié.",
+    "VERIFICATION_CONSENT_REQUIRED": "Vous devez accepter le traitement de votre pièce d'identité pour continuer.",
+    "VERIFICATION_ALREADY_DECIDED": "Cette demande a déjà été traitée.",
+    "REPORT_NOT_FOUND": "Ce signalement n'existe pas.",
+    "REPORT_ALREADY_EXISTS": "Vous avez déjà signalé ce contenu. L'équipe AgriConnect va l'examiner.",
+    "REPORT_TARGET_INVALID": "Vous ne pouvez pas signaler votre propre contenu ni votre propre compte.",
+    "REPORT_ALREADY_RESOLVED": "Ce signalement a déjà été traité.",
+    "REPORT_ACTION_INVALID": "Cette mesure ne correspond pas au contenu signalé.",
+    "RATING_NOT_ALLOWED": "L'évaluation n'est possible que pour une commande terminée, dans les 14 jours.",
+    "RATING_ALREADY_EXISTS": "Vous avez déjà évalué cette commande.",
+    "DISPUTE_NOT_FOUND": "Ce litige n'existe pas ou n'est plus visible.",
+    "DISPUTE_NOT_ALLOWED": "Un litige n'est possible que sur une commande non annulée, jusqu'à 30 jours après sa fin.",
+    "DISPUTE_ALREADY_OPEN": "Un litige est déjà ouvert sur cette commande.",
+    "DISPUTE_ALREADY_CLOSED": "Ce litige est déjà clos."
   },
   "Listings": {
     "title": "Annonces",
@@ -557,7 +576,7 @@
   "Notifications": {
     "title": "Notifications",
     "empty": "Aucune notification.",
-    "emptyHint": "Vous serez prévenu ici des demandes, offres, commandes et messages.",
+    "emptyHint": "Vous serez prévenu ici des demandes, offres, commandes, messages et décisions de l'équipe AgriConnect.",
     "loadError": "Impossible de charger les notifications.",
     "readAll": "Tout marquer comme lu",
     "unread": "Nouveau",
@@ -576,6 +595,13 @@
       "PAYMENT_CONFIRMED": "{name} a confirmé avoir reçu le paiement : {product}.",
       "ORDER_CANCELLED": "{name} a annulé la commande : {product}.",
       "MESSAGE_RECEIVED": "{count, plural, one {{name} vous a écrit à propos de {product}.} other {{name} vous a envoyé # messages à propos de {product}.}}",
+      "VERIFICATION_APPROVED": "Votre identité est vérifiée : le badge « Vérifié » apparaît sur votre profil et vos annonces.",
+      "VERIFICATION_REJECTED": "Votre demande de vérification d'identité a été refusée. Consultez le motif pour envoyer une nouvelle demande.",
+      "LISTING_REMOVED": "Votre annonce {product} a été retirée par la modération.",
+      "RATING_RECEIVED": "{name} a évalué la commande : {product}. Évaluez-la à votre tour pour voir sa note.",
+      "RATING_PUBLISHED": "Une évaluation de la commande {product} est publiée.",
+      "DISPUTE_OPENED": "Un litige a été ouvert sur une de vos commandes. Le support AgriConnect va vous contacter.",
+      "DISPUTE_CLOSED": "Un litige vous concernant a été clos. Consultez la conclusion du support.",
       "UNKNOWN": "Nouvelle activité sur votre compte."
     }
   }

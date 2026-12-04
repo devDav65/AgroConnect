@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { FORM_MESSAGE_KEYS, KNOWN_ERROR_CODES, type Problem } from '@agriconnect/shared';
+import {
+  FORM_MESSAGE_KEYS,
+  KNOWN_ERROR_CODES,
+  MODERATION_FORM_MESSAGE_KEYS,
+  type Problem,
+} from '@agriconnect/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -59,6 +64,8 @@ describe('French messages', () => {
   });
 
   it('cover every form validation key', () => {
-    expect(FORM_MESSAGE_KEYS.filter((key) => !(key in fr.Forms))).toEqual([]);
+    expect(
+      [...FORM_MESSAGE_KEYS, ...MODERATION_FORM_MESSAGE_KEYS].filter((key) => !(key in fr.Forms)),
+    ).toEqual([]);
   });
 });
