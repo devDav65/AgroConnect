@@ -16,6 +16,12 @@ public interface ObjectStorage {
     /** URL de lecture de courte durée. */
     URI presignGet(String key, Duration ttl);
 
+    /**
+     * URL de lecture de courte durée d'un document sensible : la réponse demande au navigateur de
+     * ne rien garder en cache ({@code Cache-Control: no-store}).
+     */
+    URI presignGetNoStore(String key, Duration ttl);
+
     /** Contenu de l'objet, au plus {@code maxBytes + 1} octets ; vide si l'objet n'existe pas. */
     Optional<byte[]> read(String key, long maxBytes);
 

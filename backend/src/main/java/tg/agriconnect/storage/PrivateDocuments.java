@@ -100,13 +100,13 @@ public class PrivateDocuments {
         documents.save(document);
     }
 
-    /** URL de lecture de 5 minutes ; {@code null} si le document n'est pas prêt (ou purgé). */
+    /** URL de lecture de 5 minutes, sans cache navigateur ; {@code null} si le document n'est pas prêt (ou purgé). */
     @Transactional(readOnly = true)
     public URI readUrl(UUID documentId) {
         return documents
                 .findById(documentId)
                 .filter(document -> document.getStatus() == PrivateDocument.Status.READY)
-                .map(document -> storage.presignGet(document.documentKey(), READ_URL_TTL))
+                .map(document -> storage.presignGetNoStore(document.documentKey(), READ_URL_TTL))
                 .orElse(null);
     }
 

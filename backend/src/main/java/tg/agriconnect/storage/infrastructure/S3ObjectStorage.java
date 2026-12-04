@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.function.Consumer;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
@@ -15,6 +16,7 @@ import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.S3Exception;
@@ -73,10 +75,18 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
 
     @Override
     public URI presignGet(String key, Duration ttl) {
+        return presignGet(ttl, o -> o.bucket(bucket).key(key));
+    }
+
+    @Override
+    public URI presignGetNoStore(String key, Duration ttl) {
+        return presignGet(ttl, o -> o.bucket(bucket).key(key).responseCacheControl("no-store"));
+    }
+
+    private URI presignGet(Duration ttl, Consumer<GetObjectRequest.Builder> request) {
         try {
             return presigner
-                    .presignGetObject(r -> r.signatureDuration(ttl)
-                            .getObjectRequest(o -> o.bucket(bucket).key(key)))
+                    .presignGetObject(r -> r.signatureDuration(ttl).getObjectRequest(request))
                     .url()
                     .toURI();
         } catch (java.net.URISyntaxException e) {

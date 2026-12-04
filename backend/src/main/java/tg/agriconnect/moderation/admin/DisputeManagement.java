@@ -70,7 +70,9 @@ public class DisputeManagement {
                         "status",
                         outcome.name(),
                         "orderId",
-                        dispute.getOrderId().toString())));
+                        dispute.getOrderId().toString(),
+                        "conclusion",
+                        dispute.getConclusion())));
         return detail(dispute);
     }
 

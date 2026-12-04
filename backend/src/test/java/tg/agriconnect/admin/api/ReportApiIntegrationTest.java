@@ -53,6 +53,7 @@ class ReportApiIntegrationTest {
     String sellerToken;
     User buyer;
     String buyerToken;
+    User moderatorUser;
     String moderator;
 
     @BeforeEach
@@ -64,7 +65,8 @@ class ReportApiIntegrationTest {
         sellerToken = api.token(seller);
         buyer = api.newUser("Afi Acheteuse", RoleCode.BUYER);
         buyerToken = api.token(buyer);
-        moderator = admin.adminToken(RoleCode.MODERATOR);
+        moderatorUser = admin.newInternal(RoleCode.MODERATOR);
+        moderator = admin.adminToken(moderatorUser);
     }
 
     private MvcTestResult report(String type, String targetId, String reason, String token) {
@@ -130,6 +132,11 @@ class ReportApiIntegrationTest {
                 .isEqualTo("ACTIONED");
         assertThat(code(act(second, "dismissal", Map.of()))).isEqualTo("REPORT_ALREADY_RESOLVED");
         assertThat(audits("LISTING_REMOVED", first)).isEqualTo(1);
+        Map<String, Object> audit = AdminApiTestSupport.lastAudit(jdbc, "LISTING_REMOVED", first);
+        assertThat(audit.get("actor")).isEqualTo(moderatorUser.getId());
+        assertThat(audit.get("ip")).isEqualTo(admin.clientIp());
+        assertThat((String) audit.get("before")).contains("OPEN");
+        assertThat((String) audit.get("after")).contains(listingId).contains("Arnaque à l'acompte");
 
         // Annonce retirée : invisible du public, définitive, motif pour le vendeur.
         assertThat(api.get("/api/v1/listings/" + listingId, buyerToken)).hasStatus(404);
