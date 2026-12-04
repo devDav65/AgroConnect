@@ -3,11 +3,17 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9a — Messagerie et notifications in-app (backend) → **fait le 2026-12-03, PR à ouvrir** ([ADR 0011](adr/0011-messagerie-et-notifications.md))
-- **Branche** : `phase3/lot9a-messaging-backend`, créée depuis `main` à jour (après fusion de la PR #11)
-- **Lot précédent** : 8b — Écrans de négociation et de commandes → **fusionné via la PR #11** le 2026-12-03 (commit de fusion `0c92622`), CI verte. Branche supprimée
-- **Lots antérieurs** : 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 9b — Écrans de messagerie et de notifications (mobile et web) → **plan validé le 2026-12-04**
+- **Branche** : `phase3/lot9b-messaging-screens`, créée depuis `main` à jour (après fusion de la PR #12)
+- **Lot précédent** : 9a — Messagerie et notifications in-app (backend) → **fusionné via la PR #12** le 2026-12-04 (commit de fusion `790050b`), CI verte. Branche supprimée
+- **Lots antérieurs** : 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 9b — plan (écrans de messagerie et de notifications)
+
+1. Docs. 2. `feat(shared)` : codes `CONVERSATION_*`/`MESSAGE_*` traduits, schéma du texte d'un message, cible d'une notification. 3. `feat(mobile)` : liste des conversations, conversation (rafraîchie toutes les 10 s à l'écran, lue à l'ouverture, suppression de ses messages), notifications (texte composé selon le type, tout marquer comme lu), « Écrire à … » sur les fiches de demande et de négociation, entrée « Notifications » avec pastille (60 s). 4. `feat(web)` : `/account/messages`, `/account/messages/[id]`, `/account/notifications`, BFF, pastille dans la navigation. 5. Vérification, docs, PR.
+
+Décisions validées : **D1-A** envoi désactivé hors ligne (texte conservé) ; **D2-A** entrée « Notifications » avec pastille dans les onglets Acheter et Vendre et le profil, pas de nouvel onglet ; **D3** depuis une commande, on passe par la négociation liée (pas de changement backend).
 
 ## Lot 9a — plan (messagerie et notifications in-app, backend)
 
@@ -504,7 +510,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 9a : PR vers `main` (sur ta demande), fusion quand la CI est verte ; puis plan du lot 9b (écrans de messagerie et de notifications, mobile et web). Lot 9c (push FCM) quand le projet Firebase existera.
+1. Lot 9b en cours (plan ci-dessus). Lot 9c (push FCM) quand le projet Firebase existera.
 
 2. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
 3. Lot 8a en cours (voir le plan ci-dessus), puis lot 8b (écrans).
