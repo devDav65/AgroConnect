@@ -25,6 +25,8 @@ Commits sur `phase3/lot10c-trust-screens` : `7b22812` (docs : lot 10b fusionné,
 - **Litiges** : carte sur la commande non annulée, création (10 à 1000 caractères), « Mes litiges », détail (statut, description, conclusion du support, rappel « médiation seulement »).
 - **Backend** : `app.storage.private-bucket-upload-origins` (dev : `WEB_ALLOWED_ORIGINS`) pose au démarrage une règle CORS sur le bucket privé (PUT, en-tête `content-type`, origines listées) ; `PrivateBucketCorsIntegrationTest`.
 
+- **Correctif après test sur téléphone** (`fix(mobile)`, avant la fusion) : après la connexion, l'application ouvrait « Signaler » sans cible (« Ce contenu ne peut pas être signalé »). Sans ancre, Expo Router prend comme écran de repli la première route disponible dans l'ordre des fichiers, et c'était `/report` depuis le lot 10c. Le `_layout` racine déclare maintenant `unstable_settings.anchor = '(app)/(tabs)'` ; test `login-redirect.test.tsx` sur le vrai `_layout` et toutes les routes réelles (connexion → accueil, déconnexion → écran de connexion).
+
 ### Décisions du lot 10c
 
 - D1-A, D2-A et D3 : voir le plan ci-dessous.
