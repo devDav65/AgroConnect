@@ -309,11 +309,12 @@
     "place": "Lieu",
     "description": "Description",
     "seller": "Vendeur",
-    "verified": "Compte vérifié",
     "photos": "{count, plural, one {# photo} other {# photos}}",
     "photoN": "Photo {n} sur {total}",
     "requestThis": "Demander ce produit",
-    "requestThisHint": "Connectez-vous avec un compte acheteur. Le vendeur pourra accepter ou refuser votre demande."
+    "requestThisHint": "Connectez-vous avec un compte acheteur. Le vendeur pourra accepter ou refuser votre demande.",
+    "removed": "Cette annonce a été retirée par la modération.",
+    "report": "Signaler cette annonce"
   },
   "Requests": {
     "title": "Demande d'achat",
@@ -571,7 +572,9 @@
     "roles": {
       "BUYER": "Acheteur",
       "SELLER": "Vendeur"
-    }
+    },
+    "hidden": "Message masqué par la modération",
+    "report": "Signaler ce message"
   },
   "Notifications": {
     "title": "Notifications",
@@ -604,5 +607,44 @@
       "DISPUTE_CLOSED": "Un litige vous concernant a été clos. Consultez la conclusion du support.",
       "UNKNOWN": "Nouvelle activité sur votre compte."
     }
+  },
+  "Trust": {
+    "verified": "Vérifié",
+    "verifiedTitle": "Compte vérifié : identité contrôlée par l'équipe AgriConnect",
+    "ratingSummary": "{average} sur 5 · {count, plural, one {# évaluation} other {# évaluations}}",
+    "noRatings": "Pas encore d'évaluation",
+    "reportUser": "Signaler ce compte"
+  },
+  "Report": {
+    "screenTitle": "Signaler",
+    "titles": {
+      "LISTING": "Signaler une annonce",
+      "MESSAGE": "Signaler un message",
+      "USER": "Signaler un compte"
+    },
+    "intro": "L'équipe AgriConnect examinera votre signalement. Un signalement abusif peut entraîner la suspension de votre compte.",
+    "reason": "Motif",
+    "reasons": {
+      "FRAUD": "Arnaque ou fraude",
+      "PROHIBITED": "Produit interdit",
+      "WRONG_INFO": "Informations fausses",
+      "SPAM": "Publicité ou spam",
+      "ABUSE": "Propos insultants ou menaçants",
+      "OTHER": "Autre motif"
+    },
+    "reasonHints": {
+      "FRAUD": "Demande de paiement suspecte, fausse identité…",
+      "PROHIBITED": "Produit dont la vente est interdite",
+      "WRONG_INFO": "Prix, quantité ou produit trompeurs",
+      "SPAM": "Messages répétés ou sans rapport",
+      "ABUSE": "Insultes, menaces, harcèlement",
+      "OTHER": "Précisez dans le commentaire"
+    },
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Ce que l'équipe doit savoir. 500 caractères au plus.",
+    "send": "Envoyer le signalement",
+    "offline": "Connexion nécessaire pour envoyer un signalement.",
+    "sentTitle": "Signalement envoyé",
+    "sentMessage": "Merci. L'équipe AgriConnect va l'examiner."
   }
 }

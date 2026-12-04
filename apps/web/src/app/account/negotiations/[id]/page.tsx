@@ -20,6 +20,7 @@ import { getCatalog } from '@/lib/listings';
 import { getNegotiation } from '@/lib/trade';
 import { cn } from '@/lib/utils';
 import { NegotiationActions } from './negotiation-actions';
+import { PartyCard } from '@/components/party-card';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Trade');
@@ -74,19 +75,13 @@ export default async function NegotiationPage({
               : t('theirTurn')
             : t(`negotiationStatuses.${negotiation.status ?? 'OPEN'}`)}
         </p>
-        {other?.displayName ? (
-          <p className="text-muted-foreground">
-            {role === 'BUYER'
-              ? t('withSeller', { name: other.displayName })
-              : t('withBuyer', { name: other.displayName })}
-          </p>
-        ) : null}
         {open ? (
           <p className="text-sm text-muted-foreground">
             {t('expiresAt', { date: formatDateLome(negotiation.expiresAt ?? '') })}
           </p>
         ) : null}
       </header>
+      <PartyCard title={t(`roles.${role === 'BUYER' ? 'SELLER' : 'BUYER'}`)} party={other} />
       <ol className="flex flex-col gap-3" aria-label={t('thread')}>
         {(negotiation.offers ?? []).map((offer) => {
           const mine = offer.author === role;

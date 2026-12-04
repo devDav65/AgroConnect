@@ -18,6 +18,7 @@ import { isListingId } from '@/lib/listing-search';
 import { getCatalog } from '@/lib/listings';
 import { getOrder } from '@/lib/trade';
 import { OrderActions } from './order-actions';
+import { PartyCard } from '@/components/party-card';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Trade');
@@ -76,14 +77,8 @@ export default async function OrderPage({
         {order.deliveryDate ? (
           <p>{t('deliveryOn', { date: formatDateLome(order.deliveryDate) })}</p>
         ) : null}
-        {other?.displayName ? (
-          <p className="text-sm text-muted-foreground">
-            {role === 'BUYER'
-              ? t('withSeller', { name: other.displayName })
-              : t('withBuyer', { name: other.displayName })}
-          </p>
-        ) : null}
       </Card>
+      <PartyCard title={t(`roles.${role === 'BUYER' ? 'SELLER' : 'BUYER'}`)} party={other} />
       <Card>
         <p className="font-semibold">
           {t('order.payment', { status: t(`paymentStatuses.${order.paymentStatus ?? 'NONE'}`) })}

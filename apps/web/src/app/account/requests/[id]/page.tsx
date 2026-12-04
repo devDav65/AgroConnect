@@ -19,6 +19,7 @@ import {
 } from '@/lib/purchase-requests';
 import { getMyNegotiations } from '@/lib/trade';
 import { RequestActions } from './request-actions';
+import { PartyCard } from '@/components/party-card';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Requests');
@@ -32,8 +33,9 @@ export default async function RequestPage({
 }: PageProps<'/account/requests/[id]'>) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!isListingId(id)) notFound();
-  const [t, catalog, result] = await Promise.all([
+  const [t, tm, catalog, result] = await Promise.all([
     getTranslations('Requests'),
+    getTranslations('Trade'),
     getCatalog(),
     getPurchaseRequest(id),
   ]);
@@ -87,6 +89,10 @@ export default async function RequestPage({
           <p className="whitespace-pre-line">{request.message}</p>
         </Card>
       ) : null}
+      <PartyCard
+        title={tm(`roles.${request.viewerRole === 'BUYER' ? 'SELLER' : 'BUYER'}`)}
+        party={request.viewerRole === 'BUYER' ? request.seller : request.buyer}
+      />
       {request.listingId ? (
         <Link
           href={`/annonces/${request.listingId}`}

@@ -1,16 +1,18 @@
 import { catalogLabels, formatDateLome, formatQuantity, formatXof } from '@agriconnect/shared';
-import { BadgeCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { ProblemText } from '@/components/problem-text';
+import { PartyCard } from '@/components/party-card';
 import { ErrorState } from '@/components/states';
+import { Alert } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { isListingId } from '@/lib/listing-search';
 import { getCatalog, getListing } from '@/lib/listings';
+import { reportHref } from '@/lib/report-href';
 
 /** Une seule requête au backend pour les métadonnées et la page. */
 const loadListing = cache(async (id: string) => {
@@ -68,6 +70,11 @@ export default async function ListingPage({ params }: PageProps<'/annonces/[id]'
       <Link href="/annonces" className="w-fit underline underline-offset-4">
         {t('back')}
       </Link>
+      {listing.status === 'REMOVED' ? (
+        <Alert tone="danger">
+          {[t('removed'), listing.removalReason].filter(Boolean).join(' ')}
+        </Alert>
+      ) : null}
       <header>
         <p className="text-muted-foreground">{labels.category(listing.categoryCode)}</p>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{product}</h1>
@@ -133,18 +140,7 @@ export default async function ListingPage({ params }: PageProps<'/annonces/[id]'
           <p className="whitespace-pre-line">{listing.description}</p>
         </Card>
       ) : null}
-      <Card>
-        <h2 className="font-semibold">{t('seller')}</h2>
-        <p className="flex items-center gap-2">
-          {listing.seller?.displayName}
-          {listing.seller?.verified ? (
-            <span className="inline-flex items-center gap-1 text-sm text-primary">
-              <BadgeCheck aria-hidden className="size-4" />
-              {t('verified')}
-            </span>
-          ) : null}
-        </p>
-      </Card>
+      <PartyCard title={t('seller')} party={listing.seller} />
       {listing.status === 'PUBLISHED' ? (
         <div className="flex flex-col gap-2">
           <Link
@@ -156,6 +152,12 @@ export default async function ListingPage({ params }: PageProps<'/annonces/[id]'
           <p className="text-sm text-muted-foreground">{t('requestThisHint')}</p>
         </div>
       ) : null}
+      <Link
+        href={reportHref('LISTING', listing.id ?? id, product)}
+        className="w-fit text-sm underline underline-offset-4"
+      >
+        {t('report')}
+      </Link>
     </main>
   );
 }

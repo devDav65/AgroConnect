@@ -18,6 +18,7 @@ import { getCatalog } from '@/lib/listings';
 import { getConversation, getMessages } from '@/lib/messaging';
 import { parsePage } from '@/lib/notification-target';
 import { cn } from '@/lib/utils';
+import { reportHref } from '@/lib/report-href';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Messaging');
@@ -117,11 +118,21 @@ export default async function ConversationPage({
                 </span>
                 {message.deleted ? (
                   <span className="text-muted-foreground italic">{t('deleted')}</span>
+                ) : message.hidden ? (
+                  <span className="text-muted-foreground italic">{t('hidden')}</span>
                 ) : (
                   <span className="break-words whitespace-pre-line">{message.body}</span>
                 )}
                 {mine && !message.deleted && message.id ? (
                   <DeleteMessageButton id={message.id} />
+                ) : null}
+                {!mine && !message.deleted && !message.hidden && message.id ? (
+                  <Link
+                    href={reportHref('MESSAGE', message.id)}
+                    className="w-fit text-sm text-muted-foreground underline underline-offset-4"
+                  >
+                    {t('report')}
+                  </Link>
                 ) : null}
               </li>
             );
