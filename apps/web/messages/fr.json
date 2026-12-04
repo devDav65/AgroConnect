@@ -130,7 +130,9 @@
     "orders": "Mes commandes",
     "messages": "Messages",
     "notifications": "Notifications",
-    "notificationsUnread": "Notifications ({count, plural, one {# nouvelle} other {# nouvelles}})"
+    "notificationsUnread": "Notifications ({count, plural, one {# nouvelle} other {# nouvelles}})",
+    "disputes": "Mes litiges",
+    "verification": "Vérification d'identité"
   },
   "ChangePassword": {
     "title": "Changer mon mot de passe",
@@ -646,5 +648,95 @@
     "offline": "Connexion nécessaire pour envoyer un signalement.",
     "sentTitle": "Signalement envoyé",
     "sentMessage": "Merci. L'équipe AgriConnect va l'examiner."
+  },
+  "Verification": {
+    "title": "Vérification d'identité",
+    "loadError": "Impossible d'afficher votre vérification.",
+    "statusLabel": "Statut de votre compte",
+    "statuses": {
+      "UNVERIFIED": "Non vérifié",
+      "PENDING": "En cours d'examen",
+      "VERIFIED": "Vérifié",
+      "REJECTED": "Refusé"
+    },
+    "statusHints": {
+      "UNVERIFIED": "Faites vérifier votre identité : le badge « Vérifié » rassure vos acheteurs et vendeurs.",
+      "PENDING": "L'équipe AgriConnect examine votre pièce d'identité. Vous recevrez une notification.",
+      "VERIFIED": "Le badge « Vérifié » apparaît sur votre profil et vos annonces.",
+      "REJECTED": "Votre demande a été refusée. Vous pouvez en envoyer une nouvelle."
+    },
+    "submittedAt": "Demande envoyée le {date}",
+    "rejectionReason": "Motif : {reason}",
+    "step1": "1. Votre accord",
+    "consentText": "AgriConnect utilise la photo de votre pièce d'identité uniquement pour vérifier votre identité. Les photos sont gardées dans un espace privé, vues seulement par l'équipe de vérification, puis supprimées 30 jours après la décision. Seule la décision est conservée.",
+    "consentAccept": "J'accepte que ma pièce d'identité soit utilisée pour vérifier mon identité",
+    "consentVersion": "Version du texte : {version}",
+    "consentFirst": "Acceptez d'abord le texte ci-dessus.",
+    "step2": "2. Recto de la pièce d'identité",
+    "step3": "3. Verso (facultatif)",
+    "frontHint": "Une pièce d'identité officielle, entière, lisible, sans reflet.",
+    "backHint": "Si votre pièce a des informations au dos.",
+    "frontPreview": "Aperçu du recto",
+    "backPreview": "Aperçu du verso",
+    "remove": "Retirer cette photo",
+    "frontRequired": "Ajoutez d'abord la photo du recto.",
+    "send": "Envoyer ma demande",
+    "sent": "Demande envoyée. L'équipe AgriConnect va examiner votre pièce d'identité.",
+    "retakeAfterError": "Par sécurité, les photos choisies ont été oubliées : choisissez-les de nouveau pour réessayer.",
+    "offline": "Connexion nécessaire pour envoyer vos justificatifs. Rien n'est gardé en attente.",
+    "privacy": "Les photos sont réduites et nettoyées de leurs métadonnées dans votre navigateur, puis envoyées directement dans un espace privé. Rien n'est gardé sur cet appareil.",
+    "choosePhoto": "Prendre ou choisir une photo"
+  },
+  "Rating": {
+    "title": "Évaluation",
+    "mine": "Votre évaluation",
+    "theirs": "Évaluation de l'autre partie",
+    "theirsHidden": "L'évaluation de l'autre partie sera visible dès qu'elle sera publiée.",
+    "closed": "Le délai pour évaluer cette commande est passé.",
+    "blind": "Notez l'autre partie. Votre note reste cachée jusqu'à ce qu'elle vous évalue aussi, ou jusqu'au {date}. Elle ne pourra plus être modifiée.",
+    "yourRating": "Votre note",
+    "chooseStars": "Touchez une étoile pour choisir une note.",
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Visible avec votre note. 300 caractères au plus.",
+    "send": "Envoyer mon évaluation",
+    "starsOutOf5": "{count, plural, one {# étoile sur 5} other {# étoiles sur 5}}"
+  },
+  "Dispute": {
+    "title": "Litige",
+    "newTitle": "Ouvrir un litige",
+    "mine": "Mes litiges",
+    "problemTitle": "Un problème avec cette commande ?",
+    "problemHint": "Si vous ne trouvez pas d'accord avec l'autre partie, le support AgriConnect peut vous aider.",
+    "open": "Ouvrir un litige",
+    "mediationTitle": "Médiation par le support AgriConnect",
+    "mediation": "Le support aide les deux parties à trouver un accord. AgriConnect ne détient pas l'argent des commandes : il n'y a ni remboursement ni pénalité automatique.",
+    "description": "Ce qui s'est passé",
+    "descriptionHint": "De 10 à 1 000 caractères. Lu par le support et par l'autre partie.",
+    "send": "Ouvrir le litige",
+    "offline": "Connexion nécessaire pour ouvrir un litige.",
+    "created": "Litige ouvert. Le support AgriConnect va vous contacter.",
+    "cachedOffline": "Hors connexion : informations chargées précédemment.",
+    "loadError": "Impossible d'afficher ce litige.",
+    "listError": "Impossible de charger vos litiges.",
+    "empty": "Aucun litige.",
+    "emptyHint": "Un litige s'ouvre depuis la fiche d'une commande.",
+    "statusLabel": "Statut",
+    "statuses": {
+      "OPEN": "En cours de médiation",
+      "RESOLVED": "Clos : accord trouvé",
+      "REJECTED": "Clos : non fondé"
+    },
+    "statusHints": {
+      "OPEN": "Le support examine la situation avec les deux parties.",
+      "RESOLVED": "Le support a constaté un accord entre les parties.",
+      "REJECTED": "Le support a estimé que le litige n'était pas fondé."
+    },
+    "openedByYou": "Ouvert par vous le {date}",
+    "openedBy": "Ouvert par {name} le {date}",
+    "byYou": "Ouvert par vous",
+    "byOther": "Ouvert par {name}",
+    "conclusion": "Conclusion du support",
+    "closedAt": "Clos le {date}",
+    "viewOrder": "Voir la commande"
   }
 }

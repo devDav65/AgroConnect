@@ -19,6 +19,7 @@ import { getCatalog } from '@/lib/listings';
 import { getOrder } from '@/lib/trade';
 import { OrderActions } from './order-actions';
 import { PartyCard } from '@/components/party-card';
+import { OrderDispute, OrderRating } from './order-trust';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Trade');
@@ -104,6 +105,7 @@ export default async function OrderPage({
           ))}
         </ol>
       </Card>
+      <OrderRating order={order} />
       <OrderActions
         id={id}
         version={order.version ?? 0}
@@ -115,6 +117,7 @@ export default async function OrderPage({
       >
         {t('order.viewNegotiation')}
       </Link>
+      <OrderDispute order={order} />
     </>
   );
 }
