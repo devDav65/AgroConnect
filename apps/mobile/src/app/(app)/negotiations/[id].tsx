@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { api, call } from '@/api/client';
+import { ContactButton } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
 import { OfferForm } from '@/components/offer-form';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -265,6 +266,13 @@ export default function NegotiationScreen() {
           ) : null}
         </View>
       )}
+      {data.purchaseRequestId && data.seller?.id ? (
+        <ContactButton
+          purchaseRequestId={data.purchaseRequestId}
+          sellerId={data.seller.id}
+          name={other?.displayName}
+        />
+      ) : null}
       <Button
         variant="text"
         label={t('trade.viewRequest')}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { ListingCard } from '@/components/listing-card';
+import { NotificationsLink } from '@/components/messaging';
 import { useIsOffline } from '@/components/network-banner';
 import {
   Banner,
@@ -62,6 +63,7 @@ export default function BuyScreen() {
           onPress={() => router.push('/search-filters')}
         />
       </View>
+      <NotificationsLink />
       {isBuyer ? (
         <View style={styles.links}>
           <Button
@@ -78,6 +80,11 @@ export default function BuyScreen() {
             variant="text"
             label={t('trade.order.purchasesLink')}
             onPress={() => router.push({ pathname: '/orders', params: { side: 'BUYER' } })}
+          />
+          <Button
+            variant="text"
+            label={t('messaging.mine')}
+            onPress={() => router.push('/conversations')}
           />
         </View>
       ) : null}
