@@ -3,13 +3,13 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 10b — Écrans du back-office pour la modération (vérifications d'identité, signalements, litiges) → **fait, vérifié, en attente de PR** (plan validé le 2026-12-04)
-- **Branche** : `phase3/lot10b-admin-moderation`, créée depuis `main` à jour (après fusion de la PR #14)
-- **Lot précédent** : 10a — Confiance, backend → **fusionné via la PR #14** le 2026-12-04 (commit de fusion `609671b`), CI verte
-- **Lots antérieurs** : 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
+- **Lot en cours** : 10c — Écrans de confiance, mobile et web (vérification d'identité, badge « Vérifié », signalements, litiges, évaluations) → **plan en attente de validation**
+- **Branche** : `phase3/lot10c-trust-screens`, créée depuis `main` à jour (après fusion de la PR #15)
+- **Lot précédent** : 10b — Back-office de modération → **fusionné via la PR #15** le 2026-12-04 (commit de fusion `32de838`), CI verte
+- **Lots antérieurs** : 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 10b — fait (back-office de modération)
+## Lot 10b — fait, fusionné (PR #15) (back-office de modération)
 
 Commits sur `phase3/lot10b-admin-moderation` : `4347812` (docs : état du lot 10a), `6d173d0` (docs : plan), `82fa237` (`test(admin)` : accès refusés, audit, `no-store`), `76b527e` (`feat(admin)` : écrans), puis ce journal.
 
@@ -626,7 +626,7 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. PR du lot 10b, puis lot 10c (écrans mobile et web : statut `REMOVED`, messages masqués, nouveaux types de notification et codes d'erreur, dépôt de pièce d'identité, signalement, évaluation, litige). Lot 9c (push FCM) quand le projet Firebase existera.
+1. Lot 10c en cours (écrans mobile et web : statut `REMOVED`, messages masqués, nouveaux types de notification et codes d'erreur, dépôt de pièce d'identité, signalement, évaluation, litige). Lot 9c (push FCM) quand le projet Firebase existera.
 2. Toi : parcours mobiles en attente sur téléphone (lots 4, 5, 6b, 7, 8b et 9b).
 
 3. Toi : parcours mobile du lot 6b sur un téléphone Android (et ceux, toujours en attente, des lots 4 et 5). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.

@@ -217,6 +217,7 @@ Références : OWASP ASVS niveau 2, OWASP API Security Top 10.
 10. **Simplicité** : pas d'abstraction « pour plus tard », pas de nouvelle dépendance sans justification.
 11. **Langue** : code, identifiants et messages de commit en anglais. Interface, documentation et échanges avec moi en français.
 12. **Branches et PR** : une branche par lot, créée depuis `main` à jour. Le lot se termine par une PR vers `main`, fusionnée seulement quand la CI est verte. Une fois la PR fusionnée, plus aucun commit sur cette branche : tout correctif va sur une nouvelle branche.
+13. **Journal avant la PR** : avant d'ouvrir la PR d'un lot, le dernier commit met `docs/progress.md` à jour avec le numéro de la PR et l'état « terminé, fusion après CI verte », pour que `main` soit exact dès la fusion.
 
 ---
 
