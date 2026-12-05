@@ -3,13 +3,13 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9c — Notifications push (FCM, Android) → **fait, sauf l'envoi réel** (projet Firebase pas encore créé ; PR à ouvrir)
+- **Lot en cours** : 9c — Notifications push (FCM, Android) → **terminé, fusion après CI verte** (PR #17 ; envoi réel FCM à tester quand le projet Firebase existera)
 - **Branche** : `phase3/lot9c-push-notifications`, créée depuis `main` à jour (après fusion de la PR #16)
 - **Lot précédent** : 10c — Écrans de confiance, mobile et web → **fusionné via la PR #16** le 2026-12-05 (commit de fusion `ac4def3`), CI verte
 - **Lots antérieurs** : 10b (PR #15), 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
 
-## Lot 9c — fait, sauf l'envoi réel (notifications push, FCM, Android)
+## Lot 9c — terminé, fusion après CI verte (PR #17), sauf l'envoi réel (notifications push, FCM, Android)
 
 Commits sur `phase3/lot9c-push-notifications` : `1ae8397` (docs : lot 10c fusionné, plan, ADR 0013), `208cf04` (`feat(notification)`), `1d7d874` (client TS régénéré), `5d22218` (`feat(mobile)`), puis ce journal.
 
@@ -731,5 +731,5 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Prochaine étape
 
-1. Lot 9c en cours (push FCM, Android). Toi : créer le projet Firebase (app Android `tg.agriconnect.app`, `google-services.json`, clé de compte de service) et un compte Expo pour EAS Build.
+1. PR #17 du lot 9c, fusion après CI verte ; ensuite lot 11 (déploiement). Toi : créer le projet Firebase (app Android `tg.agriconnect.app`, `google-services.json`, clé de compte de service) et un compte Expo pour EAS Build.
 2. Toi : parcours du lot 10c sur iPhone et sur un téléphone Android réel (section « Tester le lot 10c »), et les parcours mobiles encore en attente (lots 4, 5, 6b, 7, 8b et 9b). Les corrections iront dans des commits `fix(mobile)` sur une nouvelle branche si la PR est déjà fusionnée.
