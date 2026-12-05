@@ -28,6 +28,8 @@
         <!-- Stockage S3 (photos, lot 6) : AWS SDK v2, vérifiée sur Maven Central le 2026-12-03 -->
         <awssdk.version>2.59.16</awssdk.version>
         <firebase-admin.version>9.12.0</firebase-admin.version>
+        <!-- Transitive de firebase-admin (33.6.0) : CVE-2026-102554 corrigée à partir de 33.7.2 -->
+        <guava.version>33.8.0-jre</guava.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
     </properties>
@@ -191,6 +193,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>bom</artifactId>
