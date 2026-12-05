@@ -1008,7 +1008,7 @@ export interface paths {
      * S'inscrire avec le code OTP reçu
      * @description Renvoie les jetons de la nouvelle session.
      */
-    post: operations['register'];
+    post: operations['register_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1429,6 +1429,27 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/push-devices/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Enregistrer l'appareil de cette session pour les push
+     * @description À appeler après la connexion et à chaque démarrage de l'application.
+     */
+    put: operations['register'];
+    post?: never;
+    /** Ne plus recevoir de push sur l'appareil de cette session */
+    delete: operations['unregister'];
     options?: never;
     head?: never;
     patch?: never;
@@ -2923,6 +2944,12 @@ export interface components {
       version?: number;
       /** @enum {string} */
       viewerRole?: 'BUYER' | 'SELLER' | 'PRODUCER';
+    };
+    /** @description Jeton de l'appareil (FCM), jamais renvoyé par l'API */
+    PushDeviceRequest: {
+      /** @enum {string} */
+      platform: 'ANDROID';
+      token: string;
     };
     /** @description 1 à 5 étoiles ; commentaire facultatif (300 caractères au plus). Non modifiable. */
     RatingRequest: {
@@ -4820,7 +4847,7 @@ export interface operations {
       };
     };
   };
-  register: {
+  register_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -5595,6 +5622,46 @@ export interface operations {
         content: {
           'application/json': components['schemas']['PageResponsePurchaseRequestResponse'];
         };
+      };
+    };
+  };
+  register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PushDeviceRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  unregister: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
