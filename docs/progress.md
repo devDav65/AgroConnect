@@ -21,6 +21,7 @@ Commits sur `phase3/lot9c-push-notifications` : `1ae8397` (docs : lot 10c fusion
 - D1-A à D5-A (voir le plan et l'ADR 0013).
 - Envoi après le commit de l'écouteur, avec ses propres transactions : l'appel à FCM ne retient pas la transaction de la notification.
 - Texte du push sans produit : le module `notification` ne lit pas le catalogue (le nom de l'autre partie est le seul détail).
+- Guava épinglée en 33.8.0-jre (`dependencyManagement`) : la 33.6.0-jre apportée par `firebase-admin` 9.12.0 est touchée par CVE-2026-102554 (HIGH, déni de service à la désérialisation), relevée par Trivy en CI. À retirer quand `firebase-admin` apportera une version corrigée.
 - `push-device.ts` (appels au serveur) séparé de `push.ts` (module natif) : la déconnexion ne charge pas `expo-notifications`.
 
 ### Tester le lot 9c
