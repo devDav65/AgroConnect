@@ -203,6 +203,7 @@ Lot 1 : le bucket de dev est privé, et l'accès anonyme comme les clés invalid
 - Aucun secret dans le code ni dans l'historique : **gitleaks** en CI sur tout l'historique. ✅
 - `.gitleaks.toml` exclut seulement `.agents/` : les skills tierces contiennent des exemples volontairement vulnérables, sans vrais secrets.
 - Le profil `prod` n'a aucune valeur par défaut pour les secrets.
+- Push (ADR 0013) : compte de service Firebase lu depuis le fichier `FIREBASE_CREDENTIALS`, jamais dans le dépôt ; `google-services.json` ignoré par Git, fourni au build par `GOOGLE_SERVICES_JSON`. `PUSH_PROVIDER=console` refusé en `prod`. ✅ lot 9c
 
 ## 8. Chaîne d'approvisionnement
 
@@ -225,6 +226,7 @@ Collecte minimale. Consentement explicite et traçable (table `consents`) pour t
 - Brouillons (lot 6b) : SQLite et dossier `documents` de l'application (bac à sable), rattachés au compte ; un autre compte connecté sur le même téléphone ne les voit pas. Aucune donnée sensible (pas de jeton ni de mot de passe). ✅
 - Aucune action engageante n'est confirmée localement : une annonce en file reste « en attente d'envoi » jusqu'à la réponse du serveur. ✅
 - Aucun secret embarqué dans l'application : seules des variables `EXPO_PUBLIC_*` non sensibles.
+- Push (lot 9c, ADR 0013) : autorisation demandée seulement depuis « Compte », après explication ; texte générique sur l'écran verrouillé (jamais le contenu d'un message, un prix ni un numéro) ; jeton FCM jamais renvoyé par l'API ni écrit en entier dans les logs ; appareil retiré à la déconnexion, et push envoyés uniquement aux sessions actives ; données d'un push vérifiées (sujet connu, UUID) avant d'ouvrir un écran. ✅
 - HTTP en clair autorisé **uniquement** en développement (Expo Go, réseau local). Les builds de test et de production utilisent HTTPS (lot 11).
 
 ## 11. Revue

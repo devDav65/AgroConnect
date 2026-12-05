@@ -3,11 +3,41 @@
 ## État actuel
 
 - **Phase** : 3 — MVP commercial
-- **Lot en cours** : 9c — Notifications push (FCM, Android) → **en cours** (plan validé le 2026-12-05 ; projet Firebase pas encore créé)
+- **Lot en cours** : 9c — Notifications push (FCM, Android) → **fait, sauf l'envoi réel** (projet Firebase pas encore créé ; PR à ouvrir)
 - **Branche** : `phase3/lot9c-push-notifications`, créée depuis `main` à jour (après fusion de la PR #16)
 - **Lot précédent** : 10c — Écrans de confiance, mobile et web → **fusionné via la PR #16** le 2026-12-05 (commit de fusion `ac4def3`), CI verte
 - **Lots antérieurs** : 10b (PR #15), 10a (PR #14), 9b (PR #13), 9a (PR #12), 8b (PR #11), 8a (PR #10), 7 (PR #9), 6b (PR #8), 6a (PR #7), 1 (PR #1 et #2), 2 (PR #3), 3 (PR #4), 4 (PR #5) et 5 (PR #6) fusionnés ; branches supprimées
 - **Convention de branches** : `phase2/lot3-…`, `phase2/lot4-…`, puis `phase3/lot5-…` à `phase3/lot11-…`
+
+## Lot 9c — fait, sauf l'envoi réel (notifications push, FCM, Android)
+
+Commits sur `phase3/lot9c-push-notifications` : `1ae8397` (docs : lot 10c fusionné, plan, ADR 0013), `208cf04` (`feat(notification)`), `1d7d874` (client TS régénéré), `5d22218` (`feat(mobile)`), puis ce journal.
+
+- **Backend** (V21) : table `push_devices`, un appareil par session de l'application ; un jeton enregistré par une autre session lui est retiré. `PUT` et `DELETE /api/v1/me/push-devices/current` (session lue dans le jeton d'accès). Port `PushSender` : `console` en dev (titre, texte et nombre d'appareils, jamais les jetons ; refusé en `prod`) et `fcm` (Firebase Admin SDK 9.12.0, compte de service lu depuis `FIREBASE_CREDENTIALS`). Le push part après le commit de la notification in-app, seulement pour les types retenus, avec un texte générique en français, et seulement vers les sessions actives (`PushSessions`, implémentée par `identity`). Les appareils des sessions révoquées et les jetons refusés par FCM sont supprimés ; ceux qui sont muets depuis 60 jours sont purgés chaque jour. Un push manqué est journalisé sans rejouer l'événement.
+- **Mobile** : `expo-notifications` et `expo-dev-client` (`expo install`). `app.config.ts` lit `google-services.json` depuis `GOOGLE_SERVICES_JSON` (fichier ignoré par Git). Carte « Notifications push » dans « Compte » : explication avant toute demande d'autorisation, activation, désactivation, renvoi aux réglages si bloquées, « non disponibles » dans Expo Go. Dans l'espace connecté : réenregistrement à chaque démarrage, rotation du jeton suivie, appui sur un push → bon écran (données vérifiées), notifications in-app rafraîchies à réception. Déconnexion : appareil retiré avant la révocation de la session.
+
+### Décisions du lot 9c
+
+- D1-A à D5-A (voir le plan et l'ADR 0013).
+- Envoi après le commit de l'écouteur, avec ses propres transactions : l'appel à FCM ne retient pas la transaction de la notification.
+- Texte du push sans produit : le module `notification` ne lit pas le catalogue (le nom de l'autre partie est le seul détail).
+- `push-device.ts` (appels au serveur) séparé de `push.ts` (module natif) : la déconnexion ne charge pas `expo-notifications`.
+
+### Tester le lot 9c
+
+```bash
+make up && make backend      # PUSH_PROVIDER=console par défaut en dev
+```
+
+1. Backend seul : se connecter, enregistrer un appareil (`PUT /api/v1/me/push-devices/current` avec `{"platform":"ANDROID","token":"test"}` dans Swagger), puis recevoir une offre ou un message : la ligne `[Push console]` apparaît dans les logs du backend.
+2. Mobile dans Expo Go : « Compte » → carte « Notifications push » → « Non disponibles dans cette version » ; le reste de l'application fonctionne normalement.
+3. **Quand le projet Firebase existera** : `google-services.json` dans `apps/mobile` (ou `GOOGLE_SERVICES_JSON`), build EAS de développement, backend avec `PUSH_PROVIDER=fcm` et `FIREBASE_CREDENTIALS=/chemin/compte-de-service.json` ; « Activer les notifications push » → autorisation → recevoir un message, téléphone verrouillé : texte générique, appui → conversation.
+
+### Vérifications faites
+
+- `./mvnw verify` : 332 tests verts (dont 10 nouveaux : 7 d'intégration sur le push, 3 unitaires sur la réponse FCM) ; Modulith vérifié ; JS : lint, typecheck et tests verts (14 tâches turbo, mobile 96 tests dont 13 nouveaux) ; Prettier ; `make gen-api` committé ; bundle Android exporté (`expo export`).
+- `dev` réel : deux comptes, appareil enregistré (`204`, sans jeton `401`) ; demande d'achat puis offre : **un seul** push, pour l'offre (« Nouvelle offre — Test 9c Acheteur vous a fait une offre. »), la demande et son acceptation restent in-app ; jeton absent des logs ; retrait `204`.
+- **Non fait** : envoi réel par FCM et réception sur téléphone (projet Firebase et compte Expo pour EAS Build à créer). `FcmPushSender` est vérifié par des tests unitaires (construction du message, jetons à oublier, refus de démarrer sans identifiants), pas contre FCM.
 
 ## Lot 9c — plan (notifications push, FCM)
 
@@ -655,6 +685,8 @@ make test && make lint && make gen-api && git status   # rien à committer aprè
 
 ## Problèmes connus
 
+- **Push réel non testé (lot 9c)** : projet Firebase et compte Expo (EAS Build) à créer ; `FcmPushSender` n'a jamais parlé à FCM (`TODO(verify)`). iOS hors lot (compte Apple Developer).
+- **Base locale (lot 9c)** : deux comptes « Test 9c … », une annonce, une demande et une négociation créés par la vérification ; sans conséquence pour le code.
 - **Justificatifs (lot 10c)** : texte du consentement et liste des pièces acceptées en `TODO(verify)` (ADR 0012) ; règle CORS du bucket privé posée seulement en `dev` : en production, le bucket et sa règle (origine du web, PUT, `content-type`) seront à provisionner au lot déploiement.
 - **Test Android du lot 10c non fait** : NDK 27.1 non téléchargé (réseau lent), voir « Vérifications faites » du lot 10c.
 - **Base locale (lot 10c)** : la vérification a créé deux comptes (« Test 10c Acheteur », « Test 10c Productrice »), une annonce, une commande terminée, des évaluations, un litige ouvert, des signalements et une demande de vérification en attente ; sans conséquence pour le code.
