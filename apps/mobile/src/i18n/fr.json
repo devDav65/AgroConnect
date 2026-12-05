@@ -933,5 +933,21 @@
     "conclusion": "Conclusion du support",
     "closedAt": "Clos le {{date}}",
     "viewOrder": "Voir la commande"
+  },
+  "push": {
+    "title": "Notifications push",
+    "explain": "Recevez une alerte sur ce téléphone pour un nouveau message, une offre, l'avancement d'une commande, la décision sur votre vérification d'identité ou un litige.",
+    "privacy": "L'alerte indique seulement l'événement et le nom de l'autre partie : jamais le contenu d'un message, un prix ni un numéro de téléphone.",
+    "status": {
+      "on": "Activées sur ce téléphone.",
+      "off": "Désactivées sur ce téléphone.",
+      "denied": "Les notifications sont bloquées dans les réglages du téléphone.",
+      "unsupported": "Non disponibles dans cette version de l'application. Les notifications restent visibles dans « Notifications »."
+    },
+    "enable": "Activer les notifications push",
+    "disable": "Désactiver les notifications push",
+    "openSettings": "Ouvrir les réglages du téléphone",
+    "failed": "Activation impossible pour le moment. Vérifiez votre connexion puis réessayez.",
+    "channelName": "Notifications AgriConnect"
   }
 }

@@ -48,6 +48,12 @@
         {
           "locationWhenInUsePermission": "AgriConnect utilise votre position, si vous le demandez, pour situer vos annonces ou trouver des produits près de vous."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "default"
+        }
       ]
     ],
     "experiments": {

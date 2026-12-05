@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { logout } from '@/auth/auth-api';
 import { NotificationsLink } from '@/components/messaging';
+import { PushSettings } from '@/components/push-settings';
 import { useIsOffline } from '@/components/network-banner';
 import { Banner, Button, Card, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { problemOf, useMe } from '@/lib/account';
@@ -74,6 +75,7 @@ export default function ProfileScreen() {
           </Text>
         ) : null}
       </Card>
+      <PushSettings />
       <View style={{ gap: spacing.md }}>
         <NotificationsLink />
         <Button

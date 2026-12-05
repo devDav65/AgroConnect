@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Projet Firebase (ADR 0013) : jamais versionné, chemin fourni par GOOGLE_SERVICES_JSON
+google-services.json
+GoogleService-Info.plist

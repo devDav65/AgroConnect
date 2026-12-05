@@ -2269,7 +2269,7 @@
     "/api/v1/auth/register" : {
       "post" : {
         "description" : "Renvoie les jetons de la nouvelle session.",
-        "operationId" : "register",
+        "operationId" : "register_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3644,6 +3644,45 @@
         } ],
         "summary" : "Demandes reçues sur mes annonces (tri : createdAt, updatedAt)",
         "tags" : [ "Demandes d'achat" ]
+      }
+    },
+    "/api/v1/me/push-devices/current" : {
+      "delete" : {
+        "operationId" : "unregister",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Ne plus recevoir de push sur l'appareil de cette session",
+        "tags" : [ "Notifications" ]
+      },
+      "put" : {
+        "description" : "À appeler après la connexion et à chaque démarrage de l'application.",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Enregistrer l'appareil de cette session pour les push",
+        "tags" : [ "Notifications" ]
       }
     },
     "/api/v1/me/sessions" : {
@@ -6922,6 +6961,23 @@
             "enum" : [ "BUYER", "SELLER", "PRODUCER" ]
           }
         }
+      },
+      "PushDeviceRequest" : {
+        "type" : "object",
+        "description" : "Jeton de l'appareil (FCM), jamais renvoyé par l'API",
+        "properties" : {
+          "platform" : {
+            "type" : "string",
+            "enum" : [ "ANDROID" ]
+          },
+          "token" : {
+            "type" : "string",
+            "maxLength" : 512,
+            "minLength" : 0,
+            "pattern" : "^[A-Za-z0-9_:\\-.]+$"
+          }
+        },
+        "required" : [ "platform", "token" ]
       },
       "RatingRequest" : {
         "type" : "object",

@@ -12,6 +12,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public final class CurrentActor {
 
+    /** Claim du JWT qui porte l'identifiant de la session (ADR 0003). */
+    public static final String SESSION_CLAIM = "sid";
+
     private CurrentActor() {}
 
     /** Vide si la requête n'est pas authentifiée (ou si le nom n'est pas un UUID). */
