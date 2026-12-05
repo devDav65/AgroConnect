@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import tg.agriconnect.common.crypto.Hashes;
+import tg.agriconnect.common.security.CurrentActor;
 import tg.agriconnect.identity.domain.User;
 import tg.agriconnect.identity.domain.UserSession;
 
@@ -21,7 +22,7 @@ import tg.agriconnect.identity.domain.UserSession;
 public class TokenService {
 
     /** Claim portant l'identifiant de la session (appareil). */
-    public static final String SESSION_CLAIM = "sid";
+    public static final String SESSION_CLAIM = CurrentActor.SESSION_CLAIM;
 
     /** Claim portant les codes de rôle de l'utilisateur. */
     public static final String ROLES_CLAIM = "roles";

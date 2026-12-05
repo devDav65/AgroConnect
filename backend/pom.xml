@@ -27,6 +27,7 @@
         <java-otp.version>1.0.0</java-otp.version>
         <!-- Stockage S3 (photos, lot 6) : AWS SDK v2, vérifiée sur Maven Central le 2026-12-03 -->
         <awssdk.version>2.59.16</awssdk.version>
+        <firebase-admin.version>9.12.0</firebase-admin.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
     </properties>
@@ -115,6 +116,12 @@
         </dependency>
 
         <!-- Rate limiting (Bucket4j, état partagé dans Redis via Lettuce) -->
+        <!-- Notifications push FCM (lot 9c, ADR 0013) -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>${firebase-admin.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-core</artifactId>

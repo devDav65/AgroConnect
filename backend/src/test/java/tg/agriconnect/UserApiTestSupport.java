@@ -52,6 +52,11 @@ public final class UserApiTestSupport {
 
     /** Jeton de l'application utilisateur pour un utilisateur existant. */
     public String token(User user) {
+        return token(user, UUID.randomUUID());
+    }
+
+    /** Jeton porteur de la session {@code sessionId} (claim {@code sid}). */
+    public String token(User user, UUID sessionId) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("agriconnect")
@@ -59,7 +64,7 @@ public final class UserApiTestSupport {
                 .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(600))
-                .claim("sid", UUID.randomUUID().toString())
+                .claim("sid", sessionId.toString())
                 .claim("roles", user.roleCodes().stream().map(Enum::name).toList())
                 .build();
         return jwtEncoder

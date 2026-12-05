@@ -24,6 +24,8 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
   sms:
     provider: ${SMS_PROVIDER:console}
+  push:
+    provider: ${PUSH_PROVIDER:console}
   security:
     expose-api-docs: true
   storage:
