@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
 import { useMe } from '@/lib/account';
 import { useOutboxTriggers } from '@/lib/outbox/use-outbox';
+import { usePushNotifications } from '@/lib/push/use-push';
 import { colors, typography } from '@/theme/tokens';
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -23,6 +24,7 @@ export default function TabsLayout() {
   const me = useMe();
   const isProducer = me.data?.roles?.includes('PRODUCER') ?? false;
   useOutboxTriggers();
+  usePushNotifications();
 
   return (
     <Tabs

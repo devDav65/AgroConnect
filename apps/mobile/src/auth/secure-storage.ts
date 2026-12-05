@@ -8,6 +8,7 @@ import type { TokenPair, TokenStore } from './token-manager';
 const TOKENS_KEY = 'auth_tokens';
 const DEVICE_ID_KEY = 'device_id';
 const LANGUAGE_KEY = 'ui_language';
+const PUSH_KEY = 'push_enabled';
 
 const options: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
@@ -48,4 +49,8 @@ export const secureValues = {
   setDeviceId: (value: string) => SecureStore.setItemAsync(DEVICE_ID_KEY, value, options),
   getLanguage: () => SecureStore.getItemAsync(LANGUAGE_KEY, options),
   setLanguage: (value: string) => SecureStore.setItemAsync(LANGUAGE_KEY, value, options),
+  /** Push choisi par l'utilisateur sur cet appareil (ADR 0013) : `'1'` activé, sinon non. */
+  getPushEnabled: () => SecureStore.getItemAsync(PUSH_KEY, options),
+  setPushEnabled: (value: boolean) =>
+    SecureStore.setItemAsync(PUSH_KEY, value ? '1' : '0', options),
 };

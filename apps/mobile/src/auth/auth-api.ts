@@ -4,6 +4,7 @@ import * as Device from 'expo-device';
 import { api, call, tokenManager, type Result } from '@/api/client';
 import { getDeviceId } from './device-id';
 import { useAuthStore } from './auth-store';
+import { unregisterDevice } from '@/lib/push/push-device';
 
 type TokenResponse = components['schemas']['TokenResponse'];
 
@@ -63,6 +64,8 @@ export async function resetPassword(input: { phone: string; newPassword: string;
  * les cas (même hors ligne : la session serveur expirera d'elle-même).
  */
 export async function logout() {
+  // Avant la révocation de la session : cet appareil ne recevra plus de push.
+  await unregisterDevice();
   await call(() => api.POST('/api/v1/auth/logout'));
   await tokenManager.clear();
   useAuthStore.getState().signedOut('loggedOut');

@@ -110,3 +110,16 @@ it('keeps tokens in the secure store only', async () => {
   await authApi.logout();
   expect(mockSecureStore.has('auth_tokens')).toBe(false);
 });
+
+it('removes this device from push before revoking the session at logout (ADR 0013)', async () => {
+  jest.doMock('@/lib/push/push-device', () => ({
+    unregisterDevice: jest.fn(async () => void calls.push({ path: 'push:unregister', body: null })),
+  }));
+  const { authApi } = await load();
+  await authApi.login('+22890123456', 'igname-de-kara');
+  await authApi.logout();
+  const paths = calls.map((c) => c.path);
+  expect(paths.indexOf('push:unregister')).toBeGreaterThan(-1);
+  expect(paths.indexOf('push:unregister')).toBeLessThan(paths.indexOf('/api/v1/auth/logout'));
+  jest.dontMock('@/lib/push/push-device');
+});
